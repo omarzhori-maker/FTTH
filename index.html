@@ -1,0 +1,3567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة مشاريع الألياف الضوئية - FTTH Project Management</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Leaflet & Leaflet.draw -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+
+  <style>
+    :root {
+      --navy-900: #0b1324;
+      --navy-800: #0f172a;
+      --navy-700: #1e293b;
+      --navy-600: #334155;
+      --sky-600: #0284c7;
+      --sky-500: #0ea5e9;
+      --sky-400: #38bdf8;
+      --sky-100: #e0f2fe;
+      --sky-50: #f0f9ff;
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --sidebar-width: 270px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Layout */
+    .app-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+      box-shadow: -4px 0 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .sidebar-brand {
+      padding: 20px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--sky-500), var(--sky-600));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--sky-400);
+      font-weight: 600;
+    }
+
+    .sidebar-project-box {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .sidebar-project-box label {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-project-box select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: var(--navy-700);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-menu {
+      flex: 1;
+      padding: 14px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: right;
+      font-family: inherit;
+    }
+
+    .nav-item i {
+      width: 20px;
+      text-align: center;
+      font-size: 15px;
+      color: #94a3b8;
+      transition: color 0.2s;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(14, 165, 233, 0.08));
+      color: #fff;
+      border-right: 3px solid var(--sky-400);
+    }
+
+    .nav-item.active i {
+      color: var(--sky-400);
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      margin-right: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--navy-800);
+      font-size: 18px;
+    }
+
+    .project-header-meta h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy-800);
+    }
+
+    .project-header-meta .meta-tags {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .content-container {
+      padding: 22px 24px;
+      flex: 1;
+    }
+
+    /* Tabs */
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy-800);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title i {
+      color: var(--sky-600);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    /* KPI Card */
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 4px;
+      background: var(--sky-500);
+    }
+
+    .kpi-card.green::before { background: var(--success); }
+    .kpi-card.amber::before { background: var(--warning); }
+    .kpi-card.red::before { background: var(--danger); }
+    .kpi-card.navy::before { background: var(--navy-800); }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: var(--sky-50);
+      color: var(--sky-600);
+    }
+
+    .kpi-card.green .kpi-icon { background: var(--success-bg); color: var(--success); }
+    .kpi-card.amber .kpi-icon { background: var(--warning-bg); color: var(--warning); }
+    .kpi-card.red .kpi-icon { background: var(--danger-bg); color: var(--danger); }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy-800);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Progress Bar */
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sky-600), var(--sky-400));
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-bar-fill.success { background: var(--success); }
+    .progress-bar-fill.warning { background: var(--warning); }
+    .progress-bar-fill.danger { background: var(--danger); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-sky { background: var(--sky-100); color: var(--sky-600); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-slate { background: #e2e8f0; color: var(--navy-700); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-primary { background: var(--sky-600); color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-navy { background: var(--navy-800); color: #fff; }
+    .btn-navy:hover { background: var(--navy-700); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--navy-700); }
+    .btn-outline:hover { background: var(--bg-main); border-color: #cbd5e1; }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-700);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--sky-500);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 75px;
+    }
+
+    /* Tables */
+    .table-responsive {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: var(--navy-800);
+      color: #fff;
+      font-weight: 700;
+      padding: 11px 10px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .alert-danger { background: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-success { background: var(--success-bg); color: #166534; border: 1px solid #86efac; }
+    .alert-warning { background: var(--warning-bg); color: #92400e; border: 1px solid #fcd34d; }
+    .alert-info { background: var(--sky-50); color: #075985; border: 1px solid #bae6fd; }
+
+    /* Sub-tabs inside Pillars & Issues */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .sub-tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-700);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--navy-800);
+      color: #fff;
+      border-color: var(--navy-800);
+    }
+
+    /* Map Styles */
+    #dashboardMap, #mainMap {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    #dashboardMap { height: 340px; }
+    #mainMap { height: 540px; }
+
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .map-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid #fff;
+      box-shadow: 0 0 3px rgba(0,0,0,0.3);
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy-800);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Checklist */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--sky-600);
+    }
+
+    /* Committee chips */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: var(--sky-50);
+      border: 1px solid #bae6fd;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-800);
+    }
+
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--navy-800);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-right: 4px solid var(--sky-400);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.success { border-right-color: var(--success); }
+    .toast.error { border-right-color: var(--danger); }
+
+    /* Print Report View */
+    #printableReportArea {
+      display: none;
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .sidebar, .topbar, .no-print, .toast-container, .modal-backdrop { display: none !important; }
+      .main-area { margin-right: 0 !important; }
+      .content-container { padding: 0 !important; }
+      .tab-section { display: none !important; }
+      #printableReportArea {
+        display: block !important;
+        padding: 10px;
+        color: #000;
+      }
+      table { font-size: 11px; }
+      thead th { background: #1e293b !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1150px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-area {
+        margin-right: 0;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fa-solid fa-network-wired"></i></div>
+      <div class="brand-text">
+        <h1>FTTH Pro</h1>
+        <span>إدارة مشاريع الألياف الضوئية</span>
+      </div>
+    </div>
+
+    <div class="sidebar-project-box">
+      <label for="projectSwitcher"><i class="fa-solid fa-folder-open"></i> المشروع النشط حالياً</label>
+      <select id="projectSwitcher" onchange="switchProject(this.value)"></select>
+    </div>
+
+    <nav class="nav-menu">
+      <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+        <i class="fa-solid fa-chart-pie"></i> لوحة التحكم (Dashboard)
+      </button>
+      <button class="nav-item" data-tab="pillars" onclick="switchTab('pillars', this)">
+        <i class="fa-solid fa-layer-group"></i> المرتكزات الفنية الثلاثة
+      </button>
+      <button class="nav-item" data-tab="boq" onclick="switchTab('boq', this)">
+        <i class="fa-solid fa-list-check"></i> جدول البنود الـ 22 (BOQ)
+      </button>
+      <button class="nav-item" data-tab="reports" onclick="switchTab('reports', this)">
+        <i class="fa-solid fa-calendar-week"></i> التقارير الأسبوعية والشهرية
+      </button>
+      <button class="nav-item" data-tab="map" onclick="switchTab('map', this)">
+        <i class="fa-solid fa-map-location-dot"></i> الخريطة وملفات KML
+      </button>
+      <button class="nav-item" data-tab="logs" onclick="switchTab('logs', this)">
+        <i class="fa-solid fa-clipboard-check"></i> سجل العوائق وفحص OTDR
+      </button>
+      <button class="nav-item" data-tab="projects" onclick="switchTab('projects', this)">
+        <i class="fa-solid fa-briefcase"></i> إدارة المشاريع والنسخ الاحتياطي
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      التخزين المحلي مفعل (LocalStorage)<br />
+      نظام متكامل لفرق الدراسات والإشراف
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-area">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div class="project-header-meta">
+          <h2 id="topProjectTitle">اسم المشروع</h2>
+          <div class="meta-tags" id="topProjectMeta"></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="openProjectModal()"><i class="fa-solid fa-plus"></i> مشروع جديد</button>
+        <button class="btn btn-navy btn-sm" onclick="printOfficialReport()"><i class="fa-solid fa-print"></i> طباعة التقرير</button>
+        <button class="btn btn-success btn-sm" onclick="exportCSVReport()"><i class="fa-solid fa-file-excel"></i> تصدير Excel</button>
+      </div>
+    </header>
+
+    <div class="content-container">
+
+      <!-- ==================== 1. DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-section active">
+        <div id="timelineAlertBanner"></div>
+
+        <!-- KPIs -->
+        <div class="grid-4" id="kpiGrid"></div>
+
+        <!-- Project Governance & Timeline Details -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-id-card-clip"></i> بطاقة تعريف وحوكمة المشروع</div>
+            <button class="btn btn-outline btn-sm" onclick="openProjectModal(currentProject().id)"><i class="fa-solid fa-pen"></i> تعديل بيانات المشروع</button>
+          </div>
+          <div class="grid-3" id="governanceSummary" style="margin-bottom:0;"></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-chart-line"></i> منحنى الإنجاز الأسبوعي والتراكمي (S-Curve)</div>
+            </div>
+            <div class="chart-box"><canvas id="weeklyChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-chart-bar"></i> نسب إنجاز البنود مقارنة بالكميات</div>
+            </div>
+            <div class="chart-box"><canvas id="itemsChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Dashboard Map Preview -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-satellite"></i> موقع العمل والخريطة التفاعلية (معاينة سريعة)</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="toggleMapLayer('dash', 'street')"><i class="fa-solid fa-road"></i> الشوارع</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleMapLayer('dash', 'sat')"><i class="fa-solid fa-globe"></i> صور فضائية</button>
+              <button class="btn btn-primary btn-sm" onclick="switchTabByName('map')"><i class="fa-solid fa-up-right-from-square"></i> فتح محرر الخرائط و KML</button>
+            </div>
+          </div>
+          <div id="dashboardMap"></div>
+          <div class="map-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#0284c7"></span> مسار حفر / ميكرودكت</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#16a34a"></span> هاند هول (Handhole)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span> ميني هول (Manhole)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#ea580c"></span> كابينة (Cabinet)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#db2777"></span> علبة توزيع (FAT/ODP)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#dc2626"></span> محطة OLT</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. TECHNICAL PILLARS ==================== -->
+      <section id="tab-pillars" class="tab-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-layer-group"></i> المرتكزات الفنية الثلاثة للمشروع</div>
+            <button class="btn btn-primary btn-sm" onclick="savePillars()"><i class="fa-solid fa-floppy-disk"></i> حفظ بيانات المرتكزات</button>
+          </div>
+
+          <div class="sub-tabs">
+            <button class="sub-tab-btn active" onclick="switchPillarTab(1, this)">1. الدراسة الاستثمارية والموقع الجغرافي</button>
+            <button class="sub-tab-btn" onclick="switchPillarTab(2, this)">2. البنية الضوئية النشطة والمغذيات (OLT)</button>
+            <button class="sub-tab-btn" onclick="switchPillarTab(3, this)">3. البنية التحتية المدنية والتمديد والتشغيل</button>
+          </div>
+
+          <!-- Pillar 1 -->
+          <div id="pillar-panel-1" class="pillar-panel">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>تصنيف المنطقة</label>
+                <select id="p1_areaType" class="form-control">
+                  <option value="سكنية">سكنية</option>
+                  <option value="تجارية">تجارية</option>
+                  <option value="مختلطة">مختلطة (سكنية وتجارية)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>مستوى احتياج المنطقة للخدمة</label>
+                <select id="p1_needLevel" class="form-control">
+                  <option value="عالي جداً">عالي جداً</option>
+                  <option value="عالي">عالي</option>
+                  <option value="متوسط">متوسط</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>عدد الأبنية الكلي</label>
+                <input type="number" id="p1_buildingsCount" class="form-control" min="0" />
+              </div>
+              <div class="form-group">
+                <label>عدد الشقق السكنية</label>
+                <input type="number" id="p1_apartmentsCount" class="form-control" min="0" />
+              </div>
+              <div class="form-group">
+                <label>عدد الفعاليات التجارية</label>
+                <input type="number" id="p1_commercialCount" class="form-control" min="0" />
+              </div>
+              <div class="form-group">
+                <label>نسبة التغطية المستهدفة (Penetration Rate %)</label>
+                <input type="number" id="p1_penetrationRate" class="form-control" min="0" max="100" step="0.5" />
+              </div>
+              <div class="form-group">
+                <label>العائد الاستثماري المتوقع (ROI / ملاحظة مالية)</label>
+                <input type="text" id="p1_expectedROI" class="form-control" placeholder="مثال: استرداد خلال 24 شهراً" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>توزيع المباني والتفاصيل الجغرافية والميدانية</label>
+              <textarea id="p1_buildingsDistribution" class="form-control" placeholder="وصف توزيع الكتل السكنية والأسواق الرئيسية..."></textarea>
+            </div>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div id="pillar-panel-2" class="pillar-panel" style="display:none;">
+            <h4 style="margin-bottom:10px; color:var(--navy-700);">بيانات محطة الـ OLT وموازنة القدرة</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>موقع الـ OLT المغذي</label>
+                <input type="text" id="p2_oltLocation" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>سعة الـ OLT (عدد البورتات / المشتركين)</label>
+                <input type="text" id="p2_oltCapacity" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>الإمكانية الفنية لتغذية المشروع</label>
+                <select id="p2_oltFeasibility" class="form-control">
+                  <option value="جاهز ومغطى بالكامل">جاهز ومغطى بالكامل</option>
+                  <option value="يحتاج توسعة بطاقات GPON">يحتاج توسعة بطاقات GPON</option>
+                  <option value="قيد الدراسة والتجهيز">قيد الدراسة والتجهيز</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>موازنة القدرة الضوئية (Power Budget dB)</label>
+                <input type="text" id="p2_powerBudget" class="form-control" placeholder="مثال: Max 28 dB (Class B+)" />
+              </div>
+            </div>
+
+            <h4 style="margin:14px 0 10px; color:var(--navy-700);">الكوابل الرئيسية والفرعية</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>الكوابل الرئيسية (Feeder) - العدد والسعة</label>
+                <input type="text" id="p2_feederCables" class="form-control" placeholder="مثال: 2 كابل × 144 شعيرة" />
+              </div>
+              <div class="form-group">
+                <label>الكوابل الفرعية (Distribution) - العدد والسعة</label>
+                <input type="text" id="p2_distCables" class="form-control" placeholder="مثال: 12 كابل × 24/48 شعيرة" />
+              </div>
+              <div class="form-group">
+                <label>عدد الوصلات الضوئية (Joints/Splices)</label>
+                <input type="number" id="p2_jointsCount" class="form-control" min="0" />
+              </div>
+              <div class="form-group">
+                <label>عدد العلب الضوئية الكلي (FAT/ODP)</label>
+                <input type="number" id="p2_boxesCount" class="form-control" min="0" />
+              </div>
+            </div>
+
+            <h4 style="margin:14px 0 10px; color:var(--navy-700);">توزع السبلترات (Splitters)</h4>
+            <div class="grid-4" style="margin-bottom:10px;">
+              <div class="form-group">
+                <label>سبليتر 1:2 (العدد)</label>
+                <input type="number" id="p2_sp12" class="form-control" min="0" />
+              </div>
+              <div class="form-group">
+                <label>سبليتر 1:4 (العدد)</label>
+                <input type="number" id="p2_sp14" class="form-control" min="0" />
+              </div>
+              <div class="form-group">
+                <label>سبليتر 1:8 (العدد)</label>
+                <input type="number" id="p2_sp18" class="form-control" min="0" />
+              </div>
+              <div class="form-group">
+                <label>سبليتر 1:16 (العدد)</label>
+                <input type="number" id="p2_sp116" class="form-control" min="0" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>ملاحظات التصميم الضوئي</label>
+              <textarea id="p2_notes" class="form-control"></textarea>
+            </div>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div id="pillar-panel-3" class="pillar-panel" style="display:none;">
+            <h4 style="margin-bottom:10px; color:var(--navy-700);">1. مواصفات الحفر والميكروترنش</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>أبعاد الحفر المعتمدة (عرض × عمق)</label>
+                <input type="text" id="p3_trenchDims" class="form-control" placeholder="عرض 6 سم × عمق 30 سم" />
+              </div>
+              <div class="form-group">
+                <label>نوع التربة / الرصف</label>
+                <input type="text" id="p3_soilType" class="form-control" placeholder="إسفلت، بلاط، إنترلوك، بازلت..." />
+              </div>
+              <div class="form-group">
+                <label>مواصفات الميكرودكت (Microduct)</label>
+                <input type="text" id="p3_microductSpec" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>مواصفات السبت دكت (Subduct)</label>
+                <input type="text" id="p3_subductSpec" class="form-control" />
+              </div>
+            </div>
+
+            <h4 style="margin:14px 0 10px; color:var(--navy-700);">2. الغرف التفتيشية (الهاند هول والميني هول)</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>عدد الهاند هول المطلوب</label>
+                <input type="number" id="p3_hhRequired" class="form-control" min="0" />
+              </div>
+              <div class="form-group">
+                <label>عدد الهاند هول المنفذ</label>
+                <input type="number" id="p3_hhExecuted" class="form-control" min="0" />
+              </div>
+              <div class="form-group">
+                <label>الغرض والقياسات المعتمدة للهاند هول</label>
+                <input type="text" id="p3_hhSpecs" class="form-control" placeholder="وضع وصلة / نفاذ آمن / تمرير طويل - قياس 80×80 و 120×60" />
+              </div>
+              <div class="form-group">
+                <label>الميني هول (غرف تفتيش كبيرة) - العدد والمواصفات</label>
+                <input type="text" id="p3_manholeSpecs" class="form-control" placeholder="لا يوجد / أو العدد والقياس" />
+              </div>
+            </div>
+
+            <h4 style="margin:14px 0 10px; color:var(--navy-700);">3. التسليك وتثبيت العلب</h4>
+            <div class="form-group">
+              <label>مراحل سحب الكوابل وتوزيع العلب على الأبنية والأسواق</label>
+              <textarea id="p3_cablingNotes" class="form-control"></textarea>
+            </div>
+
+            <h4 style="margin:14px 0 10px; color:var(--navy-700);">4. قائمة تحقق التشغيل والاختبارات (Testing & Commissioning)</h4>
+            <div class="checklist-grid">
+              <label class="check-item"><input type="checkbox" id="p3_chkOtdr" /> فحص OTDR لكافة المسارات والوصلات</label>
+              <label class="check-item"><input type="checkbox" id="p3_chkPower" /> فحص مستوى الإشارة (Power Meter)</label>
+              <label class="check-item"><input type="checkbox" id="p3_chkPrelim" /> الاستلام الأولي للأعمال</label>
+              <label class="check-item"><input type="checkbox" id="p3_chkFinal" /> الاستلام النهائي</label>
+            </div>
+            <div class="form-grid" style="margin-top:12px;">
+              <div class="form-group">
+                <label>تاريخ التشغيل الفعلي (Live Date)</label>
+                <input type="date" id="p3_liveDate" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>ملاحظات التشغيل</label>
+                <input type="text" id="p3_commNotes" class="form-control" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. BOQ 22 ITEMS ==================== -->
+      <section id="tab-boq" class="tab-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-list-check"></i> جدول بنود المشروع القياسية (<span id="boqItemCount">22</span> بند)</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openBoqModal()"><i class="fa-solid fa-plus"></i> إضافة بند جديد</button>
+            </div>
+          </div>
+
+          <div class="alert-banner alert-info" style="margin-bottom:14px;">
+            <span><i class="fa-solid fa-circle-info"></i> يمكنك تعديل أي بند، حذف بند، إضافة بنود جديدة، أو إعادة الترتيب. الكميات المنجزة تُحسب تلقائياً من مجموع الإدخالات الأسبوعية.</span>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th style="min-width:290px;">بيان العمل / البند</th>
+                  <th>الوحدة</th>
+                  <th>الكمية التعاقدية</th>
+                  <th>المدة المقدرة (يوم)</th>
+                  <th>المنجز التراكمي</th>
+                  <th>المتبقي</th>
+                  <th>نسبة الإنجاز %</th>
+                  <th>ملاحظات</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="boqTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. WEEKLY & MONTHLY REPORTS ==================== -->
+      <section id="tab-reports" class="tab-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-calendar-week"></i> إدخال التقرير الأسبوعي ومتابعة الإنجاز الشهري</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-primary btn-sm" onclick="addNewWeek()"><i class="fa-solid fa-plus"></i> إضافة أسبوع جديد</button>
+              <button class="btn btn-navy btn-sm" onclick="printOfficialReport()"><i class="fa-solid fa-print"></i> طباعة تقرير رسمي (PDF)</button>
+              <button class="btn btn-success btn-sm" onclick="exportCSVReport()"><i class="fa-solid fa-file-excel"></i> تصدير CSV / Excel</button>
+            </div>
+          </div>
+
+          <div class="form-grid" style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:16px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>اختر الأسبوع للإدخال أو العرض</label>
+              <select id="weekSelector" class="form-control" onchange="selectWeek(this.value)"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>الشهر المرتبط بهذا الأسبوع (للتجميع الشهري)</label>
+              <select id="weekMonthSelect" class="form-control" onchange="updateWeekMeta()">
+                <option value="الشهر 1">الشهر 1</option>
+                <option value="الشهر 2">الشهر 2</option>
+                <option value="الشهر 3">الشهر 3</option>
+                <option value="الشهر 4">الشهر 4</option>
+                <option value="الشهر 5">الشهر 5</option>
+                <option value="الشهر 6">الشهر 6</option>
+                <option value="الشهر 7">الشهر 7</option>
+                <option value="الشهر 8">الشهر 8</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>تاريخ نهاية الأسبوع / التقرير</label>
+              <input type="date" id="weekDateInput" class="form-control" onchange="updateWeekMeta()" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>ملخص حالة الأسبوع والشهر</label>
+              <div id="weekSummaryBadges" style="padding-top:4px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th style="min-width:250px;">البند</th>
+                  <th>الوحدة</th>
+                  <th>الكمية التعاقدية</th>
+                  <th>المنجز السابق</th>
+                  <th style="background:#0369a1;">منجز هذا الأسبوع (قابل للتعديل)</th>
+                  <th>المنجز التراكمي</th>
+                  <th>المتبقي</th>
+                  <th>نسبة الإنجاز %</th>
+                </tr>
+              </thead>
+              <tbody id="weeklyTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Monthly Summary Table -->
+          <div style="margin-top:22px;">
+            <h4 style="margin-bottom:10px; color:var(--navy-800);"><i class="fa-solid fa-calendar-days" style="color:var(--sky-600);"></i> ملخص التجميع الشهري للإنجاز</h4>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الشهر</th>
+                    <th>الأسابيع المشمولة</th>
+                    <th>متوسط الإنجاز الشهري المضاف</th>
+                    <th>نسبة الإنجاز التراكمي بنهاية الشهر</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlySummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. MAP & KML ==================== -->
+      <section id="tab-map" class="tab-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-map-location-dot"></i> الخريطة التفاعلية وإدارة ملفات KML</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="file" id="kmlFileInput" accept=".kml,.xml" style="display:none;" onchange="handleKmlUpload(event)" />
+              <button class="btn btn-primary btn-sm" onclick="document.getElementById('kmlFileInput').click()"><i class="fa-solid fa-file-import"></i> استيراد ملف KML</button>
+              <button class="btn btn-success btn-sm" onclick="exportProjectKml()"><i class="fa-solid fa-file-export"></i> تصدير KML المعدّل (As-Built)</button>
+              <button class="btn btn-outline btn-sm" onclick="clearProjectMapFeatures()"><i class="fa-solid fa-trash"></i> مسح عناصر الخريطة</button>
+            </div>
+          </div>
+
+          <div class="map-toolbar">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span style="font-size:12px; font-weight:700;">نوع العنصر عند الرسم الجديد:</span>
+              <select id="drawFeatureType" class="form-control" style="width:auto; padding:5px 10px;">
+                <option value="trench">مسار حفر / ميكرودكت (Polyline)</option>
+                <option value="handhole">هاند هول - Handhole</option>
+                <option value="manhole">ميني هول - Manhole</option>
+                <option value="cabinet">كابينة - Cabinet</option>
+                <option value="fat">علبة توزيع - FAT / ODP</option>
+                <option value="olt">محطة OLT</option>
+              </select>
+              <span style="font-size:12px; color:var(--text-muted);">اختر النوع ثم استخدم أدوات الرسم على يسار الخريطة</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick="toggleMapLayer('main', 'street')"><i class="fa-solid fa-road"></i> خريطة شوارع</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleMapLayer('main', 'sat')"><i class="fa-solid fa-satellite"></i> صور فضائية</button>
+              <button class="btn btn-outline btn-sm" onclick="fitMapBounds()"><i class="fa-solid fa-crosshairs"></i> تركيز على المشروع</button>
+            </div>
+          </div>
+
+          <div id="mainMap"></div>
+
+          <div class="map-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#0284c7"></span> مسار حفر / ميكرودكت</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#16a34a"></span> هاند هول</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span> ميني هول</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#ea580c"></span> كابينة</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#db2777"></span> علبة توزيع FAT/ODP</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#dc2626"></span> OLT</div>
+          </div>
+
+          <!-- Map Features Table -->
+          <div style="margin-top:18px;">
+            <h4 style="margin-bottom:10px; color:var(--navy-800);">العناصر الجغرافية المحفوظة في المشروع (<span id="mapFeatureCount">0</span>)</h4>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الاسم / الرمز</th>
+                    <th>النوع</th>
+                    <th>الشكل الهندسي</th>
+                    <th>الطول / الإحداثيات</th>
+                    <th>ملاحظات</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="mapFeaturesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. ISSUES & QA/QC OTDR ==================== -->
+      <section id="tab-logs" class="tab-section">
+        <div class="grid-2">
+          <!-- Issues Log -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> سجل العوائق والملاحظات الميدانية</div>
+              <button class="btn btn-primary btn-sm" onclick="openIssueModal()"><i class="fa-solid fa-plus"></i> تسجيل عائق / ملاحظة</button>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>التصنيف</th>
+                    <th>الموقع / الوصف</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="issuesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- QA/QC OTDR Log -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-wave-square"></i> سجل فحوصات الجودة واللحام (QA/QC & OTDR)</div>
+              <button class="btn btn-primary btn-sm" onclick="openOtdrModal()"><i class="fa-solid fa-plus"></i> إضافة فحص OTDR</button>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>العلبة / الوصلة</th>
+                    <th>الفقد (dB)</th>
+                    <th>المطابقة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="otdrTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. PROJECTS & BACKUP ==================== -->
+      <section id="tab-projects" class="tab-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-briefcase"></i> إدارة المشاريع المتعددة</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openProjectModal()"><i class="fa-solid fa-plus"></i> إنشاء مشروع جديد</button>
+              <button class="btn btn-navy btn-sm" onclick="exportFullDatabase()"><i class="fa-solid fa-download"></i> تصدير نسخة احتياطية (JSON)</button>
+              <input type="file" id="jsonImportInput" accept=".json" style="display:none;" onchange="importFullDatabase(event)" />
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('jsonImportInput').click()"><i class="fa-solid fa-upload"></i> استيراد قاعدة بيانات (JSON)</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="sub-tab-btn active" onclick="filterProjects('all', this)">الكل</button>
+            <button class="sub-tab-btn" onclick="filterProjects('active', this)">قيد التنفيذ</button>
+            <button class="sub-tab-btn" onclick="filterProjects('completed', this)">منجزة</button>
+            <button class="sub-tab-btn" onclick="filterProjects('archived', this)">مؤرشفة</button>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>الرمز</th>
+                  <th>اسم المشروع</th>
+                  <th>الموقع</th>
+                  <th>مدير المشروع</th>
+                  <th>المدة / الموعد</th>
+                  <th>الإنجاز العام</th>
+                  <th>الحالة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="projectsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Printable Official Report Area -->
+      <div id="printableReportArea"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Project Modal -->
+<div class="modal-backdrop" id="projectModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="projectModalTitle">إضافة مشروع جديد</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('projectModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pm_id" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم المشروع *</label>
+          <input type="text" id="pm_name" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>رمز المشروع *</label>
+          <input type="text" id="pm_code" class="form-control" placeholder="مثال: FTTH-2026-01" />
+        </div>
+        <div class="form-group">
+          <label>الموقع / المنطقة</label>
+          <input type="text" id="pm_location" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>حالة المشروع</label>
+          <select id="pm_status" class="form-control">
+            <option value="active">قيد التنفيذ</option>
+            <option value="completed">منجز</option>
+            <option value="archived">مؤرشف</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>اسم مدير المشروع</label>
+          <input type="text" id="pm_managerName" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>هاتف مدير المشروع</label>
+          <input type="text" id="pm_managerPhone" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>تاريخ استلام الموقع / أمر المباشرة</label>
+          <input type="date" id="pm_handoverDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>تاريخ بدء التنفيذ الفعلي</label>
+          <input type="date" id="pm_startDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>مدة التنفيذ (بالأيام)</label>
+          <input type="number" id="pm_durationDays" class="form-control" value="120" min="1" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>وصف مختصر للمشروع</label>
+        <textarea id="pm_description" class="form-control"></textarea>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:8px;">
+        <label style="font-size:13px; font-weight:800; display:block; margin-bottom:8px;">لجنة الإشراف</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="pm_commName" class="form-control" style="flex:1; min-width:150px;" placeholder="اسم المهندس / العضو" />
+          <input type="text" id="pm_commRole" class="form-control" style="flex:1; min-width:150px;" placeholder="الصفة (رئيس لجنة / مشرف مدني...)" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="addCommitteeMemberTemp()"><i class="fa-solid fa-plus"></i> إضافة</button>
+        </div>
+        <div class="chip-list" id="pm_committeeChips"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('projectModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveProjectModal()"><i class="fa-solid fa-check"></i> حفظ المشروع</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOQ Item Modal -->
+<div class="modal-backdrop" id="boqModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="boqModalTitle">إضافة / تعديل بند</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('boqModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="bm_id" />
+      <div class="form-group">
+        <label>بيان العمل / اسم البند *</label>
+        <textarea id="bm_name" class="form-control"></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>الوحدة *</label>
+          <input type="text" id="bm_unit" class="form-control" placeholder="م.ط / عدد / م² / م³" />
+        </div>
+        <div class="form-group">
+          <label>الكمية التعاقدية *</label>
+          <input type="number" id="bm_qty" class="form-control" step="any" min="0" />
+        </div>
+        <div class="form-group">
+          <label>المدة الزمنية المقدرة للبند (يوم)</label>
+          <input type="number" id="bm_estDays" class="form-control" min="0" value="15" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ملاحظات فنية</label>
+        <input type="text" id="bm_notes" class="form-control" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('boqModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveBoqModal()"><i class="fa-solid fa-check"></i> حفظ البند</button>
+    </div>
+  </div>
+</div>
+
+<!-- Map Feature Edit Modal -->
+<div class="modal-backdrop" id="mapFeatureModal">
+  <div class="modal-dialog" style="max-width:480px;">
+    <div class="modal-header">
+      <h3>بيانات العنصر الجغرافي</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('mapFeatureModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="mf_id" />
+      <div class="form-group">
+        <label>الاسم / الرمز</label>
+        <input type="text" id="mf_name" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>نوع العنصر (FTTH)</label>
+        <select id="mf_type" class="form-control">
+          <option value="trench">مسار حفر / ميكرودكت</option>
+          <option value="handhole">هاند هول (Handhole)</option>
+          <option value="manhole">ميني هول (Manhole)</option>
+          <option value="cabinet">كابينة (Cabinet)</option>
+          <option value="fat">علبة توزيع (FAT/ODP)</option>
+          <option value="olt">محطة OLT</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ملاحظات ميدانية</label>
+        <textarea id="mf_notes" class="form-control"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('mapFeatureModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveMapFeatureModal()">حفظ التعديلات</button>
+    </div>
+  </div>
+</div>
+
+<!-- Issue Modal -->
+<div class="modal-backdrop" id="issueModal">
+  <div class="modal-dialog" style="max-width:520px;">
+    <div class="modal-header">
+      <h3>تسجيل عائق أو ملاحظة ميدانية</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('issueModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="im_id" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="im_date" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>التصنيف</label>
+          <select id="im_category" class="form-control">
+            <option value="عائق حفر">عائق حفر / خدمات متعارضة</option>
+            <option value="موافقة بلدية">موافقة بلدية / مرورية</option>
+            <option value="ملاحظة لجنة الإشراف">ملاحظة لجنة الإشراف</option>
+            <option value="مواد وتوريدات">مواد وتوريدات</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الحالة</label>
+          <select id="im_status" class="form-control">
+            <option value="مفتوح">مفتوح</option>
+            <option value="قيد المعالجة">قيد المعالجة</option>
+            <option value="تم الحل">تم الحل</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>الموقع والوصف التفصيلي</label>
+        <textarea id="im_desc" class="form-control"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('issueModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveIssueModal()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- OTDR Modal -->
+<div class="modal-backdrop" id="otdrModal">
+  <div class="modal-dialog" style="max-width:520px;">
+    <div class="modal-header">
+      <h3>تسجيل فحص جودة ولحام (OTDR)</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('otdrModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="om_id" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="om_date" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>رقم العلبة / الوصلة</label>
+          <input type="text" id="om_jointId" class="form-control" placeholder="مثال: FAT-04 / Joint-02" />
+        </div>
+        <div class="form-group">
+          <label>قيمة الفقد المقاسة (dB)</label>
+          <input type="number" id="om_lossDb" class="form-control" step="0.01" placeholder="0.08" />
+        </div>
+        <div class="form-group">
+          <label>الحد المسموح (dB)</label>
+          <input type="number" id="om_maxDb" class="form-control" step="0.01" value="0.15" />
+        </div>
+        <div class="form-group">
+          <label>النتيجة</label>
+          <select id="om_result" class="form-control">
+            <option value="مطابق">مطابق للمواصفة</option>
+            <option value="غير مطابق">غير مطابق (يحتاج إعادة لحام)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ملاحظات الفحص</label>
+        <input type="text" id="om_notes" class="form-control" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('otdrModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveOtdrModal()">حفظ الفحص</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- External Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+<script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
+
+<script>
+/* ============================================================================
+   1. CONSTANTS & DEFAULT 22 FTTH BOQ ITEMS
+   ============================================================================ */
+const STORAGE_KEY = 'ftth_project_mgmt_db_v1';
+
+const DEFAULT_22_ITEMS = [
+  { name: 'حفريات بطرق الحفر الحديثة وفق المواصفات المعتمدة عرض 6 سم وعمق 30 سم من أي نوع كان مع ترحيل النواتج', unit: 'م.ط', qty: 2334, estDays: 25, notes: '' },
+  { name: 'تقديم وتمديد قساطل (قصات) البلاستيك فرعية X-WAY مع كافة الملحقات اللازمة وفق المواصفات الفنية للفوهة الواحدة', unit: 'م.ط', qty: 16057, estDays: 30, notes: '' },
+  { name: 'تسليك أو تمديد أو سحب كوابل ضوئية من جميع القياسات', unit: 'م.ط', qty: 12000, estDays: 25, notes: '' },
+  { name: 'تقديم وفرش رمل ناعم أبيض', unit: 'م.ط / م³', qty: 2334, estDays: 15, notes: '' },
+  { name: 'تعبيد الزفت المجبول سماكة 10 سم على الأكثر وبعرض 10 سم حسب المواصفات الفنية', unit: 'م.ط', qty: 1800, estDays: 20, notes: '' },
+  { name: 'إجراء حفرية وتنفيذ غرفة نجمية بيتونية مسلحة (هاند هول) وفق المواصفات وتركيب غطاء من المستودعات', unit: 'عدد', qty: 42, estDays: 20, notes: '' },
+  { name: 'تقديم وتمديد شريط تحذيري فوق الأنابيب الثانوية بسماكة 1 مم وعرض 2 إنش مطبوع عليه بشكل دوري "كابل ضوئي سوري للاتصالات"', unit: 'م.ط', qty: 2334, estDays: 10, notes: '' },
+  { name: 'حفريات باليد العاملة مع الترحيل الجزئي والردم الجزئي لناتج الحفر المحسن حسب المواصفات المطلوبة حيث يلزم', unit: 'م.ط / م³', qty: 350, estDays: 15, notes: '' },
+  { name: 'فك وتركيب حجر بازلت', unit: 'م² / م.ط', qty: 180, estDays: 10, notes: '' },
+  { name: 'فك وتركيب إنترلوك', unit: 'م² / م.ط', qty: 420, estDays: 12, notes: '' },
+  { name: 'تقديم بيتون عادي عيار 250 كغ/م³ تحت البلاط والبازلت وبين الرمل والزفت', unit: 'م³ / م.ط', qty: 220, estDays: 15, notes: '' },
+  { name: 'تقديم وتركيب بلاط مقطع حسب النوع الموجود مسبقاً', unit: 'م² / م.ط', qty: 310, estDays: 12, notes: '' },
+  { name: 'تقديم مجموعات حماية ضمن غرف التفتيش وتثبيتها بالمثبتات اللازمة', unit: 'عدد', qty: 42, estDays: 8, notes: '' },
+  { name: 'تقديم وتمديد أنابيب ثانوية (Subduct) ضمن القساطل القائمة', unit: 'م.ط', qty: 1400, estDays: 10, notes: '' },
+  { name: 'ثقب جدار غرفة التفتيش', unit: 'عدد', qty: 36, estDays: 6, notes: '' },
+  { name: 'تقديم وتركيب قاعدة بيتونية لتركيب الكبائن مع تركيب الكابينة', unit: 'عدد', qty: 3, estDays: 10, notes: '' },
+  { name: 'تقديم وتركيب مجرى معدني مجلفن (مزيبق) على الجدار لزوم تركيب العلبة الضوئية للسبليتر الثانوي مع تثبيت كليبسات (بليبسات) عدد 3 وتركيب علبة توزيع ضوئية من كافة السعات مع التثبيت على الجدار مع كافة المستلزمات لإتمام العمل', unit: 'عدد', qty: 68, estDays: 18, notes: '' },
+  { name: 'تقديم وتركيب سبليتر 1/4 مع كونكتر وفق المواصفات الفنية', unit: 'عدد', qty: 12, estDays: 7, notes: '' },
+  { name: 'تقديم وتركيب سبليتر 1/2 مع كونكتر وفق المواصفات الفنية', unit: 'عدد', qty: 6, estDays: 5, notes: '' },
+  { name: 'تقديم علبة توزيع مع سبليتر 1/16 وفق المواصفات الفنية', unit: 'عدد', qty: 44, estDays: 14, notes: '' },
+  { name: 'تقديم علبة توزيع مع سبليتر 1/8 وفق المواصفات الفنية', unit: 'عدد', qty: 24, estDays: 10, notes: '' },
+  { name: 'إجراء لحام ليف ضوئي في الوصلات والعلب', unit: 'عدد', qty: 480, estDays: 20, notes: '' }
+];
+
+const FEATURE_META = {
+  trench:   { label: 'مسار حفر / ميكرودكت', color: '#0284c7', icon: 'fa-minus' },
+  handhole: { label: 'هاند هول (Handhole)', color: '#16a34a', icon: 'fa-square' },
+  manhole:  { label: 'ميني هول (Manhole)', color: '#7c3aed', icon: 'fa-vector-square' },
+  cabinet:  { label: 'كابينة (Cabinet)', color: '#ea580c', icon: 'fa-server' },
+  fat:      { label: 'علبة توزيع (FAT/ODP)', color: '#db2777', icon: 'fa-box' },
+  olt:      { label: 'محطة OLT', color: '#dc2626', icon: 'fa-tower-broadcast' }
+};
+
+/* ============================================================================
+   2. STATE & DATABASE MANAGEMENT
+   ============================================================================ */
+let db = {
+  activeProjectId: null,
+  projects: []
+};
+
+let projectFilterStatus = 'all';
+let tempCommitteeMembers = [];
+let weeklyChartInstance = null;
+let itemsChartInstance = null;
+
+// Leaflet instances
+let dashMap = null, mainMap = null;
+let dashLayers = { street: null, sat: null, features: null };
+let mainLayers = { street: null, sat: null, features: null };
+let drawControl = null;
+
+function uid(prefix = 'id') {
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+function daysOffsetISO(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+
+function createDefaultPillars() {
+  return {
+    p1: {
+      areaType: 'مختلطة',
+      needLevel: 'عالي جداً',
+      buildingsCount: 0,
+      apartmentsCount: 0,
+      commercialCount: 0,
+      penetrationRate: 75,
+      expectedROI: '',
+      buildingsDistribution: ''
+    },
+    p2: {
+      oltLocation: '',
+      oltCapacity: '',
+      oltFeasibility: 'جاهز ومغطى بالكامل',
+      powerBudget: '28 dB (GPON Class B+)',
+      feederCables: '',
+      distCables: '',
+      jointsCount: 0,
+      boxesCount: 0,
+      sp12: 0,
+      sp14: 0,
+      sp18: 0,
+      sp116: 0,
+      notes: ''
+    },
+    p3: {
+      trenchDims: 'عرض 6 سم × عمق 30 سم',
+      soilType: 'إسفلت وبلاط أرصفة',
+      microductSpec: 'Microduct 14/10mm & X-WAY',
+      subductSpec: 'PE Subduct 32/40mm',
+      hhRequired: 42,
+      hhExecuted: 0,
+      hhSpecs: 'وضع وصلة / تأمين نفاذ آمن / تمرير طويل - قياس 80×80 و 120×60',
+      manholeSpecs: '',
+      cablingNotes: '',
+      chkOtdr: false,
+      chkPower: false,
+      chkPrelim: false,
+      chkFinal: false,
+      liveDate: '',
+      commNotes: ''
+    }
+  };
+}
+
+function createSampleDatabase() {
+  const projId = uid('proj');
+  const boqItems = DEFAULT_22_ITEMS.map((it, idx) => ({
+    id: 'item_' + (idx + 1),
+    name: it.name,
+    unit: it.unit,
+    qty: it.qty,
+    estDays: it.estDays,
+    notes: it.notes
+  }));
+
+  const week1 = {
+    id: uid('wk'),
+    number: 1,
+    month: 'الشهر 1',
+    date: daysOffsetISO(-14),
+    entries: {}
+  };
+  week1.entries[boqItems[0].id] = 16.4;
+  week1.entries[boqItems[1].id] = 1500;
+
+  const week2 = {
+    id: uid('wk'),
+    number: 2,
+    month: 'الشهر 1',
+    date: daysOffsetISO(-7),
+    entries: {}
+  };
+  week2.entries[boqItems[0].id] = 20.0; // Total = 36.4
+  week2.entries[boqItems[1].id] = 2000; // Total = 3500 (21.8%)
+
+  const sampleFeatures = [
+    {
+      id: uid('feat'),
+      name: 'مسار الحفر الرئيسي M1',
+      type: 'trench',
+      notes: 'ميكروترنش 6×30 سم على الرصيف الشرقي',
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [36.2412, 33.5021],
+          [36.2448, 33.5034],
+          [36.2485, 33.5042],
+          [36.2512, 33.5026]
+        ]
+      }
+    },
+    {
+      id: uid('feat'),
+      name: 'OLT-Central',
+      type: 'olt',
+      notes: 'نقطة التغذية الرئيسية',
+      geometry: { type: 'Point', coordinates: [36.2412, 33.5021] }
+    },
+    {
+      id: uid('feat'),
+      name: 'HH-01',
+      type: 'handhole',
+      notes: 'هاند هول تمرير ووضع وصلة',
+      geometry: { type: 'Point', coordinates: [36.2448, 33.5034] }
+    },
+    {
+      id: uid('feat'),
+      name: 'CAB-01',
+      type: 'cabinet',
+      notes: 'كابينة توزيع رئيسية',
+      geometry: { type: 'Point', coordinates: [36.2485, 33.5042] }
+    },
+    {
+      id: uid('feat'),
+      name: 'FAT-01',
+      type: 'fat',
+      notes: 'علبة توزيع 1:16 مدخل البناء 14',
+      geometry: { type: 'Point', coordinates: [36.2512, 33.5026] }
+    }
+  ];
+
+  const pillars = createDefaultPillars();
+  pillars.p1 = {
+    areaType: 'مختلطة',
+    needLevel: 'عالي جداً',
+    buildingsCount: 84,
+    apartmentsCount: 620,
+    commercialCount: 115,
+    penetrationRate: 78,
+    expectedROI: 'عائد مرتفع - استرداد متوقع خلال 22 شهراً',
+    buildingsDistribution: 'أبنية طابقية متوسطة الارتفاع (5-7 طوابق) مع واجهات تجارية على الشارع الرئيسي'
+  };
+  pillars.p2 = {
+    oltLocation: 'مقسم المزة الرئيسي - إطار GPON-03',
+    oltCapacity: '16 بورت GPON (2048 مشترك نظري)',
+    oltFeasibility: 'جاهز ومغطى بالكامل',
+    powerBudget: '28 dB (GPON Class B+)',
+    feederCables: '2 كابل × 144 شعيرة',
+    distCables: '12 كابل × 24 و 48 شعيرة',
+    jointsCount: 14,
+    boxesCount: 68,
+    sp12: 6,
+    sp14: 12,
+    sp18: 24,
+    sp116: 44,
+    notes: 'التغذية ثنائية المرحلة (1:4 في الكابينة ثم 1:16 أو 1:8 في العلب)'
+  };
+  pillars.p3.hhExecuted = 8;
+  pillars.p3.manholeSpecs = 'غرفتان 150×150 سم عند التقاطع الرئيسي';
+  pillars.p3.cablingNotes = 'تمت المباشرة بسحب الكابل المغذي الأول وتجهيز نقاط التثبيت الجدارية في القطاع A';
+
+  return {
+    activeProjectId: projId,
+    projects: [
+      {
+        id: projId,
+        code: 'FTTH-MZZ-01',
+        name: 'مشروع تغطية الألياف الضوئية - القطاع الأول',
+        location: 'حي المزة - المحور الغربي',
+        description: 'تنفيذ البنية التحتية المدنية والضوئية وتركيب الكبائن وعلب التوزيع FTTH.',
+        status: 'active',
+        managerName: 'م. طارق الأحمد',
+        managerPhone: '0933123456',
+        committee: [
+          { name: 'م. سامر الحسن', role: 'رئيس لجنة الإشراف' },
+          { name: 'م. ريم العلي', role: 'مشرف الأعمال الضوئية' },
+          { name: 'م. بشار خليل', role: 'مشرف الأعمال المدنية' }
+        ],
+        handoverDate: daysOffsetISO(-28),
+        startDate: daysOffsetISO(-25),
+        durationDays: 120,
+        boqItems: boqItems,
+        weeklyReports: [week1, week2],
+        activeWeekId: week2.id,
+        pillars: pillars,
+        mapFeatures: sampleFeatures,
+        issues: [
+          {
+            id: uid('iss'),
+            date: daysOffsetISO(-6),
+            category: 'عائق حفر',
+            desc: 'تقاطع مع خط مياه قديم على عمق 25 سم قرب تقاطع الشارع الثالث - تم تعديل مسار الحفر 40 سم يميناً.',
+            status: 'تم الحل'
+          },
+          {
+            id: uid('iss'),
+            date: daysOffsetISO(-2),
+            category: 'موافقة بلدية',
+            desc: 'بانتظار استكمال تصريح قطع الإسفلت للمقطع B.',
+            status: 'قيد المعالجة'
+          }
+        ],
+        otdrLogs: [
+          {
+            id: uid('otdr'),
+            date: daysOffsetISO(-3),
+            jointId: 'Joint-F1-01',
+            lossDb: 0.06,
+            maxDb: 0.15,
+            result: 'مطابق',
+            notes: 'فحص على الطول الموجي 1310nm و 1550nm'
+          }
+        ]
+      }
+    ]
+  };
+}
+
+function loadDatabase() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+        db = parsed;
+        if (!db.activeProjectId || !db.projects.some(p => p.id === db.activeProjectId)) {
+          db.activeProjectId = db.projects[0].id;
+        }
+        return;
+      }
+    }
+  } catch (e) {
+    console.error('Error loading localStorage', e);
+  }
+  db = createSampleDatabase();
+  saveDatabase();
+}
+
+function saveDatabase() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+
+function currentProject() {
+  return db.projects.find(p => p.id === db.activeProjectId) || db.projects[0];
+}
+
+/* ============================================================================
+   3. CALCULATIONS ENGINE (BOQ, WEEKLY, MONTHLY, TIMELINE)
+   ============================================================================ */
+function getItemCumulativeQty(project, itemId, upToWeekNumber = null) {
+  let sum = 0;
+  for (const wk of project.weeklyReports) {
+    if (upToWeekNumber !== null && wk.number > upToWeekNumber) continue;
+    const val = parseFloat(wk.entries[itemId] || 0);
+    if (!isNaN(val)) sum += val;
+  }
+  return sum;
+}
+
+function calculateProjectMetrics(project) {
+  const items = project.boqItems || [];
+  let sumPercentages = 0;
+  let totalEstDays = 0;
+  let weightedPctSum = 0;
+
+  const activeWeek = project.weeklyReports.find(w => w.id === project.activeWeekId) || project.weeklyReports[project.weeklyReports.length - 1];
+  const activeWeekNum = activeWeek ? activeWeek.number : 1;
+
+  let weeklyPctGainSum = 0;
+  let monthlyPctGainSum = 0;
+  const activeMonth = activeWeek ? activeWeek.month : 'الشهر 1';
+
+  const itemMetrics = items.map(item => {
+    const qty = parseFloat(item.qty) || 0;
+    const estDays = parseFloat(item.estDays) || 1;
+    const totalDone = getItemCumulativeQty(project, item.id, null);
+    const prevDone = activeWeek ? getItemCumulativeQty(project, item.id, activeWeekNum - 1) : 0;
+    const currentWeekDone = activeWeek ? (parseFloat(activeWeek.entries[item.id] || 0) || 0) : 0;
+    const cumUpToWeek = prevDone + currentWeekDone;
+
+    const pct = qty > 0 ? Math.min(100, (totalDone / qty) * 100) : 0;
+    const weekGainPct = qty > 0 ? (currentWeekDone / qty) * 100 : 0;
+
+    let monthDone = 0;
+    project.weeklyReports.filter(w => w.month === activeMonth).forEach(w => {
+      monthDone += parseFloat(w.entries[item.id] || 0) || 0;
+    });
+    const monthGainPct = qty > 0 ? (monthDone / qty) * 100 : 0;
+
+    sumPercentages += pct;
+    totalEstDays += estDays;
+    weightedPctSum += pct * estDays;
+    weeklyPctGainSum += weekGainPct;
+    monthlyPctGainSum += monthGainPct;
+
+    return {
+      ...item,
+      totalDone,
+      prevDone,
+      currentWeekDone,
+      cumUpToWeek,
+      remaining: Math.max(0, qty - totalDone),
+      pct
+    };
+  });
+
+  const count = items.length || 1;
+  const simpleAvgPct = sumPercentages / count;
+  const weightedAvgPct = totalEstDays > 0 ? (weightedPctSum / totalEstDays) : simpleAvgPct;
+  const weeklyProgressPct = weeklyPctGainSum / count;
+  const monthlyProgressPct = monthlyPctGainSum / count;
+
+  // Timeline calculation
+  const start = project.startDate ? new Date(project.startDate) : new Date();
+  const duration = Math.max(1, parseInt(project.durationDays || 120, 10));
+  const endDate = new Date(start);
+  endDate.setDate(endDate.getDate() + duration);
+
+  const today = new Date();
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const elapsedRaw = Math.floor((today - start) / msPerDay);
+  const elapsedDays = Math.max(0, Math.min(duration, elapsedRaw));
+  const remainingDays = Math.max(0, duration - elapsedDays);
+  const timeElapsedPct = Math.min(100, Math.max(0, (elapsedRaw / duration) * 100));
+  const isDelayed = (project.status === 'active') && (timeElapsedPct - simpleAvgPct > 5);
+
+  return {
+    itemMetrics,
+    simpleAvgPct,
+    weightedAvgPct,
+    weeklyProgressPct,
+    monthlyProgressPct,
+    activeWeek,
+    activeMonth,
+    startDateStr: project.startDate || '-',
+    expectedEndStr: endDate.toISOString().slice(0, 10),
+    duration,
+    elapsedDays,
+    remainingDays,
+    timeElapsedPct,
+    isDelayed
+  };
+}
+
+/* ============================================================================
+   4. UI RENDERING & NAVIGATION
+   ============================================================================ */
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-xmark' : 'fa-circle-check'}"></i><span>${msg}</span>`;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function switchTab(tabName, btnEl) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  if (btnEl) btnEl.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+
+  if (tabName === 'dashboard') {
+    setTimeout(() => { if (dashMap) dashMap.invalidateSize(); }, 150);
+  }
+  if (tabName === 'map') {
+    setTimeout(() => {
+      initOrRefreshMainMap();
+      if (mainMap) mainMap.invalidateSize();
+    }, 150);
+  }
+}
+
+function switchTabByName(tabName) {
+  const btn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+  switchTab(tabName, btn);
+}
+
+function switchPillarTab(idx, btn) {
+  document.querySelectorAll('.pillar-panel').forEach(p => p.style.display = 'none');
+  document.getElementById('pillar-panel-' + idx).style.display = 'block';
+  btn.parentElement.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function renderAll() {
+  const proj = currentProject();
+  if (!proj) return;
+
+  renderProjectSwitcher();
+  renderTopbar(proj);
+  const metrics = calculateProjectMetrics(proj);
+
+  renderDashboard(proj, metrics);
+  renderPillarsForm(proj);
+  renderBoqTable(proj, metrics);
+  renderWeeklyReporting(proj, metrics);
+  renderMapFeaturesTable(proj);
+  renderLogsTables(proj);
+  renderProjectsTable();
+
+  initOrRefreshDashboardMap();
+  if (document.getElementById('tab-map').classList.contains('active')) {
+    initOrRefreshMainMap();
+  }
+}
+
+function renderProjectSwitcher() {
+  const sel = document.getElementById('projectSwitcher');
+  sel.innerHTML = db.projects.map(p => {
+    const statusLabel = p.status === 'completed' ? ' (منجز)' : p.status === 'archived' ? ' (مؤرشف)' : '';
+    return `<option value="${p.id}" ${p.id === db.activeProjectId ? 'selected' : ''}>${p.code ? p.code + ' - ' : ''}${p.name}${statusLabel}</option>`;
+  }).join('');
+}
+
+function switchProject(id) {
+  db.activeProjectId = id;
+  saveDatabase();
+  renderAll();
+  showToast('تم التبديل إلى المشروع المحدد');
+}
+
+function renderTopbar(proj) {
+  document.getElementById('topProjectTitle').textContent = proj.name;
+  const statusMap = {
+    active: '<span class="badge badge-sky">قيد التنفيذ</span>',
+    completed: '<span class="badge badge-success">منجز</span>',
+    archived: '<span class="badge badge-slate">مؤرشف</span>'
+  };
+  document.getElementById('topProjectMeta').innerHTML = `
+    ${statusMap[proj.status] || ''}
+    <span><i class="fa-solid fa-hashtag"></i> ${proj.code || '-'}</span>
+    <span><i class="fa-solid fa-location-dot"></i> ${proj.location || '-'}</span>
+    <span><i class="fa-solid fa-user-tie"></i> مدير المشروع: ${proj.managerName || '-'}</span>
+  `;
+}
+
+/* ============================================================================
+   5. DASHBOARD RENDERING & CHARTS
+   ============================================================================ */
+function renderDashboard(proj, m) {
+  // Timeline delay alert
+  const alertDiv = document.getElementById('timelineAlertBanner');
+  if (m.isDelayed) {
+    alertDiv.innerHTML = `
+      <div class="alert-banner alert-danger">
+        <span><i class="fa-solid fa-triangle-exclamation"></i> تنبيه تأخر زمني: نسبة انقضاء الوقت (${m.timeElapsedPct.toFixed(1)}%) تتجاوز نسبة الإنجاز العام للمشروع (${m.simpleAvgPct.toFixed(1)}%) بفارق ${(m.timeElapsedPct - m.simpleAvgPct).toFixed(1)}%!</span>
+        <span class="badge badge-danger">متأخر عن الجدول</span>
+      </div>`;
+  } else {
+    alertDiv.innerHTML = `
+      <div class="alert-banner alert-success">
+        <span><i class="fa-solid fa-circle-check"></i> حالة الجدول الزمني منتظمة: الإنجاز العام (${m.simpleAvgPct.toFixed(1)}%) متوافق مع المدة المنقضية (${m.timeElapsedPct.toFixed(1)}%).</span>
+        <span class="badge badge-success">ضمن الخطة الزمنية</span>
+      </div>`;
+  }
+
+  // KPIs
+  const wkLabel = m.activeWeek ? `الأسبوع ${m.activeWeek.number}` : 'لا يوجد أسبوع';
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">نسبة الإنجاز الأسبوعي (${wkLabel})</span>
+        <div class="kpi-icon"><i class="fa-solid fa-calendar-week"></i></div>
+      </div>
+      <div class="kpi-value">+${m.weeklyProgressPct.toFixed(2)}%</div>
+      <div class="kpi-sub">متوسط الزيادة الأسبوعية عبر البنود النشطة</div>
+    </div>
+
+    <div class="kpi-card green">
+      <div class="kpi-top">
+        <span class="kpi-label">نسبة الإنجاز الشهري (${m.activeMonth})</span>
+        <div class="kpi-icon"><i class="fa-solid fa-calendar-check"></i></div>
+      </div>
+      <div class="kpi-value">+${m.monthlyProgressPct.toFixed(2)}%</div>
+      <div class="kpi-sub">تجميع الأسابيع المسجلة خلال ${m.activeMonth}</div>
+    </div>
+
+    <div class="kpi-card navy">
+      <div class="kpi-top">
+        <span class="kpi-label">نسبة الإنجاز العام للمشروع</span>
+        <div class="kpi-icon"><i class="fa-solid fa-gauge-high"></i></div>
+      </div>
+      <div class="kpi-value">${m.simpleAvgPct.toFixed(2)}%</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${Math.min(100, m.simpleAvgPct)}%"></div></div>
+      <div class="kpi-sub" title="المتوسط البسيط = مجموع نسب البنود / عددها. المرجح يعتمد على المدة المقدرة لكل بند.">
+        المتوسط البسيط للبنود | المرجح: <strong>${m.weightedAvgPct.toFixed(2)}%</strong>
+      </div>
+    </div>
+
+    <div class="kpi-card ${m.isDelayed ? 'red' : 'amber'}">
+      <div class="kpi-top">
+        <span class="kpi-label">الجدول الزمني (${m.duration} يوم)</span>
+        <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+      </div>
+      <div class="kpi-value">${m.timeElapsedPct.toFixed(1)}%</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill ${m.isDelayed ? 'danger' : 'warning'}" style="width:${Math.min(100, m.timeElapsedPct)}%"></div></div>
+      <div class="kpi-sub">منقضي: <strong>${m.elapsedDays}</strong> يوم | متبقي: <strong>${m.remainingDays}</strong> يوم</div>
+    </div>
+  `;
+
+  // Governance Card
+  const commHtml = (proj.committee || []).length
+    ? proj.committee.map(c => `<span class="badge badge-slate"><i class="fa-solid fa-user-check"></i> ${c.name} (${c.role})</span>`).join(' ')
+    : '<span style="color:var(--text-muted)">لم يتم تعيين لجنة إشراف</span>';
+
+  document.getElementById('governanceSummary').innerHTML = `
+    <div>
+      <div style="font-size:12px; color:var(--text-muted);">معلومات الإدارة والوصف</div>
+      <p style="font-size:13px; margin-top:4px;"><strong>مدير المشروع:</strong> ${proj.managerName || '-'} (${proj.managerPhone || '-'})</p>
+      <p style="font-size:13px; margin-top:4px;"><strong>الوصف:</strong> ${proj.description || '-'}</p>
+    </div>
+    <div>
+      <div style="font-size:12px; color:var(--text-muted);">الجدول الزمني للتنفيذ</div>
+      <p style="font-size:13px; margin-top:4px;"><strong>استلام الموقع / المباشرة:</strong> ${proj.handoverDate || '-'}</p>
+      <p style="font-size:13px; margin-top:4px;"><strong>بدء التنفيذ:</strong> ${proj.startDate || '-'} | <strong>الانتهاء المتوقع:</strong> ${m.expectedEndStr}</p>
+    </div>
+    <div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">لجنة الإشراف المعتمدة</div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">${commHtml}</div>
+    </div>
+  `;
+
+  renderDashboardCharts(proj, m);
+}
+
+function renderDashboardCharts(proj, m) {
+  // 1. Weekly & Cumulative S-Curve Chart
+  const sortedWeeks = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
+  const labels = sortedWeeks.map(w => `أسبوع ${w.number} (${w.month})`);
+  const weeklyGains = [];
+  const cumulativeSeries = [];
+  let runningTotal = 0;
+
+  const itemCount = proj.boqItems.length || 1;
+  sortedWeeks.forEach(wk => {
+    let gainSum = 0;
+    proj.boqItems.forEach(it => {
+      const qty = parseFloat(it.qty) || 0;
+      const done = parseFloat(wk.entries[it.id] || 0) || 0;
+      if (qty > 0) gainSum += (done / qty) * 100;
+    });
+    const avgGain = gainSum / itemCount;
+    runningTotal = Math.min(100, runningTotal + avgGain);
+    weeklyGains.push(Number(avgGain.toFixed(2)));
+    cumulativeSeries.push(Number(runningTotal.toFixed(2)));
+  });
+
+  if (weeklyChartInstance) weeklyChartInstance.destroy();
+  const ctx1 = document.getElementById('weeklyChart').getContext('2d');
+  weeklyChartInstance = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: labels.length ? labels : ['لا توجد تقارير'],
+      datasets: [
+        {
+          label: 'الإنجاز التراكمي (%)',
+          data: cumulativeSeries.length ? cumulativeSeries : [0],
+          type: 'line',
+          borderColor: '#0f172a',
+          backgroundColor: 'rgba(15, 23, 42, 0.1)',
+          borderWidth: 3,
+          tension: 0.3,
+          yAxisID: 'y'
+        },
+        {
+          label: 'الإنجاز الأسبوعي المضاف (%)',
+          data: weeklyGains.length ? weeklyGains : [0],
+          backgroundColor: '#0ea5e9',
+          borderRadius: 6,
+          yAxisID: 'y'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { font: { family: 'Cairo' } } } },
+      scales: {
+        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+      }
+    }
+  });
+
+  // 2. Items Completion Chart
+  if (itemsChartInstance) itemsChartInstance.destroy();
+  const ctx2 = document.getElementById('itemsChart').getContext('2d');
+  const itemLabels = m.itemMetrics.map((it, i) => `بند ${i + 1}`);
+  const itemPcts = m.itemMetrics.map(it => Number(it.pct.toFixed(1)));
+
+  itemsChartInstance = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: itemLabels,
+      datasets: [{
+        label: 'نسبة إنجاز البند (%)',
+        data: itemPcts,
+        backgroundColor: itemPcts.map(p => p >= 80 ? '#16a34a' : p >= 30 ? '#0284c7' : '#38bdf8'),
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (ctx) => {
+              const idx = ctx[0].dataIndex;
+              return m.itemMetrics[idx] ? `بند ${idx + 1}: ${m.itemMetrics[idx].name.slice(0, 50)}...` : '';
+            },
+            label: (ctx) => {
+              const it = m.itemMetrics[ctx.dataIndex];
+              return `الإنجاز: ${ctx.parsed.y}% (${it.totalDone} من ${it.qty} ${it.unit})`;
+            }
+          }
+        }
+      },
+      scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }
+    }
+  });
+}
+
+/* ============================================================================
+   6. THREE TECHNICAL PILLARS
+   ============================================================================ */
+function renderPillarsForm(proj) {
+  const p = proj.pillars || createDefaultPillars();
+  // P1
+  document.getElementById('p1_areaType').value = p.p1.areaType || 'مختلطة';
+  document.getElementById('p1_needLevel').value = p.p1.needLevel || 'عالي';
+  document.getElementById('p1_buildingsCount').value = p.p1.buildingsCount || 0;
+  document.getElementById('p1_apartmentsCount').value = p.p1.apartmentsCount || 0;
+  document.getElementById('p1_commercialCount').value = p.p1.commercialCount || 0;
+  document.getElementById('p1_penetrationRate').value = p.p1.penetrationRate || 0;
+  document.getElementById('p1_expectedROI').value = p.p1.expectedROI || '';
+  document.getElementById('p1_buildingsDistribution').value = p.p1.buildingsDistribution || '';
+
+  // P2
+  document.getElementById('p2_oltLocation').value = p.p2.oltLocation || '';
+  document.getElementById('p2_oltCapacity').value = p.p2.oltCapacity || '';
+  document.getElementById('p2_oltFeasibility').value = p.p2.oltFeasibility || 'جاهز ومغطى بالكامل';
+  document.getElementById('p2_powerBudget').value = p.p2.powerBudget || '';
+  document.getElementById('p2_feederCables').value = p.p2.feederCables || '';
+  document.getElementById('p2_distCables').value = p.p2.distCables || '';
+  document.getElementById('p2_jointsCount').value = p.p2.jointsCount || 0;
+  document.getElementById('p2_boxesCount').value = p.p2.boxesCount || 0;
+  document.getElementById('p2_sp12').value = p.p2.sp12 || 0;
+  document.getElementById('p2_sp14').value = p.p2.sp14 || 0;
+  document.getElementById('p2_sp18').value = p.p2.sp18 || 0;
+  document.getElementById('p2_sp116').value = p.p2.sp116 || 0;
+  document.getElementById('p2_notes').value = p.p2.notes || '';
+
+  // P3
+  document.getElementById('p3_trenchDims').value = p.p3.trenchDims || '';
+  document.getElementById('p3_soilType').value = p.p3.soilType || '';
+  document.getElementById('p3_microductSpec').value = p.p3.microductSpec || '';
+  document.getElementById('p3_subductSpec').value = p.p3.subductSpec || '';
+  document.getElementById('p3_hhRequired').value = p.p3.hhRequired || 0;
+  document.getElementById('p3_hhExecuted').value = p.p3.hhExecuted || 0;
+  document.getElementById('p3_hhSpecs').value = p.p3.hhSpecs || '';
+  document.getElementById('p3_manholeSpecs').value = p.p3.manholeSpecs || '';
+  document.getElementById('p3_cablingNotes').value = p.p3.cablingNotes || '';
+  document.getElementById('p3_chkOtdr').checked = !!p.p3.chkOtdr;
+  document.getElementById('p3_chkPower').checked = !!p.p3.chkPower;
+  document.getElementById('p3_chkPrelim').checked = !!p.p3.chkPrelim;
+  document.getElementById('p3_chkFinal').checked = !!p.p3.chkFinal;
+  document.getElementById('p3_liveDate').value = p.p3.liveDate || '';
+  document.getElementById('p3_commNotes').value = p.p3.commNotes || '';
+}
+
+function savePillars() {
+  const proj = currentProject();
+  proj.pillars = {
+    p1: {
+      areaType: document.getElementById('p1_areaType').value,
+      needLevel: document.getElementById('p1_needLevel').value,
+      buildingsCount: Number(document.getElementById('p1_buildingsCount').value || 0),
+      apartmentsCount: Number(document.getElementById('p1_apartmentsCount').value || 0),
+      commercialCount: Number(document.getElementById('p1_commercialCount').value || 0),
+      penetrationRate: Number(document.getElementById('p1_penetrationRate').value || 0),
+      expectedROI: document.getElementById('p1_expectedROI').value,
+      buildingsDistribution: document.getElementById('p1_buildingsDistribution').value
+    },
+    p2: {
+      oltLocation: document.getElementById('p2_oltLocation').value,
+      oltCapacity: document.getElementById('p2_oltCapacity').value,
+      oltFeasibility: document.getElementById('p2_oltFeasibility').value,
+      powerBudget: document.getElementById('p2_powerBudget').value,
+      feederCables: document.getElementById('p2_feederCables').value,
+      distCables: document.getElementById('p2_distCables').value,
+      jointsCount: Number(document.getElementById('p2_jointsCount').value || 0),
+      boxesCount: Number(document.getElementById('p2_boxesCount').value || 0),
+      sp12: Number(document.getElementById('p2_sp12').value || 0),
+      sp14: Number(document.getElementById('p2_sp14').value || 0),
+      sp18: Number(document.getElementById('p2_sp18').value || 0),
+      sp116: Number(document.getElementById('p2_sp116').value || 0),
+      notes: document.getElementById('p2_notes').value
+    },
+    p3: {
+      trenchDims: document.getElementById('p3_trenchDims').value,
+      soilType: document.getElementById('p3_soilType').value,
+      microductSpec: document.getElementById('p3_microductSpec').value,
+      subductSpec: document.getElementById('p3_subductSpec').value,
+      hhRequired: Number(document.getElementById('p3_hhRequired').value || 0),
+      hhExecuted: Number(document.getElementById('p3_hhExecuted').value || 0),
+      hhSpecs: document.getElementById('p3_hhSpecs').value,
+      manholeSpecs: document.getElementById('p3_manholeSpecs').value,
+      cablingNotes: document.getElementById('p3_cablingNotes').value,
+      chkOtdr: document.getElementById('p3_chkOtdr').checked,
+      chkPower: document.getElementById('p3_chkPower').checked,
+      chkPrelim: document.getElementById('p3_chkPrelim').checked,
+      chkFinal: document.getElementById('p3_chkFinal').checked,
+      liveDate: document.getElementById('p3_liveDate').value,
+      commNotes: document.getElementById('p3_commNotes').value
+    }
+  };
+  saveDatabase();
+  showToast('تم حفظ المرتكزات الفنية الثلاثة بنجاح');
+}
+
+/* ============================================================================
+   7. BOQ CRUD (22 ITEMS & DYNAMIC EDITING)
+   ============================================================================ */
+function renderBoqTable(proj, m) {
+  document.getElementById('boqItemCount').textContent = m.itemMetrics.length;
+  const tbody = document.getElementById('boqTableBody');
+  tbody.innerHTML = m.itemMetrics.map((it, idx) => `
+    <tr>
+      <td><strong>${idx + 1}</strong></td>
+      <td>${it.name}</td>
+      <td><span class="badge badge-slate">${it.unit}</span></td>
+      <td><strong>${Number(it.qty).toLocaleString('en-US')}</strong></td>
+      <td>${it.estDays} يوم</td>
+      <td style="color:var(--sky-600); font-weight:700;">${Number(it.totalDone.toFixed(2))}</td>
+      <td>${Number(it.remaining.toFixed(2))}</td>
+      <td style="min-width:110px;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <strong>${it.pct.toFixed(1)}%</strong>
+          <div class="progress-bar-wrap" style="margin-top:0;"><div class="progress-bar-fill ${it.pct >= 100 ? 'success' : ''}" style="width:${it.pct}%"></div></div>
+        </div>
+      </td>
+      <td style="font-size:12px; color:var(--text-muted);">${it.notes || '-'}</td>
+      <td>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-outline btn-sm" title="تحريك لأعلى" onclick="moveBoqItem(${idx}, -1)"><i class="fa-solid fa-arrow-up"></i></button>
+          <button class="btn btn-outline btn-sm" title="تحريك لأسفل" onclick="moveBoqItem(${idx}, 1)"><i class="fa-solid fa-arrow-down"></i></button>
+          <button class="btn btn-outline btn-sm" title="تعديل" onclick="openBoqModal('${it.id}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-danger btn-sm" title="حذف" onclick="deleteBoqItem('${it.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openBoqModal(itemId = null) {
+  const proj = currentProject();
+  if (itemId) {
+    const it = proj.boqItems.find(x => x.id === itemId);
+    document.getElementById('boqModalTitle').textContent = 'تعديل البند';
+    document.getElementById('bm_id').value = it.id;
+    document.getElementById('bm_name').value = it.name;
+    document.getElementById('bm_unit').value = it.unit;
+    document.getElementById('bm_qty').value = it.qty;
+    document.getElementById('bm_estDays').value = it.estDays || 15;
+    document.getElementById('bm_notes').value = it.notes || '';
+  } else {
+    document.getElementById('boqModalTitle').textContent = 'إضافة بند جديد';
+    document.getElementById('bm_id').value = '';
+    document.getElementById('bm_name').value = '';
+    document.getElementById('bm_unit').value = 'م.ط';
+    document.getElementById('bm_qty').value = 100;
+    document.getElementById('bm_estDays').value = 15;
+    document.getElementById('bm_notes').value = '';
+  }
+  openModal('boqModal');
+}
+
+function saveBoqModal() {
+  const id = document.getElementById('bm_id').value;
+  const name = document.getElementById('bm_name').value.trim();
+  const unit = document.getElementById('bm_unit').value.trim();
+  const qty = parseFloat(document.getElementById('bm_qty').value);
+  const estDays = parseInt(document.getElementById('bm_estDays').value || 15, 10);
+  const notes = document.getElementById('bm_notes').value.trim();
+
+  if (!name || !unit || isNaN(qty)) {
+    showToast('يرجى تعبئة اسم البند والوحدة والكمية التعاقدية', 'error');
+    return;
+  }
+
+  const proj = currentProject();
+  if (id) {
+    const it = proj.boqItems.find(x => x.id === id);
+    if (it) { it.name = name; it.unit = unit; it.qty = qty; it.estDays = estDays; it.notes = notes; }
+  } else {
+    proj.boqItems.push({ id: uid('item'), name, unit, qty, estDays, notes });
+  }
+  saveDatabase();
+  closeModal('boqModal');
+  renderAll();
+  showToast('تم حفظ البند بنجاح');
+}
+
+function deleteBoqItem(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا البند من المشروع؟')) return;
+  const proj = currentProject();
+  proj.boqItems = proj.boqItems.filter(x => x.id !== id);
+  saveDatabase();
+  renderAll();
+  showToast('تم حذف البند');
+}
+
+function moveBoqItem(idx, dir) {
+  const proj = currentProject();
+  const target = idx + dir;
+  if (target < 0 || target >= proj.boqItems.length) return;
+  const arr = proj.boqItems;
+  [arr[idx], arr[target]] = [arr[target], arr[idx]];
+  saveDatabase();
+  renderAll();
+}
+
+/* ============================================================================
+   8. WEEKLY & MONTHLY REPORTING
+   ============================================================================ */
+function renderWeeklyReporting(proj, m) {
+  const sortedWeeks = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
+  const sel = document.getElementById('weekSelector');
+  sel.innerHTML = sortedWeeks.map(w =>
+    `<option value="${w.id}" ${m.activeWeek && w.id === m.activeWeek.id ? 'selected' : ''}>الأسبوع ${w.number} (${w.month} - ${w.date || ''})</option>`
+  ).join('');
+
+  if (m.activeWeek) {
+    document.getElementById('weekMonthSelect').value = m.activeWeek.month || 'الشهر 1';
+    document.getElementById('weekDateInput').value = m.activeWeek.date || '';
+  }
+
+  document.getElementById('weekSummaryBadges').innerHTML = `
+    <span class="badge badge-sky">إنجاز الأسبوع: +${m.weeklyProgressPct.toFixed(2)}%</span>
+    <span class="badge badge-success">إنجاز ${m.activeMonth}: +${m.monthlyProgressPct.toFixed(2)}%</span>
+    <span class="badge badge-slate">الإنجاز العام: ${m.simpleAvgPct.toFixed(2)}%</span>
+  `;
+
+  const tbody = document.getElementById('weeklyTableBody');
+  tbody.innerHTML = m.itemMetrics.map((it, idx) => `
+    <tr>
+      <td><strong>${idx + 1}</strong></td>
+      <td>${it.name}</td>
+      <td>${it.unit}</td>
+      <td>${Number(it.qty).toLocaleString('en-US')}</td>
+      <td>${Number(it.prevDone.toFixed(2))}</td>
+      <td style="background:#f0f9ff;">
+        <input type="number" step="any" min="0" class="form-control" style="width:115px; font-weight:700;"
+               value="${it.currentWeekDone}"
+               onchange="updateWeeklyItemValue('${it.id}', this.value)" />
+      </td>
+      <td><strong>${Number(it.cumUpToWeek.toFixed(2))}</strong></td>
+      <td>${Number(Math.max(0, it.qty - it.cumUpToWeek).toFixed(2))}</td>
+      <td>
+        <strong>${it.qty > 0 ? Math.min(100, (it.cumUpToWeek / it.qty) * 100).toFixed(1) : '0.0'}%</strong>
+      </td>
+    </tr>
+  `).join('');
+
+  // Monthly aggregation table
+  const monthMap = {};
+  sortedWeeks.forEach(wk => {
+    if (!monthMap[wk.month]) monthMap[wk.month] = { weeks: [], gain: 0 };
+    monthMap[wk.month].weeks.push('أسبوع ' + wk.number);
+    let wkSum = 0;
+    proj.boqItems.forEach(it => {
+      const qty = parseFloat(it.qty) || 0;
+      const done = parseFloat(wk.entries[it.id] || 0) || 0;
+      if (qty > 0) wkSum += (done / qty) * 100;
+    });
+    monthMap[wk.month].gain += wkSum / (proj.boqItems.length || 1);
+  });
+
+  let cumMonth = 0;
+  document.getElementById('monthlySummaryBody').innerHTML = Object.entries(monthMap).map(([month, info]) => {
+    cumMonth = Math.min(100, cumMonth + info.gain);
+    return `
+      <tr>
+        <td><strong>${month}</strong></td>
+        <td>${info.weeks.join('، ')}</td>
+        <td style="color:var(--success); font-weight:700;">+${info.gain.toFixed(2)}%</td>
+        <td><strong>${cumMonth.toFixed(2)}%</strong></td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="4" style="text-align:center;">لا توجد بيانات أسبوعية</td></tr>';
+}
+
+function selectWeek(weekId) {
+  const proj = currentProject();
+  proj.activeWeekId = weekId;
+  saveDatabase();
+  renderAll();
+}
+
+function addNewWeek() {
+  const proj = currentProject();
+  const maxNum = proj.weeklyReports.reduce((mx, w) => Math.max(mx, w.number), 0);
+  const newNum = maxNum + 1;
+  const monthIdx = Math.ceil(newNum / 4);
+  const newWk = {
+    id: uid('wk'),
+    number: newNum,
+    month: 'الشهر ' + monthIdx,
+    date: new Date().toISOString().slice(0, 10),
+    entries: {}
+  };
+  proj.weeklyReports.push(newWk);
+  proj.activeWeekId = newWk.id;
+  saveDatabase();
+  renderAll();
+  showToast(`تمت إضافة الأسبوع ${newNum} بنجاح`);
+}
+
+function updateWeekMeta() {
+  const proj = currentProject();
+  const wk = proj.weeklyReports.find(w => w.id === proj.activeWeekId);
+  if (!wk) return;
+  wk.month = document.getElementById('weekMonthSelect').value;
+  wk.date = document.getElementById('weekDateInput').value;
+  saveDatabase();
+  renderAll();
+}
+
+function updateWeeklyItemValue(itemId, val) {
+  const proj = currentProject();
+  const wk = proj.weeklyReports.find(w => w.id === proj.activeWeekId);
+  if (!wk) return;
+  const num = parseFloat(val);
+  wk.entries[itemId] = isNaN(num) || num < 0 ? 0 : num;
+  saveDatabase();
+  renderAll();
+  showToast('تم تحديث الكمية المنجزة وحساب النسب');
+}
+
+/* ============================================================================
+   9. INTERACTIVE MAPS (LEAFLET + DRAW + KML IMPORT / EXPORT)
+   ============================================================================ */
+function createTileLayers() {
+  const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap',
+    maxZoom: 19
+  });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '&copy; Esri Satellite',
+    maxZoom: 19
+  });
+  return { street, sat };
+}
+
+function makeMarkerIcon(type) {
+  const meta = FEATURE_META[type] || FEATURE_META.handhole;
+  return L.divIcon({
+    className: 'ftth-custom-marker',
+    html: `<div style="background:${meta.color}; color:#fff; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.35); font-size:12px;">
+             <i class="fa-solid ${meta.icon}"></i>
+           </div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14]
+  });
+}
+
+function buildFeatureLayer(feat, isEditable = false) {
+  const meta = FEATURE_META[feat.type] || FEATURE_META.trench;
+  let layer = null;
+  if (feat.geometry.type === 'Point') {
+    const [lng, lat] = feat.geometry.coordinates;
+    layer = L.marker([lat, lng], { icon: makeMarkerIcon(feat.type) });
+  } else if (feat.geometry.type === 'LineString') {
+    const latlngs = feat.geometry.coordinates.map(c => [c[1], c[0]]);
+    layer = L.polyline(latlngs, { color: meta.color, weight: 5, opacity: 0.9 });
+  } else if (feat.geometry.type === 'Polygon') {
+    const latlngs = feat.geometry.coordinates[0].map(c => [c[1], c[0]]);
+    layer = L.polygon(latlngs, { color: meta.color, weight: 3, fillOpacity: 0.25 });
+  }
+
+  if (layer) {
+    layer._featId = feat.id;
+    const popupHtml = `
+      <div style="font-family:Cairo,sans-serif; direction:rtl; text-align:right; min-width:170px;">
+        <strong style="color:#0f172a;">${feat.name}</strong><br/>
+        <span style="font-size:11px; color:${meta.color}; font-weight:700;">${meta.label}</span><br/>
+        <p style="font-size:12px; margin:4px 0; color:#475569;">${feat.notes || 'بدون ملاحظات'}</p>
+        ${isEditable ? `<button onclick="openMapFeatureModal('${feat.id}')" style="background:#0284c7;color:#fff;border:none;padding:4px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;margin-top:4px;">تعديل البيانات</button>` : ''}
+      </div>
+    `;
+    layer.bindPopup(popupHtml);
+  }
+  return layer;
+}
+
+function initOrRefreshDashboardMap() {
+  if (!dashMap) {
+    dashMap = L.map('dashboardMap').setView([33.503, 36.245], 15);
+    const layers = createTileLayers();
+    dashLayers.street = layers.street.addTo(dashMap);
+    dashLayers.sat = layers.sat;
+    dashLayers.features = L.featureGroup().addTo(dashMap);
+  }
+  populateFeaturesGroup(dashLayers.features, dashMap, false);
+}
+
+function initOrRefreshMainMap() {
+  if (!mainMap) {
+    mainMap = L.map('mainMap').setView([33.503, 36.245], 15);
+    const layers = createTileLayers();
+    mainLayers.street = layers.street.addTo(mainMap);
+    mainLayers.sat = layers.sat;
+    mainLayers.features = L.featureGroup().addTo(mainMap);
+
+    drawControl = new L.Control.Draw({
+      edit: { featureGroup: mainLayers.features, remove: true },
+      draw: {
+        polyline: { shapeOptions: { color: '#0284c7', weight: 5 } },
+        marker: true,
+        polygon: true,
+        circle: false,
+        circlemarker: false,
+        rectangle: false
+      }
+    });
+    mainMap.addControl(drawControl);
+
+    mainMap.on(L.Draw.Event.CREATED, function (e) {
+      const proj = currentProject();
+      const chosenType = document.getElementById('drawFeatureType').value;
+      const layerType = e.layerType;
+      const geo = e.layer.toGeoJSON().geometry;
+
+      let finalType = chosenType;
+      if (layerType === 'polyline' && chosenType !== 'trench') finalType = 'trench';
+      if (layerType === 'marker' && chosenType === 'trench') finalType = 'handhole';
+
+      const meta = FEATURE_META[finalType];
+      const newFeat = {
+        id: uid('feat'),
+        name: `${meta.label.split(' ')[0]}-${proj.mapFeatures.length + 1}`,
+        type: finalType,
+        notes: '',
+        geometry: geo
+      };
+      proj.mapFeatures.push(newFeat);
+      saveDatabase();
+      renderAll();
+      openMapFeatureModal(newFeat.id);
+    });
+
+    mainMap.on(L.Draw.Event.EDITED, function (e) {
+      const proj = currentProject();
+      e.layers.eachLayer(layer => {
+        const feat = proj.mapFeatures.find(f => f.id === layer._featId);
+        if (feat) feat.geometry = layer.toGeoJSON().geometry;
+      });
+      saveDatabase();
+      renderAll();
+      showToast('تم حفظ تعديلات الخريطة');
+    });
+
+    mainMap.on(L.Draw.Event.DELETED, function (e) {
+      const proj = currentProject();
+      const deletedIds = [];
+      e.layers.eachLayer(layer => { if (layer._featId) deletedIds.push(layer._featId); });
+      proj.mapFeatures = proj.mapFeatures.filter(f => !deletedIds.includes(f.id));
+      saveDatabase();
+      renderAll();
+      showToast('تم حذف العناصر المحددة من الخريطة');
+    });
+  }
+  populateFeaturesGroup(mainLayers.features, mainMap, true);
+}
+
+function populateFeaturesGroup(group, mapObj, isEditable) {
+  if (!group || !mapObj) return;
+  group.clearLayers();
+  const proj = currentProject();
+  (proj.mapFeatures || []).forEach(feat => {
+    const lyr = buildFeatureLayer(feat, isEditable);
+    if (lyr) group.addLayer(lyr);
+  });
+  if (group.getLayers().length > 0) {
+    try { mapObj.fitBounds(group.getBounds(), { padding: [35, 35], maxZoom: 17 }); } catch (_) {}
+  }
+}
+
+function toggleMapLayer(which, mode) {
+  const mapObj = which === 'dash' ? dashMap : mainMap;
+  const lyrs = which === 'dash' ? dashLayers : mainLayers;
+  if (!mapObj) return;
+  if (mode === 'sat') {
+    if (mapObj.hasLayer(lyrs.street)) mapObj.removeLayer(lyrs.street);
+    if (!mapObj.hasLayer(lyrs.sat)) mapObj.addLayer(lyrs.sat);
+  } else {
+    if (mapObj.hasLayer(lyrs.sat)) mapObj.removeLayer(lyrs.sat);
+    if (!mapObj.hasLayer(lyrs.street)) mapObj.addLayer(lyrs.street);
+  }
+}
+
+function fitMapBounds() {
+  if (mainMap && mainLayers.features && mainLayers.features.getLayers().length > 0) {
+    mainMap.fitBounds(mainLayers.features.getBounds(), { padding: [40, 40] });
+  }
+}
+
+function inferFeatureType(name, desc, geomType) {
+  const txt = ((name || '') + ' ' + (desc || '')).toLowerCase();
+  if (txt.includes('olt')) return 'olt';
+  if (txt.includes('cabinet') || txt.includes('كابين') || txt.includes('cab')) return 'cabinet';
+  if (txt.includes('fat') || txt.includes('odp') || txt.includes('علبة') || txt.includes('توزيع')) return 'fat';
+  if (txt.includes('manhole') || txt.includes('ميني هول') || txt.includes('mh')) return 'manhole';
+  if (txt.includes('handhole') || txt.includes('هاند هول') || txt.includes('hh') || txt.includes('نجمية')) return 'handhole';
+  if (geomType === 'LineString' || geomType === 'MultiLineString') return 'trench';
+  return 'handhole';
+}
+
+function handleKmlUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      const kmlText = e.target.result;
+      const dom = new DOMParser().parseFromString(kmlText, 'text/xml');
+      let geojson = null;
+      if (window.toGeoJSON && typeof window.toGeoJSON.kml === 'function') {
+        geojson = window.toGeoJSON.kml(dom);
+      } else {
+        geojson = fallbackParseKml(dom);
+      }
+
+      const proj = currentProject();
+      let addedCount = 0;
+      (geojson.features || []).forEach(gf => {
+        if (!gf.geometry) return;
+        const name = (gf.properties && gf.properties.name) || 'عنصر KML';
+        const desc = (gf.properties && gf.properties.description) || '';
+        const geoms = gf.geometry.type === 'GeometryCollection' ? gf.geometry.geometries : [gf.geometry];
+
+        geoms.forEach(g => {
+          if (g.type === 'MultiLineString') {
+            g.coordinates.forEach(coords => {
+              proj.mapFeatures.push({
+                id: uid('feat'), name, type: inferFeatureType(name, desc, 'LineString'), notes: desc,
+                geometry: { type: 'LineString', coordinates: coords }
+              });
+              addedCount++;
+            });
+          } else if (['Point', 'LineString', 'Polygon'].includes(g.type)) {
+            proj.mapFeatures.push({
+              id: uid('feat'), name, type: inferFeatureType(name, desc, g.type), notes: desc, geometry: g
+            });
+            addedCount++;
+          }
+        });
+      });
+
+      saveDatabase();
+      renderAll();
+      fitMapBounds();
+      showToast(`تم استيراد ${addedCount} عنصر من ملف KML بنجاح`);
+    } catch (err) {
+      console.error(err);
+      showToast('حدث خطأ أثناء قراءة ملف KML، تأكد من سلامة الملف', 'error');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function fallbackParseKml(dom) {
+  const features = [];
+  const placemarks = dom.getElementsByTagName('Placemark');
+  for (let i = 0; i < placemarks.length; i++) {
+    const pm = placemarks[i];
+    const nameEl = pm.getElementsByTagName('name')[0];
+    const descEl = pm.getElementsByTagName('description')[0];
+    const name = nameEl ? nameEl.textContent : 'Placemark';
+    const description = descEl ? descEl.textContent : '';
+    const pointEl = pm.getElementsByTagName('Point')[0];
+    const lineEl = pm.getElementsByTagName('LineString')[0];
+    if (pointEl) {
+      const coords = pointEl.getElementsByTagName('coordinates')[0]?.textContent.trim().split(',');
+      if (coords && coords.length >= 2) {
+        features.push({
+          type: 'Feature', properties: { name, description },
+          geometry: { type: 'Point', coordinates: [parseFloat(coords[0]), parseFloat(coords[1])] }
+        });
+      }
+    }
+    if (lineEl) {
+      const raw = lineEl.getElementsByTagName('coordinates')[0]?.textContent.trim().split(/\s+/);
+      if (raw && raw.length > 1) {
+        const coords = raw.map(pt => { const p = pt.split(','); return [parseFloat(p[0]), parseFloat(p[1])]; });
+        features.push({
+          type: 'Feature', properties: { name, description },
+          geometry: { type: 'LineString', coordinates: coords }
+        });
+      }
+    }
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+function escapeXml(str) {
+  return String(str || '').replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+}
+
+function exportProjectKml() {
+  const proj = currentProject();
+  if (!proj.mapFeatures || proj.mapFeatures.length === 0) {
+    showToast('لا توجد عناصر على الخريطة لتصديرها', 'error');
+    return;
+  }
+
+  const placemarks = proj.mapFeatures.map(f => {
+    let geomXml = '';
+    if (f.geometry.type === 'Point') {
+      const [lng, lat] = f.geometry.coordinates;
+      geomXml = `<Point><coordinates>${lng},${lat},0</coordinates></Point>`;
+    } else if (f.geometry.type === 'LineString') {
+      const coordsStr = f.geometry.coordinates.map(c => `${c[0]},${c[1]},0`).join(' ');
+      geomXml = `<LineString><tessellate>1</tessellate><coordinates>${coordsStr}</coordinates></LineString>`;
+    } else if (f.geometry.type === 'Polygon') {
+      const coordsStr = f.geometry.coordinates[0].map(c => `${c[0]},${c[1]},0`).join(' ');
+      geomXml = `<Polygon><outerBoundaryIs><LinearRing><coordinates>${coordsStr}</coordinates></LinearRing></outerBoundaryIs></Polygon>`;
+    }
+    const typeLabel = FEATURE_META[f.type]?.label || f.type;
+    return `
+    <Placemark>
+      <name>${escapeXml(f.name)}</name>
+      <description>${escapeXml((f.notes ? f.notes + ' | ' : '') + 'النوع: ' + typeLabel)}</description>
+      <ExtendedData><Data name="ftth_type"><value>${escapeXml(f.type)}</value></Data></ExtendedData>
+      ${geomXml}
+    </Placemark>`;
+  }).join('');
+
+  const kmlContent = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>${escapeXml(proj.name)} - As-Built</name>
+    ${placemarks}
+  </Document>
+</kml>`;
+
+  downloadFile(kmlContent, `${proj.code || 'project'}_as_built.kml`, 'application/vnd.google-earth.kml+xml');
+  showToast('تم تصدير ملف KML المعدّل بنجاح');
+}
+
+function calcLineLengthMeters(coords) {
+  let total = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const p1 = L.latLng(coords[i][1], coords[i][0]);
+    const p2 = L.latLng(coords[i + 1][1], coords[i + 1][0]);
+    total += p1.distanceTo(p2);
+  }
+  return total;
+}
+
+function renderMapFeaturesTable(proj) {
+  const feats = proj.mapFeatures || [];
+  document.getElementById('mapFeatureCount').textContent = feats.length;
+  document.getElementById('mapFeaturesTableBody').innerHTML = feats.map(f => {
+    const meta = FEATURE_META[f.type] || FEATURE_META.trench;
+    let info = '';
+    if (f.geometry.type === 'Point') {
+      info = `${f.geometry.coordinates[1].toFixed(5)}, ${f.geometry.coordinates[0].toFixed(5)}`;
+    } else if (f.geometry.type === 'LineString') {
+      info = `الطول: ${calcLineLengthMeters(f.geometry.coordinates).toFixed(1)} متر`;
+    } else {
+      info = 'مضلع (Polygon)';
+    }
+    return `
+      <tr>
+        <td><strong>${f.name}</strong></td>
+        <td><span class="badge" style="background:${meta.color}20; color:${meta.color};">${meta.label}</span></td>
+        <td>${f.geometry.type}</td>
+        <td dir="ltr" style="text-align:right;">${info}</td>
+        <td>${f.notes || '-'}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="openMapFeatureModal('${f.id}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-danger btn-sm" onclick="deleteMapFeature('${f.id}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد عناصر مرسومة أو مستوردة على الخريطة</td></tr>';
+}
+
+function openMapFeatureModal(featId) {
+  const proj = currentProject();
+  const feat = proj.mapFeatures.find(f => f.id === featId);
+  if (!feat) return;
+  document.getElementById('mf_id').value = feat.id;
+  document.getElementById('mf_name').value = feat.name;
+  document.getElementById('mf_type').value = feat.type;
+  document.getElementById('mf_notes').value = feat.notes || '';
+  openModal('mapFeatureModal');
+}
+
+function saveMapFeatureModal() {
+  const proj = currentProject();
+  const id = document.getElementById('mf_id').value;
+  const feat = proj.mapFeatures.find(f => f.id === id);
+  if (feat) {
+    feat.name = document.getElementById('mf_name').value.trim() || feat.name;
+    feat.type = document.getElementById('mf_type').value;
+    feat.notes = document.getElementById('mf_notes').value.trim();
+  }
+  saveDatabase();
+  closeModal('mapFeatureModal');
+  renderAll();
+  showToast('تم حفظ بيانات العنصر الجغرافي');
+}
+
+function deleteMapFeature(featId) {
+  const proj = currentProject();
+  proj.mapFeatures = proj.mapFeatures.filter(f => f.id !== featId);
+  saveDatabase();
+  renderAll();
+  showToast('تم حذف العنصر الجغرافي');
+}
+
+function clearProjectMapFeatures() {
+  if (!confirm('هل تريد مسح جميع المسارات والنقاط على خريطة هذا المشروع؟')) return;
+  currentProject().mapFeatures = [];
+  saveDatabase();
+  renderAll();
+  showToast('تم مسح عناصر الخريطة');
+}
+
+/* ============================================================================
+   10. ISSUES LOG & QA/QC OTDR LOG
+   ============================================================================ */
+function renderLogsTables(proj) {
+  document.getElementById('issuesTableBody').innerHTML = (proj.issues || []).map(iss => {
+    const badgeCls = iss.status === 'تم الحل' ? 'badge-success' : iss.status === 'قيد المعالجة' ? 'badge-warning' : 'badge-danger';
+    return `
+      <tr>
+        <td style="white-space:nowrap;">${iss.date}</td>
+        <td><span class="badge badge-slate">${iss.category}</span></td>
+        <td>${iss.desc}</td>
+        <td><span class="badge ${badgeCls}">${iss.status}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-sm" onclick="openIssueModal('${iss.id}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-danger btn-sm" onclick="deleteIssue('${iss.id}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد عوائق مسجلة</td></tr>';
+
+  document.getElementById('otdrTableBody').innerHTML = (proj.otdrLogs || []).map(log => {
+    const badgeCls = log.result === 'مطابق' ? 'badge-success' : 'badge-danger';
+    return `
+      <tr>
+        <td style="white-space:nowrap;">${log.date}</td>
+        <td><strong>${log.jointId}</strong><br/><span style="font-size:11px; color:var(--text-muted);">${log.notes || ''}</span></td>
+        <td><strong>${log.lossDb} dB</strong> <span style="font-size:11px; color:var(--text-muted);">(الحد ${log.maxDb})</span></td>
+        <td><span class="badge ${badgeCls}">${log.result}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-sm" onclick="openOtdrModal('${log.id}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-danger btn-sm" onclick="deleteOtdr('${log.id}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد فحوصات OTDR مسجلة</td></tr>';
+}
+
+function openIssueModal(id = null) {
+  const proj = currentProject();
+  if (id) {
+    const iss = proj.issues.find(x => x.id === id);
+    document.getElementById('im_id').value = iss.id;
+    document.getElementById('im_date').value = iss.date;
+    document.getElementById('im_category').value = iss.category;
+    document.getElementById('im_status').value = iss.status;
+    document.getElementById('im_desc').value = iss.desc;
+  } else {
+    document.getElementById('im_id').value = '';
+    document.getElementById('im_date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('im_category').value = 'عائق حفر';
+    document.getElementById('im_status').value = 'مفتوح';
+    document.getElementById('im_desc').value = '';
+  }
+  openModal('issueModal');
+}
+
+function saveIssueModal() {
+  const proj = currentProject();
+  const id = document.getElementById('im_id').value;
+  const obj = {
+    id: id || uid('iss'),
+    date: document.getElementById('im_date').value,
+    category: document.getElementById('im_category').value,
+    status: document.getElementById('im_status').value,
+    desc: document.getElementById('im_desc').value.trim()
+  };
+  if (!obj.desc) { showToast('يرجى إدخال وصف العائق أو الملاحظة', 'error'); return; }
+  if (id) {
+    const idx = proj.issues.findIndex(x => x.id === id);
+    if (idx > -1) proj.issues[idx] = obj;
+  } else {
+    proj.issues.unshift(obj);
+  }
+  saveDatabase();
+  closeModal('issueModal');
+  renderAll();
+  showToast('تم حفظ السجل');
+}
+
+function deleteIssue(id) {
+  const proj = currentProject();
+  proj.issues = proj.issues.filter(x => x.id !== id);
+  saveDatabase();
+  renderAll();
+}
+
+function openOtdrModal(id = null) {
+  const proj = currentProject();
+  if (id) {
+    const log = proj.otdrLogs.find(x => x.id === id);
+    document.getElementById('om_id').value = log.id;
+    document.getElementById('om_date').value = log.date;
+    document.getElementById('om_jointId').value = log.jointId;
+    document.getElementById('om_lossDb').value = log.lossDb;
+    document.getElementById('om_maxDb').value = log.maxDb;
+    document.getElementById('om_result').value = log.result;
+    document.getElementById('om_notes').value = log.notes || '';
+  } else {
+    document.getElementById('om_id').value = '';
+    document.getElementById('om_date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('om_jointId').value = '';
+    document.getElementById('om_lossDb').value = '';
+    document.getElementById('om_maxDb').value = '0.15';
+    document.getElementById('om_result').value = 'مطابق';
+    document.getElementById('om_notes').value = '';
+  }
+  openModal('otdrModal');
+}
+
+function saveOtdrModal() {
+  const proj = currentProject();
+  const id = document.getElementById('om_id').value;
+  const obj = {
+    id: id || uid('otdr'),
+    date: document.getElementById('om_date').value,
+    jointId: document.getElementById('om_jointId').value.trim(),
+    lossDb: parseFloat(document.getElementById('om_lossDb').value || 0),
+    maxDb: parseFloat(document.getElementById('om_maxDb').value || 0.15),
+    result: document.getElementById('om_result').value,
+    notes: document.getElementById('om_notes').value.trim()
+  };
+  if (!obj.jointId) { showToast('يرجى إدخال رقم العلبة أو الوصلة', 'error'); return; }
+  if (id) {
+    const idx = proj.otdrLogs.findIndex(x => x.id === id);
+    if (idx > -1) proj.otdrLogs[idx] = obj;
+  } else {
+    proj.otdrLogs.unshift(obj);
+  }
+  saveDatabase();
+  closeModal('otdrModal');
+  renderAll();
+  showToast('تم حفظ فحص OTDR');
+}
+
+function deleteOtdr(id) {
+  const proj = currentProject();
+  proj.otdrLogs = proj.otdrLogs.filter(x => x.id !== id);
+  saveDatabase();
+  renderAll();
+}
+
+/* ============================================================================
+   11. MULTI-PROJECT MANAGEMENT & JSON BACKUP
+   ============================================================================ */
+function renderProjectsTable() {
+  const filtered = db.projects.filter(p => projectFilterStatus === 'all' || p.status === projectFilterStatus);
+  const statusMap = {
+    active: '<span class="badge badge-sky">قيد التنفيذ</span>',
+    completed: '<span class="badge badge-success">منجز</span>',
+    archived: '<span class="badge badge-slate">مؤرشف</span>'
+  };
+
+  document.getElementById('projectsTableBody').innerHTML = filtered.map(p => {
+    const m = calculateProjectMetrics(p);
+    return `
+      <tr>
+        <td><strong>${p.code || '-'}</strong></td>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.location || '-'}</td>
+        <td>${p.managerName || '-'}</td>
+        <td>${p.durationDays} يوم (ينتهي ${m.expectedEndStr})</td>
+        <td><strong>${m.simpleAvgPct.toFixed(1)}%</strong></td>
+        <td>${statusMap[p.status] || ''}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-primary btn-sm" onclick="switchProject('${p.id}')"><i class="fa-solid fa-folder-open"></i> فتح</button>
+          <button class="btn btn-outline btn-sm" onclick="openProjectModal('${p.id}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterProjects(status, btn) {
+  projectFilterStatus = status;
+  btn.parentElement.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProjectsTable();
+}
+
+function openProjectModal(projId = null) {
+  if (projId) {
+    const p = db.projects.find(x => x.id === projId);
+    document.getElementById('projectModalTitle').textContent = 'تعديل بيانات المشروع';
+    document.getElementById('pm_id').value = p.id;
+    document.getElementById('pm_name').value = p.name;
+    document.getElementById('pm_code').value = p.code || '';
+    document.getElementById('pm_location').value = p.location || '';
+    document.getElementById('pm_status').value = p.status || 'active';
+    document.getElementById('pm_managerName').value = p.managerName || '';
+    document.getElementById('pm_managerPhone').value = p.managerPhone || '';
+    document.getElementById('pm_handoverDate').value = p.handoverDate || '';
+    document.getElementById('pm_startDate').value = p.startDate || '';
+    document.getElementById('pm_durationDays').value = p.durationDays || 120;
+    document.getElementById('pm_description').value = p.description || '';
+    tempCommitteeMembers = JSON.parse(JSON.stringify(p.committee || []));
+  } else {
+    document.getElementById('projectModalTitle').textContent = 'إنشاء مشروع FTTH جديد (مع البنود الـ 22)';
+    document.getElementById('pm_id').value = '';
+    document.getElementById('pm_name').value = '';
+    document.getElementById('pm_code').value = 'FTTH-' + (db.projects.length + 1);
+    document.getElementById('pm_location').value = '';
+    document.getElementById('pm_status').value = 'active';
+    document.getElementById('pm_managerName').value = '';
+    document.getElementById('pm_managerPhone').value = '';
+    document.getElementById('pm_handoverDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pm_startDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pm_durationDays').value = 120;
+    document.getElementById('pm_description').value = '';
+    tempCommitteeMembers = [];
+  }
+  renderCommitteeChips();
+  openModal('projectModal');
+}
+
+function addCommitteeMemberTemp() {
+  const name = document.getElementById('pm_commName').value.trim();
+  const role = document.getElementById('pm_commRole').value.trim() || 'عضو لجنة إشراف';
+  if (!name) return;
+  tempCommitteeMembers.push({ name, role });
+  document.getElementById('pm_commName').value = '';
+  document.getElementById('pm_commRole').value = '';
+  renderCommitteeChips();
+}
+
+function removeCommitteeMemberTemp(idx) {
+  tempCommitteeMembers.splice(idx, 1);
+  renderCommitteeChips();
+}
+
+function renderCommitteeChips() {
+  document.getElementById('pm_committeeChips').innerHTML = tempCommitteeMembers.map((c, idx) => `
+    <span class="chip">
+      ${c.name} (${c.role})
+      <button type="button" onclick="removeCommitteeMemberTemp(${idx})"><i class="fa-solid fa-xmark"></i></button>
+    </span>
+  `).join('');
+}
+
+function saveProjectModal() {
+  const id = document.getElementById('pm_id').value;
+  const name = document.getElementById('pm_name').value.trim();
+  if (!name) { showToast('يرجى إدخال اسم المشروع', 'error'); return; }
+
+  const fields = {
+    name,
+    code: document.getElementById('pm_code').value.trim(),
+    location: document.getElementById('pm_location').value.trim(),
+    status: document.getElementById('pm_status').value,
+    managerName: document.getElementById('pm_managerName').value.trim(),
+    managerPhone: document.getElementById('pm_managerPhone').value.trim(),
+    handoverDate: document.getElementById('pm_handoverDate').value,
+    startDate: document.getElementById('pm_startDate').value,
+    durationDays: parseInt(document.getElementById('pm_durationDays').value || 120, 10),
+    description: document.getElementById('pm_description').value.trim(),
+    committee: tempCommitteeMembers
+  };
+
+  if (id) {
+    const p = db.projects.find(x => x.id === id);
+    Object.assign(p, fields);
+  } else {
+    const newProjId = uid('proj');
+    const wk1Id = uid('wk');
+    const newBoq = DEFAULT_22_ITEMS.map((it, idx) => ({
+      id: 'item_' + (idx + 1) + '_' + Date.now(),
+      name: it.name,
+      unit: it.unit,
+      qty: it.qty,
+      estDays: it.estDays,
+      notes: ''
+    }));
+    db.projects.push({
+      id: newProjId,
+      ...fields,
+      boqItems: newBoq,
+      weeklyReports: [{
+        id: wk1Id,
+        number: 1,
+        month: 'الشهر 1',
+        date: fields.startDate || new Date().toISOString().slice(0, 10),
+        entries: {}
+      }],
+      activeWeekId: wk1Id,
+      pillars: createDefaultPillars(),
+      mapFeatures: [],
+      issues: [],
+      otdrLogs: []
+    });
+    db.activeProjectId = newProjId;
+  }
+
+  saveDatabase();
+  closeModal('projectModal');
+  renderAll();
+  showToast('تم حفظ المشروع بنجاح');
+}
+
+function deleteProject(id) {
+  if (db.projects.length <= 1) {
+    showToast('يجب أن يبقى مشروع واحد على الأقل في النظام', 'error');
+    return;
+  }
+  if (!confirm('هل أنت متأكد من حذف هذا المشروع وكافة بياناته نهائياً؟')) return;
+  db.projects = db.projects.filter(p => p.id !== id);
+  if (db.activeProjectId === id) db.activeProjectId = db.projects[0].id;
+  saveDatabase();
+  renderAll();
+  showToast('تم حذف المشروع');
+}
+
+function exportFullDatabase() {
+  const jsonStr = JSON.stringify(db, null, 2);
+  downloadFile(jsonStr, `FTTH_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+  showToast('تم تصدير نسخة احتياطية كاملة (JSON)');
+}
+
+function importFullDatabase(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+        db = parsed;
+        saveDatabase();
+        renderAll();
+        showToast('تم استيراد قاعدة البيانات واستعادتها بنجاح');
+      } else {
+        showToast('ملف JSON غير صالح', 'error');
+      }
+    } catch (err) {
+      showToast('فشل في قراءة ملف JSON', 'error');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================================
+   12. PRINT OFFICIAL REPORT & EXPORT CSV / EXCEL
+   ============================================================================ */
+function printOfficialReport() {
+  const proj = currentProject();
+  const m = calculateProjectMetrics(proj);
+  const commStr = (proj.committee || []).map(c => `${c.name} (${c.role})`).join(' — ') || 'غير محدد';
+  const wkLabel = m.activeWeek ? `الأسبوع ${m.activeWeek.number} (${m.activeWeek.month}) - تاريخ ${m.activeWeek.date}` : '';
+
+  const rowsHtml = m.itemMetrics.map((it, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${it.name}</td>
+      <td>${it.unit}</td>
+      <td>${it.qty}</td>
+      <td>${it.prevDone.toFixed(2)}</td>
+      <td>${it.currentWeekDone.toFixed(2)}</td>
+      <td>${it.cumUpToWeek.toFixed(2)}</td>
+      <td>${Math.max(0, it.qty - it.cumUpToWeek).toFixed(2)}</td>
+      <td>${it.qty > 0 ? Math.min(100, (it.cumUpToWeek / it.qty) * 100).toFixed(1) : '0.0'}%</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('printableReportArea').innerHTML = `
+    <div style="border:2px solid #0f172a; padding:16px; border-radius:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0; font-size:18px;">تقرير متابعة تنفيذ مشروع ألياف ضوئية (FTTH)</h2>
+          <p style="margin:2px 0; font-size:13px;"><strong>المشروع:</strong> ${proj.name} (${proj.code}) | <strong>الموقع:</strong> ${proj.location}</p>
+        </div>
+        <div style="text-align:left; font-size:12px;">
+          <div><strong>الفترة:</strong> ${wkLabel}</div>
+          <div><strong>تاريخ الطباعة:</strong> ${new Date().toISOString().slice(0, 10)}</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; font-size:12px; background:#f8fafc; padding:10px; border:1px solid #cbd5e1;">
+        <div><strong>الإنجاز الأسبوعي:</strong> +${m.weeklyProgressPct.toFixed(2)}%</div>
+        <div><strong>الإنجاز الشهري:</strong> +${m.monthlyProgressPct.toFixed(2)}%</div>
+        <div><strong>الإنجاز العام:</strong> ${m.simpleAvgPct.toFixed(2)}%</div>
+        <div><strong>الوقت المنقضي:</strong> ${m.elapsedDays} / ${m.duration} يوم (${m.timeElapsedPct.toFixed(1)}%)</div>
+      </div>
+
+      <p style="font-size:12px; margin-bottom:10px;">
+        <strong>مدير المشروع:</strong> ${proj.managerName || '-'} (${proj.managerPhone || '-'}) &nbsp;|&nbsp;
+        <strong>لجنة الإشراف:</strong> ${commStr}
+      </p>
+
+      <table style="width:100%; border-collapse:collapse; margin-bottom:16px;" border="1">
+        <thead>
+          <tr>
+            <th>#</th><th>البند</th><th>الوحدة</th><th>التعاقدية</th><th>المنجز السابق</th><th>منجز الأسبوع</th><th>التراكمي</th><th>المتبقي</th><th>الإنجاز %</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <div style="display:flex; justify-content:space-between; margin-top:26px; font-size:12px; text-align:center;">
+        <div>توقيع مدير المشروع<br/><br/>....................</div>
+        <div>توقيع مشرف الأعمال المدنية<br/><br/>....................</div>
+        <div>توقيع رئيس لجنة الإشراف<br/><br/>....................</div>
+      </div>
+    </div>
+  `;
+
+  window.print();
+}
+
+function exportCSVReport() {
+  const proj = currentProject();
+  const m = calculateProjectMetrics(proj);
+  const headers = ['#', 'بيان العمل / البند', 'الوحدة', 'الكمية التعاقدية', 'المنجز السابق', 'منجز الأسبوع الحالي', 'المنجز التراكمي', 'المتبقي', 'نسبة الإنجاز %'];
+  const lines = [headers.join(',')];
+
+  m.itemMetrics.forEach((it, idx) => {
+    const pct = it.qty > 0 ? Math.min(100, (it.cumUpToWeek / it.qty) * 100).toFixed(2) : '0.00';
+    const row = [
+      idx + 1,
+      `"${it.name.replace(/"/g, '""')}"`,
+      `"${it.unit}"`,
+      it.qty,
+      it.prevDone.toFixed(2),
+      it.currentWeekDone.toFixed(2),
+      it.cumUpToWeek.toFixed(2),
+      Math.max(0, it.qty - it.cumUpToWeek).toFixed(2),
+      pct + '%'
+    ];
+    lines.push(row.join(','));
+  });
+
+  // Add UTF-8 BOM so Excel opens Arabic cleanly
+  const csvContent = '\uFEFF' + lines.join('\r\n');
+  downloadFile(csvContent, `${proj.code || 'FTTH'}_Report.csv`, 'text/csv;charset=utf-8;');
+  showToast('تم تصدير التقرير بصيغة Excel (CSV)');
+}
+
+function downloadFile(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================================
+   13. INITIALIZATION
+   ============================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  loadDatabase();
+  renderAll();
+});
+</script>
+</body>
+</html>
+```
