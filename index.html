@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -69,6 +70,20 @@
     .app-wrapper {
       display: flex;
       min-height: 100vh;
+    }
+
+    /* Sidebar Backdrop (Mobile) */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 995;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
     }
 
     /* Sidebar */
@@ -180,6 +195,7 @@
       font-size: 15px;
       color: #94a3b8;
       transition: color 0.2s;
+      flex-shrink: 0;
     }
 
     .nav-item:hover {
@@ -203,6 +219,55 @@
       font-size: 11px;
       color: #94a3b8;
       text-align: center;
+    }
+
+    /* Live Firebase Sync Status Indicator */
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      margin-bottom: 4px;
+      width: 100%;
+    }
+
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .sync-status.connected .sync-dot {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+    .sync-status.connected { color: #86efac; }
+
+    .sync-status.syncing .sync-dot,
+    .sync-status.connecting .sync-dot {
+      background: #38bdf8;
+      animation: pulseDot 1s infinite ease-in-out;
+    }
+    .sync-status.syncing,
+    .sync-status.connecting { color: #bae6fd; }
+
+    .sync-status.error .sync-dot {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+    }
+    .sync-status.error { color: #fca5a5; }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
     }
 
     /* Main Content */
@@ -233,6 +298,7 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .mobile-menu-btn {
@@ -247,12 +313,18 @@
       cursor: pointer;
       color: var(--navy-800);
       font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .project-header-meta {
+      min-width: 0;
     }
 
     .project-header-meta h2 {
       font-size: 17px;
       font-weight: 800;
       color: var(--navy-800);
+      word-break: break-word;
     }
 
     .project-header-meta .meta-tags {
@@ -398,6 +470,7 @@
       font-size: 16px;
       background: var(--sky-50);
       color: var(--sky-600);
+      flex-shrink: 0;
     }
 
     .kpi-card.green .kpi-icon { background: var(--success-bg); color: var(--success); }
@@ -485,6 +558,12 @@
     .btn-danger:hover { background: #b91c1c; }
     .btn-outline { background: #fff; border-color: var(--border); color: var(--navy-700); }
     .btn-outline:hover { background: var(--bg-main); border-color: #cbd5e1; }
+    .btn-active-mode {
+      background: #ea580c !important;
+      color: #fff !important;
+      border-color: #c2410c !important;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
+    }
 
     /* Forms */
     .form-grid {
@@ -534,6 +613,7 @@
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
@@ -576,6 +656,7 @@
       margin-bottom: 18px;
       font-size: 13px;
       font-weight: 700;
+      flex-wrap: wrap;
     }
 
     .alert-danger { background: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
@@ -583,7 +664,7 @@
     .alert-warning { background: var(--warning-bg); color: #92400e; border: 1px solid #fcd34d; }
     .alert-info { background: var(--sky-50); color: #075985; border: 1px solid #bae6fd; }
 
-    /* Sub-tabs inside Pillars & Issues */
+    /* Sub-tabs */
     .sub-tabs {
       display: flex;
       gap: 8px;
@@ -623,6 +704,10 @@
     #dashboardMap { height: 340px; }
     #mainMap { height: 540px; }
 
+    #mainMap.click-add-cursor {
+      cursor: crosshair !important;
+    }
+
     .map-toolbar {
       display: flex;
       align-items: center;
@@ -634,6 +719,26 @@
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
+    }
+
+    .map-mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .map-mode-banner.visible {
+      display: flex;
     }
 
     .map-legend {
@@ -659,6 +764,15 @@
       display: inline-block;
       border: 2px solid #fff;
       box-shadow: 0 0 3px rgba(0,0,0,0.3);
+    }
+
+    /* Larger & clearer Leaflet.draw buttons */
+    .leaflet-draw-toolbar a,
+    .leaflet-touch .leaflet-draw-toolbar a {
+      width: 34px !important;
+      height: 34px !important;
+      line-height: 34px !important;
+      background-size: 300px 30px !important;
     }
 
     /* Charts */
@@ -703,6 +817,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .modal-header h3 {
@@ -722,6 +837,7 @@
       display: flex;
       justify-content: flex-end;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* Checklist */
@@ -788,6 +904,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      max-width: calc(100vw - 32px);
     }
 
     .toast {
@@ -815,7 +932,7 @@
 
     @media print {
       body { background: #fff !important; }
-      .sidebar, .topbar, .no-print, .toast-container, .modal-backdrop { display: none !important; }
+      .sidebar, .sidebar-backdrop, .topbar, .no-print, .toast-container, .modal-backdrop { display: none !important; }
       .main-area { margin-right: 0 !important; }
       .content-container { padding: 0 !important; }
       .tab-section { display: none !important; }
@@ -828,27 +945,241 @@
       thead th { background: #1e293b !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
 
-    /* Responsive */
+    /* Responsive Tablet */
     @media (max-width: 1150px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
+    /* Responsive Mobile (Sidebar compact, Topbar static, Tight spacing) */
     @media (max-width: 900px) {
+      :root {
+        --sidebar-width: 215px;
+      }
+
       .sidebar {
+        width: 215px;
         transform: translateX(100%);
       }
       .sidebar.open {
         transform: translateX(0);
       }
+
+      .sidebar-brand {
+        padding: 12px 12px;
+        gap: 9px;
+      }
+      .brand-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+        border-radius: 8px;
+      }
+      .brand-text h1 {
+        font-size: 14px;
+      }
+      .brand-text span {
+        font-size: 10px;
+      }
+
+      .sidebar-project-box {
+        padding: 10px 12px;
+      }
+      .sidebar-project-box label {
+        font-size: 10px;
+        margin-bottom: 4px;
+      }
+      .sidebar-project-box select {
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+
+      .nav-menu {
+        padding: 10px 8px;
+        gap: 3px;
+      }
+      .nav-item {
+        padding: 8px 10px;
+        gap: 8px;
+        font-size: 12.5px;
+        border-radius: 8px;
+      }
+      .nav-item i {
+        width: 16px;
+        font-size: 13px;
+      }
+
+      .sidebar-footer {
+        padding: 10px 10px;
+        font-size: 10px;
+      }
+      .sync-status {
+        font-size: 10px;
+        padding: 4px 8px;
+      }
+
       .main-area {
         margin-right: 0;
       }
+
+      /* 5. Cancel sticky topbar on mobile */
+      .topbar {
+        position: static;
+        padding: 10px 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .topbar-right {
+        gap: 10px;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+      }
+
       .mobile-menu-btn {
         display: inline-flex;
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
       }
+
+      .project-header-meta h2 {
+        font-size: 15px;
+        line-height: 1.35;
+      }
+
+      .project-header-meta .meta-tags {
+        gap: 6px;
+        font-size: 11px;
+        margin-top: 2px;
+      }
+
+      .topbar-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+      }
+
+      .topbar-actions .btn {
+        padding: 6px 6px;
+        font-size: 11px;
+        gap: 4px;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.25;
+      }
+
+      .content-container {
+        padding: 12px;
+      }
+
+      .card {
+        padding: 12px 13px;
+        margin-bottom: 12px;
+        border-radius: 10px;
+      }
+
+      .card-header {
+        margin-bottom: 12px;
+        padding-bottom: 9px;
+        gap: 8px;
+      }
+
+      .card-title {
+        font-size: 14px;
+      }
+
       .grid-2, .grid-3, .grid-4 {
         grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .kpi-card {
+        padding: 12px 14px;
+      }
+
+      .kpi-value {
+        font-size: 22px;
+      }
+
+      .alert-banner {
+        padding: 10px 12px;
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+
+      .sub-tabs {
+        gap: 6px;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+
+      .sub-tab-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+        flex: 1 1 auto;
+        text-align: center;
+      }
+
+      .map-toolbar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .map-toolbar > div {
+        width: 100%;
+      }
+
+      #dashboardMap { height: 260px; }
+      #mainMap { height: 410px; }
+
+      .leaflet-draw-toolbar a,
+      .leaflet-touch .leaflet-draw-toolbar a {
+        width: 40px !important;
+        height: 40px !important;
+        line-height: 40px !important;
+      }
+
+      .chart-box {
+        height: 240px;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      thead th, tbody td {
+        padding: 8px 7px;
+      }
+
+      .modal-backdrop {
+        padding: 10px;
+      }
+
+      .modal-header {
+        padding: 12px 14px;
+      }
+
+      .modal-body {
+        padding: 14px;
+      }
+
+      .modal-footer {
+        padding: 10px 14px;
+      }
+
+      .toast-container {
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
       }
     }
   </style>
@@ -856,6 +1187,9 @@
 <body>
 
 <div class="app-wrapper">
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
@@ -896,8 +1230,11 @@
     </nav>
 
     <div class="sidebar-footer">
-      التخزين المحلي مفعل (LocalStorage)<br />
-      نظام متكامل لفرق الدراسات والإشراف
+      <div id="firebaseSyncStatus" class="sync-status connecting">
+        <span class="sync-dot"></span>
+        <span id="firebaseSyncText">جاري الاتصال بقاعدة البيانات...</span>
+      </div>
+      <div>نظام متكامل لفرق الدراسات والإشراف</div>
     </div>
   </aside>
 
@@ -906,7 +1243,7 @@
     <!-- Topbar -->
     <header class="topbar">
       <div class="topbar-right">
-        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="فتح القائمة"><i class="fa-solid fa-bars"></i></button>
         <div class="project-header-meta">
           <h2 id="topProjectTitle">اسم المشروع</h2>
           <div class="meta-tags" id="topProjectMeta"></div>
@@ -1069,7 +1406,7 @@
               </div>
               <div class="form-group">
                 <label>الكوابل الفرعية (Distribution) - العدد والسعة</label>
-                <input type="text" id="p2_distCables" class="form-control" placeholder="مثال: 12 كابل × 24/48 شعيرة" />
+                <input type="text" id="p2_distCables" class="form-control" placeholder="مثال: 12 كابل × 24 شعيرة" />
               </div>
               <div class="form-group">
                 <label>عدد الوصلات الضوئية (Joints/Splices)</label>
@@ -1194,7 +1531,7 @@
               <thead>
                 <tr>
                   <th>#</th>
-                  <th style="min-width:290px;">بيان العمل / البند</th>
+                  <th style="min-width:260px;">بيان العمل / البند</th>
                   <th>الوحدة</th>
                   <th>الكمية التعاقدية</th>
                   <th>المدة المقدرة (يوم)</th>
@@ -1217,7 +1554,7 @@
           <div class="card-header">
             <div class="card-title"><i class="fa-solid fa-calendar-week"></i> إدخال التقرير الأسبوعي ومتابعة الإنجاز الشهري</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button class="btn btn-primary btn-sm" onclick="addNewWeek()"><i class="fa-solid fa-plus"></i> إضافة أسبوع جديد</button>
+              <button class="btn btn-primary btn-sm" onclick="openAddWeekModal()"><i class="fa-solid fa-plus"></i> إضافة أسبوع جديد</button>
               <button class="btn btn-navy btn-sm" onclick="printOfficialReport()"><i class="fa-solid fa-print"></i> طباعة تقرير رسمي (PDF)</button>
               <button class="btn btn-success btn-sm" onclick="exportCSVReport()"><i class="fa-solid fa-file-excel"></i> تصدير CSV / Excel</button>
             </div>
@@ -1239,13 +1576,21 @@
                 <option value="الشهر 6">الشهر 6</option>
                 <option value="الشهر 7">الشهر 7</option>
                 <option value="الشهر 8">الشهر 8</option>
+                <option value="الشهر 9">الشهر 9</option>
+                <option value="الشهر 10">الشهر 10</option>
+                <option value="الشهر 11">الشهر 11</option>
+                <option value="الشهر 12">الشهر 12</option>
               </select>
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label>تاريخ نهاية الأسبوع / التقرير</label>
-              <input type="date" id="weekDateInput" class="form-control" onchange="updateWeekMeta()" />
+              <label>تاريخ بداية الأسبوع</label>
+              <input type="date" id="weekStartDateInput" class="form-control" onchange="updateWeekMeta()" />
             </div>
             <div class="form-group" style="margin-bottom:0;">
+              <label>تاريخ نهاية الأسبوع</label>
+              <input type="date" id="weekEndDateInput" class="form-control" onchange="updateWeekMeta()" />
+            </div>
+            <div class="form-group" style="margin-bottom:0; grid-column: 1 / -1;">
               <label>ملخص حالة الأسبوع والشهر</label>
               <div id="weekSummaryBadges" style="padding-top:4px; display:flex; gap:8px; flex-wrap:wrap;"></div>
             </div>
@@ -1256,7 +1601,7 @@
               <thead>
                 <tr>
                   <th>#</th>
-                  <th style="min-width:250px;">البند</th>
+                  <th style="min-width:230px;">البند</th>
                   <th>الوحدة</th>
                   <th>الكمية التعاقدية</th>
                   <th>المنجز السابق</th>
@@ -1305,8 +1650,8 @@
 
           <div class="map-toolbar">
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <span style="font-size:12px; font-weight:700;">نوع العنصر عند الرسم الجديد:</span>
-              <select id="drawFeatureType" class="form-control" style="width:auto; padding:5px 10px;">
+              <span style="font-size:12px; font-weight:700;">نوع العنصر عند الإضافة:</span>
+              <select id="drawFeatureType" class="form-control" style="width:auto; min-width:190px; padding:5px 10px;">
                 <option value="trench">مسار حفر / ميكرودكت (Polyline)</option>
                 <option value="handhole">هاند هول - Handhole</option>
                 <option value="manhole">ميني هول - Manhole</option>
@@ -1314,13 +1659,24 @@
                 <option value="fat">علبة توزيع - FAT / ODP</option>
                 <option value="olt">محطة OLT</option>
               </select>
-              <span style="font-size:12px; color:var(--text-muted);">اختر النوع ثم استخدم أدوات الرسم على يسار الخريطة</span>
+              <button type="button" id="btnClickAddPoint" class="btn btn-primary btn-sm" onclick="toggleClickAddMode()">
+                <i class="fa-solid fa-hand-pointer"></i> إضافة نقطة بنقرة على الخريطة
+              </button>
+              <button type="button" class="btn btn-navy btn-sm" onclick="openAddCoordsModal()">
+                <i class="fa-solid fa-location-crosshairs"></i> إضافة بإحداثيات (GPS)
+              </button>
             </div>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="startLeafletEdit()"><i class="fa-solid fa-pen-to-square"></i> تعديل المسارات والنقاط</button>
               <button class="btn btn-outline btn-sm" onclick="toggleMapLayer('main', 'street')"><i class="fa-solid fa-road"></i> خريطة شوارع</button>
               <button class="btn btn-outline btn-sm" onclick="toggleMapLayer('main', 'sat')"><i class="fa-solid fa-satellite"></i> صور فضائية</button>
               <button class="btn btn-outline btn-sm" onclick="fitMapBounds()"><i class="fa-solid fa-crosshairs"></i> تركيز على المشروع</button>
             </div>
+          </div>
+
+          <div id="mapModeBanner" class="map-mode-banner">
+            <span id="mapModeBannerText"><i class="fa-solid fa-circle-info"></i> وضع الإضافة السريعة مفعّل: انقر على أي موقع في الخريطة لإضافة العنصر.</span>
+            <button type="button" class="btn btn-danger btn-sm" onclick="cancelActiveMapModes()"><i class="fa-solid fa-xmark"></i> إغلاق الوضع</button>
           </div>
 
           <div id="mainMap"></div>
@@ -1433,7 +1789,7 @@
                   <th>اسم المشروع</th>
                   <th>الموقع</th>
                   <th>مدير المشروع</th>
-                  <th>المدة / الموعد</th>
+                  <th>المدة / تاريخ النهاية</th>
                   <th>الإنجاز العام</th>
                   <th>الحالة</th>
                   <th>إجراءات</th>
@@ -1498,11 +1854,15 @@
         </div>
         <div class="form-group">
           <label>تاريخ بدء التنفيذ الفعلي</label>
-          <input type="date" id="pm_startDate" class="form-control" />
+          <input type="date" id="pm_startDate" class="form-control" oninput="syncProjectDates('start')" />
         </div>
         <div class="form-group">
           <label>مدة التنفيذ (بالأيام)</label>
-          <input type="number" id="pm_durationDays" class="form-control" value="120" min="1" />
+          <input type="number" id="pm_durationDays" class="form-control" value="120" min="1" oninput="syncProjectDates('duration')" />
+        </div>
+        <div class="form-group">
+          <label>تاريخ نهاية المشروع</label>
+          <input type="date" id="pm_endDate" class="form-control" oninput="syncProjectDates('end')" />
         </div>
       </div>
       <div class="form-group">
@@ -1523,6 +1883,56 @@
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('projectModal')">إلغاء</button>
       <button class="btn btn-primary" onclick="saveProjectModal()"><i class="fa-solid fa-check"></i> حفظ المشروع</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Week Modal -->
+<div class="modal-backdrop" id="addWeekModal">
+  <div class="modal-dialog" style="max-width:480px;">
+    <div class="modal-header">
+      <h3>إضافة أسبوع جديد للتقارير</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('addWeekModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>رقم الأسبوع</label>
+          <input type="number" id="aw_number" class="form-control" min="1" />
+        </div>
+        <div class="form-group">
+          <label>الشهر المرتبط</label>
+          <select id="aw_month" class="form-control">
+            <option value="الشهر 1">الشهر 1</option>
+            <option value="الشهر 2">الشهر 2</option>
+            <option value="الشهر 3">الشهر 3</option>
+            <option value="الشهر 4">الشهر 4</option>
+            <option value="الشهر 5">الشهر 5</option>
+            <option value="الشهر 6">الشهر 6</option>
+            <option value="الشهر 7">الشهر 7</option>
+            <option value="الشهر 8">الشهر 8</option>
+            <option value="الشهر 9">الشهر 9</option>
+            <option value="الشهر 10">الشهر 10</option>
+            <option value="الشهر 11">الشهر 11</option>
+            <option value="الشهر 12">الشهر 12</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تاريخ بداية الأسبوع *</label>
+          <input type="date" id="aw_startDate" class="form-control" onchange="autoSuggestAddWeekEnd()" />
+        </div>
+        <div class="form-group">
+          <label>تاريخ نهاية الأسبوع *</label>
+          <input type="date" id="aw_endDate" class="form-control" />
+        </div>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+        <i class="fa-solid fa-circle-info"></i> يتم اقتراح بداية الأسبوع تلقائياً بعد نهاية الأسبوع السابق، ويمكنك تعديل البداية والنهاية يدوياً كما يناسبك.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addWeekModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="confirmAddNewWeek()"><i class="fa-solid fa-check"></i> إضافة الأسبوع</button>
     </div>
   </div>
 </div>
@@ -1590,6 +2000,16 @@
           <option value="olt">محطة OLT</option>
         </select>
       </div>
+      <div class="form-grid" id="mf_coordsBox" style="display:none;">
+        <div class="form-group">
+          <label>خط العرض (Latitude)</label>
+          <input type="number" id="mf_lat" class="form-control" step="any" dir="ltr" />
+        </div>
+        <div class="form-group">
+          <label>خط الطول (Longitude)</label>
+          <input type="number" id="mf_lng" class="form-control" step="any" dir="ltr" />
+        </div>
+      </div>
       <div class="form-group">
         <label>ملاحظات ميدانية</label>
         <textarea id="mf_notes" class="form-control"></textarea>
@@ -1598,6 +2018,55 @@
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('mapFeatureModal')">إلغاء</button>
       <button class="btn btn-primary" onclick="saveMapFeatureModal()">حفظ التعديلات</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Point By Coordinates Modal -->
+<div class="modal-backdrop" id="addCoordsModal">
+  <div class="modal-dialog" style="max-width:480px;">
+    <div class="modal-header">
+      <h3>إضافة نقطة على الخريطة بالإحداثيات</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('addCoordsModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>نوع العنصر</label>
+          <select id="ac_type" class="form-control">
+            <option value="handhole">هاند هول (Handhole)</option>
+            <option value="manhole">ميني هول (Manhole)</option>
+            <option value="cabinet">كابينة (Cabinet)</option>
+            <option value="fat">علبة توزيع (FAT/ODP)</option>
+            <option value="olt">محطة OLT</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الاسم / الرمز</label>
+          <input type="text" id="ac_name" class="form-control" placeholder="مثال: HH-12 أو FAT-05" />
+        </div>
+        <div class="form-group">
+          <label>خط العرض (Latitude) *</label>
+          <input type="number" id="ac_lat" class="form-control" step="any" dir="ltr" placeholder="33.5030" />
+        </div>
+        <div class="form-group">
+          <label>خط الطول (Longitude) *</label>
+          <input type="number" id="ac_lng" class="form-control" step="any" dir="ltr" placeholder="36.2450" />
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillCurrentGpsCoords()">
+          <i class="fa-solid fa-location-crosshairs"></i> التقاط إحداثيات موقعي الحالي (GPS)
+        </button>
+      </div>
+      <div class="form-group">
+        <label>ملاحظات ميدانية</label>
+        <textarea id="ac_notes" class="form-control"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addCoordsModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveAddCoordsModal()"><i class="fa-solid fa-check"></i> إضافة للخريطة</button>
     </div>
   </div>
 </div>
@@ -1702,11 +2171,47 @@
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
 
-<script>
+<script type="module">
+/* ============================================================================
+   0. FIREBASE SDK v13.5.0 INITIALIZATION
+   ============================================================================ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDocs,
+  setDoc,
+  deleteDoc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBI-2vVdgQBxIWyfVbrbQRxr1l1_6q5hnI",
+  authDomain: "ftth-db953.firebaseapp.com",
+  projectId: "ftth-db953",
+  storageBucket: "ftth-db953.firebasestorage.app",
+  messagingSenderId: "513468590002",
+  appId: "1:513468590002:web:c66d277e8c8bd05dcce6ab",
+  measurementId: "G-J2Z4YZLH74"
+};
+
+const app = initializeApp(firebaseConfig);
+let analytics = null;
+try {
+  analytics = getAnalytics(app);
+} catch (e) {
+  console.warn('Analytics initialization skipped:', e);
+}
+const firestoreDb = getFirestore(app);
+const PROJECTS_COLLECTION = 'projects';
+
 /* ============================================================================
    1. CONSTANTS & DEFAULT 22 FTTH BOQ ITEMS
    ============================================================================ */
 const STORAGE_KEY = 'ftth_project_mgmt_db_v1';
+const ACTIVE_PROJECT_KEY = 'ftth_active_project_id';
 
 const DEFAULT_22_ITEMS = [
   { name: 'حفريات بطرق الحفر الحديثة وفق المواصفات المعتمدة عرض 6 سم وعمق 30 سم من أي نوع كان مع ترحيل النواتج', unit: 'م.ط', qty: 2334, estDays: 25, notes: '' },
@@ -1743,7 +2248,7 @@ const FEATURE_META = {
 };
 
 /* ============================================================================
-   2. STATE & DATABASE MANAGEMENT
+   2. DATE HELPERS & STATE
    ============================================================================ */
 let db = {
   activeProjectId: null,
@@ -1754,21 +2259,63 @@ let projectFilterStatus = 'all';
 let tempCommitteeMembers = [];
 let weeklyChartInstance = null;
 let itemsChartInstance = null;
+let unsubscribeProjects = null;
 
-// Leaflet instances
+// Leaflet instances & interactive map modes
 let dashMap = null, mainMap = null;
 let dashLayers = { street: null, sat: null, features: null };
 let mainLayers = { street: null, sat: null, features: null };
 let drawControl = null;
+let isClickAddMode = false;
+let draggingFeatId = null;
 
-function uid(prefix = 'id') {
-  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+function todayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseISODate(str) {
+  if (!str) return null;
+  const parts = String(str).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+}
+
+function formatUTCDateISO(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+function addDaysISO(isoStr, days) {
+  const base = parseISODate(isoStr) || parseISODate(todayISO());
+  const d = new Date(base.getTime());
+  d.setUTCDate(d.getUTCDate() + Number(days || 0));
+  return formatUTCDateISO(d);
+}
+
+function diffDaysISO(startStr, endStr) {
+  const s = parseISODate(startStr);
+  const e = parseISODate(endStr);
+  if (!s || !e) return null;
+  return Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 function daysOffsetISO(offset) {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  return d.toISOString().slice(0, 10);
+  return addDaysISO(todayISO(), offset);
+}
+
+function setSyncStatus(state, text) {
+  const el = document.getElementById('firebaseSyncStatus');
+  const txtEl = document.getElementById('firebaseSyncText');
+  if (!el || !txtEl) return;
+  el.className = `sync-status ${state}`;
+  txtEl.textContent = text;
+}
+
+function uid(prefix = 'id') {
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
 }
 
 function createDefaultPillars() {
@@ -1833,6 +2380,8 @@ function createSampleDatabase() {
     id: uid('wk'),
     number: 1,
     month: 'الشهر 1',
+    startDate: daysOffsetISO(-20),
+    endDate: daysOffsetISO(-14),
     date: daysOffsetISO(-14),
     entries: {}
   };
@@ -1843,11 +2392,13 @@ function createSampleDatabase() {
     id: uid('wk'),
     number: 2,
     month: 'الشهر 1',
+    startDate: daysOffsetISO(-13),
+    endDate: daysOffsetISO(-7),
     date: daysOffsetISO(-7),
     entries: {}
   };
-  week2.entries[boqItems[0].id] = 20.0; // Total = 36.4
-  week2.entries[boqItems[1].id] = 2000; // Total = 3500 (21.8%)
+  week2.entries[boqItems[0].id] = 20.0;
+  week2.entries[boqItems[1].id] = 2000;
 
   const sampleFeatures = [
     {
@@ -1925,6 +2476,9 @@ function createSampleDatabase() {
   pillars.p3.manholeSpecs = 'غرفتان 150×150 سم عند التقاطع الرئيسي';
   pillars.p3.cablingNotes = 'تمت المباشرة بسحب الكابل المغذي الأول وتجهيز نقاط التثبيت الجدارية في القطاع A';
 
+  const sampleStartDate = daysOffsetISO(-25);
+  const sampleDuration = 120;
+
   return {
     activeProjectId: projId,
     projects: [
@@ -1943,8 +2497,9 @@ function createSampleDatabase() {
           { name: 'م. بشار خليل', role: 'مشرف الأعمال المدنية' }
         ],
         handoverDate: daysOffsetISO(-28),
-        startDate: daysOffsetISO(-25),
-        durationDays: 120,
+        startDate: sampleStartDate,
+        durationDays: sampleDuration,
+        endDate: addDaysISO(sampleStartDate, sampleDuration),
         boqItems: boqItems,
         weeklyReports: [week1, week2],
         activeWeekId: week2.id,
@@ -1982,28 +2537,239 @@ function createSampleDatabase() {
   };
 }
 
-function loadDatabase() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
-        db = parsed;
-        if (!db.activeProjectId || !db.projects.some(p => p.id === db.activeProjectId)) {
-          db.activeProjectId = db.projects[0].id;
-        }
-        return;
-      }
-    }
-  } catch (e) {
-    console.error('Error loading localStorage', e);
+function serializeProjectForFirestore(proj) {
+  const clone = JSON.parse(JSON.stringify(proj));
+  if (Array.isArray(clone.mapFeatures)) {
+    clone.mapFeatures = clone.mapFeatures.map(f => ({
+      id: f.id || uid('feat'),
+      name: f.name || '',
+      type: f.type || 'handhole',
+      notes: f.notes || '',
+      geometry: typeof f.geometry === 'string' ? f.geometry : JSON.stringify(f.geometry || {})
+    }));
+  } else {
+    clone.mapFeatures = [];
   }
-  db = createSampleDatabase();
-  saveDatabase();
+  return clone;
 }
 
-function saveDatabase() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+function normalizeProjectDatesAndWeeks(proj) {
+  const start = proj.startDate || todayISO();
+  let duration = Math.max(1, parseInt(proj.durationDays || 120, 10));
+  let end = proj.endDate;
+
+  if (end && proj.startDate) {
+    const diff = diffDaysISO(start, end);
+    if (diff !== null && diff >= 1) {
+      duration = diff;
+    } else {
+      end = addDaysISO(start, duration);
+    }
+  } else {
+    end = addDaysISO(start, duration);
+  }
+
+  proj.startDate = proj.startDate || start;
+  proj.durationDays = duration;
+  proj.endDate = end;
+
+  proj.weeklyReports = (Array.isArray(proj.weeklyReports) ? proj.weeklyReports : []).map(wk => {
+    const wEnd = wk.endDate || wk.date || todayISO();
+    const wStart = wk.startDate || addDaysISO(wEnd, -6);
+    return {
+      ...wk,
+      startDate: wStart,
+      endDate: wEnd,
+      date: wEnd,
+      entries: wk.entries || {}
+    };
+  });
+
+  return proj;
+}
+
+function deserializeProjectFromFirestore(data) {
+  const proj = JSON.parse(JSON.stringify(data));
+  if (Array.isArray(proj.mapFeatures)) {
+    proj.mapFeatures = proj.mapFeatures.map(f => {
+      let geom = f.geometry;
+      if (typeof geom === 'string') {
+        try {
+          geom = JSON.parse(geom);
+        } catch (e) {
+          geom = null;
+        }
+      }
+      return {
+        ...f,
+        geometry: geom
+      };
+    }).filter(f => f.geometry && f.geometry.type);
+  } else if (typeof proj.mapFeatures === 'string') {
+    try {
+      const parsed = JSON.parse(proj.mapFeatures);
+      proj.mapFeatures = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      proj.mapFeatures = [];
+    }
+  } else {
+    proj.mapFeatures = [];
+  }
+
+  proj.boqItems = Array.isArray(proj.boqItems) ? proj.boqItems : [];
+  proj.weeklyReports = Array.isArray(proj.weeklyReports) ? proj.weeklyReports : [];
+  proj.committee = Array.isArray(proj.committee) ? proj.committee : [];
+  proj.issues = Array.isArray(proj.issues) ? proj.issues : [];
+  proj.otdrLogs = Array.isArray(proj.otdrLogs) ? proj.otdrLogs : [];
+  proj.pillars = proj.pillars || createDefaultPillars();
+
+  return normalizeProjectDatesAndWeeks(proj);
+}
+
+function sortProjectsDeterministic(arr) {
+  return arr.sort((a, b) => (a.code || a.id || '').localeCompare(b.code || b.id || '', 'ar'));
+}
+
+async function saveProjectToFirestore(proj) {
+  if (!proj || !proj.id) return;
+  setSyncStatus('syncing', 'جاري المزامنة...');
+  try {
+    const payload = serializeProjectForFirestore(proj);
+    await setDoc(doc(firestoreDb, PROJECTS_COLLECTION, proj.id), payload);
+    setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
+  } catch (err) {
+    console.error('Firestore save error:', err);
+    setSyncStatus('error', 'خطأ في الاتصال');
+    const msg = err.code === 'permission-denied'
+      ? 'فشل الحفظ: يرجى التحقق من صلاحيات (Rules) قاعدة بيانات Firestore'
+      : 'فشل حفظ البيانات في قاعدة البيانات السحابية: ' + (err.message || err);
+    showToast(msg, 'error');
+  }
+}
+
+async function saveDatabase(targetProject = null) {
+  if (db.activeProjectId) {
+    localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+  }
+  const proj = targetProject || currentProject();
+  if (proj) {
+    await saveProjectToFirestore(proj);
+  }
+}
+
+async function loadDatabase() {
+  setSyncStatus('connecting', 'جاري الاتصال بقاعدة البيانات...');
+  const savedActiveId = localStorage.getItem(ACTIVE_PROJECT_KEY);
+  if (savedActiveId) {
+    db.activeProjectId = savedActiveId;
+  }
+
+  try {
+    const projectsCol = collection(firestoreDb, PROJECTS_COLLECTION);
+    const snapshot = await getDocs(projectsCol);
+
+    if (snapshot.empty) {
+      let migrated = false;
+      try {
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        if (localRaw) {
+          const parsedLocal = JSON.parse(localRaw);
+          if (parsedLocal && Array.isArray(parsedLocal.projects) && parsedLocal.projects.length > 0) {
+            setSyncStatus('syncing', 'جاري ترحيل البيانات المحلية...');
+            const localProjects = parsedLocal.projects.map(p => deserializeProjectFromFirestore(p));
+            await Promise.all(
+              localProjects.map(p => setDoc(doc(firestoreDb, PROJECTS_COLLECTION, p.id), serializeProjectForFirestore(p)))
+            );
+            db.projects = sortProjectsDeterministic(localProjects);
+            db.activeProjectId = parsedLocal.activeProjectId && db.projects.some(p => p.id === parsedLocal.activeProjectId)
+              ? parsedLocal.activeProjectId
+              : db.projects[0].id;
+            localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+            migrated = true;
+            showToast('تم ترحيل بياناتك المحلية إلى Firestore تلقائياً');
+          }
+        }
+      } catch (migErr) {
+        console.error('Local migration error:', migErr);
+      }
+
+      if (!migrated) {
+        setSyncStatus('syncing', 'جاري إنشاء المشروع الافتراضي...');
+        const sample = createSampleDatabase();
+        db.projects = sample.projects.map(p => normalizeProjectDatesAndWeeks(p));
+        db.activeProjectId = sample.activeProjectId;
+        localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+        await Promise.all(
+          db.projects.map(p => setDoc(doc(firestoreDb, PROJECTS_COLLECTION, p.id), serializeProjectForFirestore(p)))
+        );
+      }
+    } else {
+      db.projects = sortProjectsDeterministic(
+        snapshot.docs.map(d => deserializeProjectFromFirestore({ ...d.data(), id: d.id }))
+      );
+      if (!db.activeProjectId || !db.projects.some(p => p.id === db.activeProjectId)) {
+        db.activeProjectId = db.projects[0].id;
+        localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+      }
+    }
+
+    setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
+    renderAll();
+
+    // Real-time synchronization listener
+    if (unsubscribeProjects) unsubscribeProjects();
+    unsubscribeProjects = onSnapshot(
+      projectsCol,
+      (liveSnapshot) => {
+        const liveProjects = sortProjectsDeterministic(
+          liveSnapshot.docs.map(d => deserializeProjectFromFirestore({ ...d.data(), id: d.id }))
+        );
+        db.projects = liveProjects;
+
+        if (db.projects.length > 0) {
+          if (!db.activeProjectId || !db.projects.some(p => p.id === db.activeProjectId)) {
+            db.activeProjectId = db.projects[0].id;
+            localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+          }
+        } else {
+          db.activeProjectId = null;
+        }
+
+        setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
+        renderAll();
+      },
+      (err) => {
+        console.error('Firestore onSnapshot error:', err);
+        setSyncStatus('error', 'خطأ في الاتصال');
+        const msg = err.code === 'permission-denied'
+          ? 'خطأ في الصلاحيات: يرجى تفعيل قواعد القراءة والكتابة في Firestore'
+          : 'فشل التحديث اللحظي من السحابة: ' + (err.message || err);
+        showToast(msg, 'error');
+      }
+    );
+  } catch (err) {
+    console.error('Firestore connection error:', err);
+    setSyncStatus('error', 'خطأ في الاتصال');
+    const msg = err.code === 'permission-denied'
+      ? 'تعذر الاتصال: صلاحيات Firestore مرفوضة (permission-denied)'
+      : 'خطأ في الاتصال بـ Firebase Firestore: ' + (err.message || err);
+    showToast(msg, 'error');
+
+    try {
+      const localRaw = localStorage.getItem(STORAGE_KEY);
+      if (localRaw) {
+        const parsed = JSON.parse(localRaw);
+        if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+          db.projects = parsed.projects.map(p => deserializeProjectFromFirestore(p));
+          db.activeProjectId = parsed.activeProjectId || db.projects[0].id;
+          renderAll();
+          return;
+        }
+      }
+    } catch (_) {}
+    db = createSampleDatabase();
+    renderAll();
+  }
 }
 
 function currentProject() {
@@ -2011,7 +2777,7 @@ function currentProject() {
 }
 
 /* ============================================================================
-   3. CALCULATIONS ENGINE (BOQ, WEEKLY, MONTHLY, TIMELINE)
+   3. CALCULATIONS ENGINE (BOQ, WEEKLY, MONTHLY, TIMELINE WITH endDate)
    ============================================================================ */
 function getItemCumulativeQty(project, itemId, upToWeekNumber = null) {
   let sum = 0;
@@ -2076,15 +2842,20 @@ function calculateProjectMetrics(project) {
   const weeklyProgressPct = weeklyPctGainSum / count;
   const monthlyProgressPct = monthlyPctGainSum / count;
 
-  // Timeline calculation
-  const start = project.startDate ? new Date(project.startDate) : new Date();
-  const duration = Math.max(1, parseInt(project.durationDays || 120, 10));
-  const endDate = new Date(start);
-  endDate.setDate(endDate.getDate() + duration);
+  // Timeline calculation using startDate, endDate & durationDays
+  const startStr = project.startDate || todayISO();
+  let duration = Math.max(1, parseInt(project.durationDays || 120, 10));
+  let endStr = project.endDate || addDaysISO(startStr, duration);
 
-  const today = new Date();
+  const computedDiff = diffDaysISO(startStr, endStr);
+  if (computedDiff !== null && computedDiff >= 1) {
+    duration = computedDiff;
+  }
+
+  const today = parseISODate(todayISO());
+  const startUtc = parseISODate(startStr) || today;
   const msPerDay = 1000 * 60 * 60 * 24;
-  const elapsedRaw = Math.floor((today - start) / msPerDay);
+  const elapsedRaw = Math.floor((today.getTime() - startUtc.getTime()) / msPerDay);
   const elapsedDays = Math.max(0, Math.min(duration, elapsedRaw));
   const remainingDays = Math.max(0, duration - elapsedDays);
   const timeElapsedPct = Math.min(100, Math.max(0, (elapsedRaw / duration) * 100));
@@ -2098,8 +2869,8 @@ function calculateProjectMetrics(project) {
     monthlyProgressPct,
     activeWeek,
     activeMonth,
-    startDateStr: project.startDate || '-',
-    expectedEndStr: endDate.toISOString().slice(0, 10),
+    startDateStr: startStr,
+    expectedEndStr: endStr,
     duration,
     elapsedDays,
     remainingDays,
@@ -2121,7 +2892,16 @@ function showToast(msg, type = 'success') {
 }
 
 function toggleSidebar() {
-  document.getElementById('sidebar').classList.toggle('open');
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  const isOpen = sb.classList.toggle('open');
+  if (bd) bd.classList.toggle('open', isOpen);
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  const bd = document.getElementById('sidebarBackdrop');
+  if (bd) bd.classList.remove('open');
 }
 
 function switchTab(tabName, btnEl) {
@@ -2129,7 +2909,11 @@ function switchTab(tabName, btnEl) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('tab-' + tabName).classList.add('active');
   if (btnEl) btnEl.classList.add('active');
-  document.getElementById('sidebar').classList.remove('open');
+  closeSidebar();
+
+  if (tabName !== 'map') {
+    cancelActiveMapModes();
+  }
 
   if (tabName === 'dashboard') {
     setTimeout(() => { if (dashMap) dashMap.invalidateSize(); }, 150);
@@ -2159,9 +2943,15 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 
 function renderAll() {
   const proj = currentProject();
-  if (!proj) return;
-
   renderProjectSwitcher();
+  renderProjectsTable();
+
+  if (!proj) {
+    document.getElementById('topProjectTitle').textContent = 'لا توجد مشاريع حالياً';
+    document.getElementById('topProjectMeta').innerHTML = '';
+    return;
+  }
+
   renderTopbar(proj);
   const metrics = calculateProjectMetrics(proj);
 
@@ -2171,7 +2961,6 @@ function renderAll() {
   renderWeeklyReporting(proj, metrics);
   renderMapFeaturesTable(proj);
   renderLogsTables(proj);
-  renderProjectsTable();
 
   initOrRefreshDashboardMap();
   if (document.getElementById('tab-map').classList.contains('active')) {
@@ -2189,7 +2978,9 @@ function renderProjectSwitcher() {
 
 function switchProject(id) {
   db.activeProjectId = id;
-  saveDatabase();
+  localStorage.setItem(ACTIVE_PROJECT_KEY, id);
+  cancelActiveMapModes();
+  closeSidebar();
   renderAll();
   showToast('تم التبديل إلى المشروع المحدد');
 }
@@ -2213,7 +3004,6 @@ function renderTopbar(proj) {
    5. DASHBOARD RENDERING & CHARTS
    ============================================================================ */
 function renderDashboard(proj, m) {
-  // Timeline delay alert
   const alertDiv = document.getElementById('timelineAlertBanner');
   if (m.isDelayed) {
     alertDiv.innerHTML = `
@@ -2229,16 +3019,18 @@ function renderDashboard(proj, m) {
       </div>`;
   }
 
-  // KPIs
-  const wkLabel = m.activeWeek ? `الأسبوع ${m.activeWeek.number}` : 'لا يوجد أسبوع';
+  const wkLabel = m.activeWeek
+    ? `الأسبوع ${m.activeWeek.number} (${m.activeWeek.startDate} → ${m.activeWeek.endDate})`
+    : 'لا يوجد أسبوع';
+
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-top">
-        <span class="kpi-label">نسبة الإنجاز الأسبوعي (${wkLabel})</span>
+        <span class="kpi-label">نسبة الإنجاز الأسبوعي</span>
         <div class="kpi-icon"><i class="fa-solid fa-calendar-week"></i></div>
       </div>
       <div class="kpi-value">+${m.weeklyProgressPct.toFixed(2)}%</div>
-      <div class="kpi-sub">متوسط الزيادة الأسبوعية عبر البنود النشطة</div>
+      <div class="kpi-sub">${wkLabel}</div>
     </div>
 
     <div class="kpi-card green">
@@ -2269,11 +3061,10 @@ function renderDashboard(proj, m) {
       </div>
       <div class="kpi-value">${m.timeElapsedPct.toFixed(1)}%</div>
       <div class="progress-bar-wrap"><div class="progress-bar-fill ${m.isDelayed ? 'danger' : 'warning'}" style="width:${Math.min(100, m.timeElapsedPct)}%"></div></div>
-      <div class="kpi-sub">منقضي: <strong>${m.elapsedDays}</strong> يوم | متبقي: <strong>${m.remainingDays}</strong> يوم</div>
+      <div class="kpi-sub">منقضي: <strong>${m.elapsedDays}</strong> يوم | متبقي: <strong>${m.remainingDays}</strong> يوم | ينتهي: <strong>${m.expectedEndStr}</strong></div>
     </div>
   `;
 
-  // Governance Card
   const commHtml = (proj.committee || []).length
     ? proj.committee.map(c => `<span class="badge badge-slate"><i class="fa-solid fa-user-check"></i> ${c.name} (${c.role})</span>`).join(' ')
     : '<span style="color:var(--text-muted)">لم يتم تعيين لجنة إشراف</span>';
@@ -2287,7 +3078,8 @@ function renderDashboard(proj, m) {
     <div>
       <div style="font-size:12px; color:var(--text-muted);">الجدول الزمني للتنفيذ</div>
       <p style="font-size:13px; margin-top:4px;"><strong>استلام الموقع / المباشرة:</strong> ${proj.handoverDate || '-'}</p>
-      <p style="font-size:13px; margin-top:4px;"><strong>بدء التنفيذ:</strong> ${proj.startDate || '-'} | <strong>الانتهاء المتوقع:</strong> ${m.expectedEndStr}</p>
+      <p style="font-size:13px; margin-top:4px;"><strong>بدء التنفيذ:</strong> ${m.startDateStr} | <strong>تاريخ نهاية المشروع:</strong> ${m.expectedEndStr}</p>
+      <p style="font-size:13px; margin-top:4px;"><strong>المدة الكلية:</strong> ${m.duration} يوم</p>
     </div>
     <div>
       <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">لجنة الإشراف المعتمدة</div>
@@ -2299,7 +3091,6 @@ function renderDashboard(proj, m) {
 }
 
 function renderDashboardCharts(proj, m) {
-  // 1. Weekly & Cumulative S-Curve Chart
   const sortedWeeks = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
   const labels = sortedWeeks.map(w => `أسبوع ${w.number} (${w.month})`);
   const weeklyGains = [];
@@ -2356,7 +3147,6 @@ function renderDashboardCharts(proj, m) {
     }
   });
 
-  // 2. Items Completion Chart
   if (itemsChartInstance) itemsChartInstance.destroy();
   const ctx2 = document.getElementById('itemsChart').getContext('2d');
   const itemLabels = m.itemMetrics.map((it, i) => `بند ${i + 1}`);
@@ -2401,7 +3191,6 @@ function renderDashboardCharts(proj, m) {
    ============================================================================ */
 function renderPillarsForm(proj) {
   const p = proj.pillars || createDefaultPillars();
-  // P1
   document.getElementById('p1_areaType').value = p.p1.areaType || 'مختلطة';
   document.getElementById('p1_needLevel').value = p.p1.needLevel || 'عالي';
   document.getElementById('p1_buildingsCount').value = p.p1.buildingsCount || 0;
@@ -2411,7 +3200,6 @@ function renderPillarsForm(proj) {
   document.getElementById('p1_expectedROI').value = p.p1.expectedROI || '';
   document.getElementById('p1_buildingsDistribution').value = p.p1.buildingsDistribution || '';
 
-  // P2
   document.getElementById('p2_oltLocation').value = p.p2.oltLocation || '';
   document.getElementById('p2_oltCapacity').value = p.p2.oltCapacity || '';
   document.getElementById('p2_oltFeasibility').value = p.p2.oltFeasibility || 'جاهز ومغطى بالكامل';
@@ -2426,7 +3214,6 @@ function renderPillarsForm(proj) {
   document.getElementById('p2_sp116').value = p.p2.sp116 || 0;
   document.getElementById('p2_notes').value = p.p2.notes || '';
 
-  // P3
   document.getElementById('p3_trenchDims').value = p.p3.trenchDims || '';
   document.getElementById('p3_soilType').value = p.p3.soilType || '';
   document.getElementById('p3_microductSpec').value = p.p3.microductSpec || '';
@@ -2444,8 +3231,9 @@ function renderPillarsForm(proj) {
   document.getElementById('p3_commNotes').value = p.p3.commNotes || '';
 }
 
-function savePillars() {
+async function savePillars() {
   const proj = currentProject();
+  if (!proj) return;
   proj.pillars = {
     p1: {
       areaType: document.getElementById('p1_areaType').value,
@@ -2490,7 +3278,7 @@ function savePillars() {
       commNotes: document.getElementById('p3_commNotes').value
     }
   };
-  saveDatabase();
+  await saveDatabase(proj);
   showToast('تم حفظ المرتكزات الفنية الثلاثة بنجاح');
 }
 
@@ -2530,6 +3318,7 @@ function renderBoqTable(proj, m) {
 
 function openBoqModal(itemId = null) {
   const proj = currentProject();
+  if (!proj) return;
   if (itemId) {
     const it = proj.boqItems.find(x => x.id === itemId);
     document.getElementById('boqModalTitle').textContent = 'تعديل البند';
@@ -2551,7 +3340,7 @@ function openBoqModal(itemId = null) {
   openModal('boqModal');
 }
 
-function saveBoqModal() {
+async function saveBoqModal() {
   const id = document.getElementById('bm_id').value;
   const name = document.getElementById('bm_name').value.trim();
   const unit = document.getElementById('bm_unit').value.trim();
@@ -2571,47 +3360,55 @@ function saveBoqModal() {
   } else {
     proj.boqItems.push({ id: uid('item'), name, unit, qty, estDays, notes });
   }
-  saveDatabase();
   closeModal('boqModal');
   renderAll();
+  await saveDatabase(proj);
   showToast('تم حفظ البند بنجاح');
 }
 
-function deleteBoqItem(id) {
+async function deleteBoqItem(id) {
   if (!confirm('هل أنت متأكد من حذف هذا البند من المشروع؟')) return;
   const proj = currentProject();
   proj.boqItems = proj.boqItems.filter(x => x.id !== id);
-  saveDatabase();
   renderAll();
+  await saveDatabase(proj);
   showToast('تم حذف البند');
 }
 
-function moveBoqItem(idx, dir) {
+async function moveBoqItem(idx, dir) {
   const proj = currentProject();
   const target = idx + dir;
   if (target < 0 || target >= proj.boqItems.length) return;
   const arr = proj.boqItems;
   [arr[idx], arr[target]] = [arr[target], arr[idx]];
-  saveDatabase();
   renderAll();
+  await saveDatabase(proj);
 }
 
 /* ============================================================================
-   8. WEEKLY & MONTHLY REPORTING
+   8. WEEKLY & MONTHLY REPORTING (WITH WEEK START & END DATES)
    ============================================================================ */
 function renderWeeklyReporting(proj, m) {
   const sortedWeeks = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
   const sel = document.getElementById('weekSelector');
-  sel.innerHTML = sortedWeeks.map(w =>
-    `<option value="${w.id}" ${m.activeWeek && w.id === m.activeWeek.id ? 'selected' : ''}>الأسبوع ${w.number} (${w.month} - ${w.date || ''})</option>`
-  ).join('');
+  sel.innerHTML = sortedWeeks.map(w => {
+    const sDate = w.startDate || '';
+    const eDate = w.endDate || w.date || '';
+    return `<option value="${w.id}" ${m.activeWeek && w.id === m.activeWeek.id ? 'selected' : ''}>الأسبوع ${w.number} (من ${sDate} إلى ${eDate}) - ${w.month}</option>`;
+  }).join('');
 
   if (m.activeWeek) {
     document.getElementById('weekMonthSelect').value = m.activeWeek.month || 'الشهر 1';
-    document.getElementById('weekDateInput').value = m.activeWeek.date || '';
+    document.getElementById('weekStartDateInput').value = m.activeWeek.startDate || '';
+    document.getElementById('weekEndDateInput').value = m.activeWeek.endDate || m.activeWeek.date || '';
   }
 
+  const activeRangeBadge = m.activeWeek
+    ? `<span class="badge badge-warning"><i class="fa-regular fa-calendar"></i> الفترة: من ${m.activeWeek.startDate} إلى ${m.activeWeek.endDate}</span>`
+    : '';
+
   document.getElementById('weekSummaryBadges').innerHTML = `
+    ${activeRangeBadge}
     <span class="badge badge-sky">إنجاز الأسبوع: +${m.weeklyProgressPct.toFixed(2)}%</span>
     <span class="badge badge-success">إنجاز ${m.activeMonth}: +${m.monthlyProgressPct.toFixed(2)}%</span>
     <span class="badge badge-slate">الإنجاز العام: ${m.simpleAvgPct.toFixed(2)}%</span>
@@ -2638,11 +3435,10 @@ function renderWeeklyReporting(proj, m) {
     </tr>
   `).join('');
 
-  // Monthly aggregation table
   const monthMap = {};
   sortedWeeks.forEach(wk => {
     if (!monthMap[wk.month]) monthMap[wk.month] = { weeks: [], gain: 0 };
-    monthMap[wk.month].weeks.push('أسبوع ' + wk.number);
+    monthMap[wk.month].weeks.push(`أسبوع ${wk.number} (${wk.startDate}→${wk.endDate})`);
     let wkSum = 0;
     proj.boqItems.forEach(it => {
       const qty = parseFloat(it.qty) || 0;
@@ -2666,55 +3462,128 @@ function renderWeeklyReporting(proj, m) {
   }).join('') || '<tr><td colspan="4" style="text-align:center;">لا توجد بيانات أسبوعية</td></tr>';
 }
 
-function selectWeek(weekId) {
+async function selectWeek(weekId) {
   const proj = currentProject();
+  if (!proj) return;
   proj.activeWeekId = weekId;
-  saveDatabase();
   renderAll();
+  await saveDatabase(proj);
 }
 
-function addNewWeek() {
+function openAddWeekModal() {
   const proj = currentProject();
-  const maxNum = proj.weeklyReports.reduce((mx, w) => Math.max(mx, w.number), 0);
+  if (!proj) return;
+  const sorted = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
+  const maxNum = sorted.reduce((mx, w) => Math.max(mx, w.number), 0);
   const newNum = maxNum + 1;
-  const monthIdx = Math.ceil(newNum / 4);
+  const monthIdx = Math.min(12, Math.max(1, Math.ceil(newNum / 4)));
+
+  let suggestedStart = proj.startDate || todayISO();
+  if (sorted.length > 0) {
+    const lastWk = sorted[sorted.length - 1];
+    const lastEnd = lastWk.endDate || lastWk.date;
+    if (lastEnd) {
+      suggestedStart = addDaysISO(lastEnd, 1);
+    }
+  }
+  const suggestedEnd = addDaysISO(suggestedStart, 6);
+
+  document.getElementById('aw_number').value = newNum;
+  document.getElementById('aw_month').value = 'الشهر ' + monthIdx;
+  document.getElementById('aw_startDate').value = suggestedStart;
+  document.getElementById('aw_endDate').value = suggestedEnd;
+
+  openModal('addWeekModal');
+}
+
+function autoSuggestAddWeekEnd() {
+  const startVal = document.getElementById('aw_startDate').value;
+  if (startVal) {
+    document.getElementById('aw_endDate').value = addDaysISO(startVal, 6);
+  }
+}
+
+async function confirmAddNewWeek() {
+  const proj = currentProject();
+  if (!proj) return;
+
+  const num = parseInt(document.getElementById('aw_number').value || '1', 10);
+  const month = document.getElementById('aw_month').value;
+  const startDate = document.getElementById('aw_startDate').value;
+  const endDate = document.getElementById('aw_endDate').value;
+
+  if (!startDate || !endDate) {
+    showToast('يرجى تحديد تاريخ بداية ونهاية الأسبوع', 'error');
+    return;
+  }
+  if (diffDaysISO(startDate, endDate) < 0) {
+    showToast('تاريخ نهاية الأسبوع يجب أن يكون بعد أو مساوياً لتاريخ البداية', 'error');
+    return;
+  }
+
   const newWk = {
     id: uid('wk'),
-    number: newNum,
-    month: 'الشهر ' + monthIdx,
-    date: new Date().toISOString().slice(0, 10),
+    number: isNaN(num) || num < 1 ? (proj.weeklyReports.length + 1) : num,
+    month,
+    startDate,
+    endDate,
+    date: endDate,
     entries: {}
   };
+
   proj.weeklyReports.push(newWk);
   proj.activeWeekId = newWk.id;
-  saveDatabase();
+  closeModal('addWeekModal');
   renderAll();
-  showToast(`تمت إضافة الأسبوع ${newNum} بنجاح`);
+  await saveDatabase(proj);
+  showToast(`تمت إضافة الأسبوع ${newWk.number} (من ${startDate} إلى ${endDate}) بنجاح`);
 }
 
-function updateWeekMeta() {
+async function addNewWeek() {
+  openAddWeekModal();
+}
+
+async function updateWeekMeta() {
   const proj = currentProject();
+  if (!proj) return;
   const wk = proj.weeklyReports.find(w => w.id === proj.activeWeekId);
   if (!wk) return;
+
+  const startDate = document.getElementById('weekStartDateInput').value;
+  const endDate = document.getElementById('weekEndDateInput').value;
+
+  if (startDate && endDate && diffDaysISO(startDate, endDate) < 0) {
+    showToast('تاريخ نهاية الأسبوع لا يمكن أن يسبق تاريخ البداية', 'error');
+    document.getElementById('weekEndDateInput').value = wk.endDate || wk.date || startDate;
+    return;
+  }
+
   wk.month = document.getElementById('weekMonthSelect').value;
-  wk.date = document.getElementById('weekDateInput').value;
-  saveDatabase();
+  if (startDate) wk.startDate = startDate;
+  if (endDate) {
+    wk.endDate = endDate;
+    wk.date = endDate;
+  }
+
   renderAll();
+  await saveDatabase(proj);
+  showToast('تم تحديث فترة الأسبوع بنجاح');
 }
 
-function updateWeeklyItemValue(itemId, val) {
+async function updateWeeklyItemValue(itemId, val) {
   const proj = currentProject();
+  if (!proj) return;
   const wk = proj.weeklyReports.find(w => w.id === proj.activeWeekId);
   if (!wk) return;
   const num = parseFloat(val);
   wk.entries[itemId] = isNaN(num) || num < 0 ? 0 : num;
-  saveDatabase();
   renderAll();
+  await saveDatabase(proj);
   showToast('تم تحديث الكمية المنجزة وحساب النسب');
 }
 
 /* ============================================================================
-   9. INTERACTIVE MAPS (LEAFLET + DRAW + KML IMPORT / EXPORT)
+   9. INTERACTIVE MAPS (LEAFLET + DRAW + CLICK-ADD + DRAG + KML IMPORT/EXPORT)
    ============================================================================ */
 function createTileLayers() {
   const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -2728,24 +3597,48 @@ function createTileLayers() {
   return { street, sat };
 }
 
-function makeMarkerIcon(type) {
+function makeMarkerIcon(type, isDragging = false) {
   const meta = FEATURE_META[type] || FEATURE_META.handhole;
+  const ring = isDragging ? 'box-shadow:0 0 0 5px rgba(234,88,12,0.45), 0 3px 10px rgba(0,0,0,0.45); transform:scale(1.15);' : 'box-shadow:0 2px 6px rgba(0,0,0,0.35);';
   return L.divIcon({
     className: 'ftth-custom-marker',
-    html: `<div style="background:${meta.color}; color:#fff; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.35); font-size:12px;">
+    html: `<div style="background:${meta.color}; color:#fff; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #fff; ${ring} font-size:12px;">
              <i class="fa-solid ${meta.icon}"></i>
            </div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14]
+    iconSize: [30, 30],
+    iconAnchor: [15, 15]
   });
 }
 
 function buildFeatureLayer(feat, isEditable = false) {
+  if (!feat || !feat.geometry) return null;
   const meta = FEATURE_META[feat.type] || FEATURE_META.trench;
   let layer = null;
+  const isThisDragging = isEditable && draggingFeatId === feat.id;
+
   if (feat.geometry.type === 'Point') {
     const [lng, lat] = feat.geometry.coordinates;
-    layer = L.marker([lat, lng], { icon: makeMarkerIcon(feat.type) });
+    layer = L.marker([lat, lng], {
+      icon: makeMarkerIcon(feat.type, isThisDragging),
+      draggable: isThisDragging
+    });
+
+    if (isThisDragging) {
+      layer.on('dragend', async function (ev) {
+        const proj = currentProject();
+        if (!proj) return;
+        const pos = ev.target.getLatLng();
+        const targetFeat = proj.mapFeatures.find(f => f.id === feat.id);
+        if (targetFeat) {
+          targetFeat.geometry = { type: 'Point', coordinates: [pos.lng, pos.lat] };
+        }
+        draggingFeatId = null;
+        updateMapModeBanner();
+        renderAll();
+        await saveDatabase(proj);
+        showToast('تم تحديث موقع النقطة وحفظه في السحابة');
+      });
+    }
   } else if (feat.geometry.type === 'LineString') {
     const latlngs = feat.geometry.coordinates.map(c => [c[1], c[0]]);
     layer = L.polyline(latlngs, { color: meta.color, weight: 5, opacity: 0.9 });
@@ -2756,12 +3649,21 @@ function buildFeatureLayer(feat, isEditable = false) {
 
   if (layer) {
     layer._featId = feat.id;
+    const isPoint = feat.geometry.type === 'Point';
+    const actionButtons = isEditable ? `
+      <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
+        <button onclick="openMapFeatureModal('${feat.id}')" style="background:#0284c7;color:#fff;border:none;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;font-weight:700;">تعديل البيانات</button>
+        ${isPoint ? `<button onclick="enableSingleMarkerDrag('${feat.id}')" style="background:#ea580c;color:#fff;border:none;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;font-weight:700;">تحريك الموقع</button>` : `<button onclick="startLeafletEdit()" style="background:#ea580c;color:#fff;border:none;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;font-weight:700;">تعديل المسار</button>`}
+        <button onclick="deleteMapFeature('${feat.id}')" style="background:#dc2626;color:#fff;border:none;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;font-weight:700;">حذف</button>
+      </div>
+    ` : '';
+
     const popupHtml = `
-      <div style="font-family:Cairo,sans-serif; direction:rtl; text-align:right; min-width:170px;">
+      <div style="font-family:Cairo,sans-serif; direction:rtl; text-align:right; min-width:190px;">
         <strong style="color:#0f172a;">${feat.name}</strong><br/>
         <span style="font-size:11px; color:${meta.color}; font-weight:700;">${meta.label}</span><br/>
         <p style="font-size:12px; margin:4px 0; color:#475569;">${feat.notes || 'بدون ملاحظات'}</p>
-        ${isEditable ? `<button onclick="openMapFeatureModal('${feat.id}')" style="background:#0284c7;color:#fff;border:none;padding:4px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;margin-top:4px;">تعديل البيانات</button>` : ''}
+        ${actionButtons}
       </div>
     `;
     layer.bindPopup(popupHtml);
@@ -2777,7 +3679,7 @@ function initOrRefreshDashboardMap() {
     dashLayers.sat = layers.sat;
     dashLayers.features = L.featureGroup().addTo(dashMap);
   }
-  populateFeaturesGroup(dashLayers.features, dashMap, false);
+  populateFeaturesGroup(dashLayers.features, dashMap, false, true);
 }
 
 function initOrRefreshMainMap() {
@@ -2801,8 +3703,38 @@ function initOrRefreshMainMap() {
     });
     mainMap.addControl(drawControl);
 
-    mainMap.on(L.Draw.Event.CREATED, function (e) {
+    // One-tap map click to add point feature
+    mainMap.on('click', async function (e) {
+      if (!isClickAddMode) return;
       const proj = currentProject();
+      if (!proj) return;
+
+      let chosenType = document.getElementById('drawFeatureType').value;
+      if (chosenType === 'trench') chosenType = 'handhole';
+      const meta = FEATURE_META[chosenType] || FEATURE_META.handhole;
+
+      const newFeat = {
+        id: uid('feat'),
+        name: `${meta.label.split(' ')[0]}-${proj.mapFeatures.length + 1}`,
+        type: chosenType,
+        notes: '',
+        geometry: {
+          type: 'Point',
+          coordinates: [e.latlng.lng, e.latlng.lat]
+        }
+      };
+
+      proj.mapFeatures.push(newFeat);
+      isClickAddMode = false;
+      updateMapModeBanner();
+      renderAll();
+      openMapFeatureModal(newFeat.id);
+      await saveDatabase(proj);
+    });
+
+    mainMap.on(L.Draw.Event.CREATED, async function (e) {
+      const proj = currentProject();
+      if (!proj) return;
       const chosenType = document.getElementById('drawFeatureType').value;
       const layerType = e.layerType;
       const geo = e.layer.toGeoJSON().geometry;
@@ -2820,46 +3752,203 @@ function initOrRefreshMainMap() {
         geometry: geo
       };
       proj.mapFeatures.push(newFeat);
-      saveDatabase();
       renderAll();
       openMapFeatureModal(newFeat.id);
+      await saveDatabase(proj);
     });
 
-    mainMap.on(L.Draw.Event.EDITED, function (e) {
+    mainMap.on(L.Draw.Event.EDITED, async function (e) {
       const proj = currentProject();
+      if (!proj) return;
       e.layers.eachLayer(layer => {
         const feat = proj.mapFeatures.find(f => f.id === layer._featId);
         if (feat) feat.geometry = layer.toGeoJSON().geometry;
       });
-      saveDatabase();
       renderAll();
-      showToast('تم حفظ تعديلات الخريطة');
+      await saveDatabase(proj);
+      showToast('تم حفظ تعديلات الخريطة في السحابة');
     });
 
-    mainMap.on(L.Draw.Event.DELETED, function (e) {
+    mainMap.on(L.Draw.Event.DELETED, async function (e) {
       const proj = currentProject();
+      if (!proj) return;
       const deletedIds = [];
       e.layers.eachLayer(layer => { if (layer._featId) deletedIds.push(layer._featId); });
       proj.mapFeatures = proj.mapFeatures.filter(f => !deletedIds.includes(f.id));
-      saveDatabase();
       renderAll();
+      await saveDatabase(proj);
       showToast('تم حذف العناصر المحددة من الخريطة');
     });
   }
-  populateFeaturesGroup(mainLayers.features, mainMap, true);
+  populateFeaturesGroup(mainLayers.features, mainMap, true, !draggingFeatId);
 }
 
-function populateFeaturesGroup(group, mapObj, isEditable) {
+function populateFeaturesGroup(group, mapObj, isEditable, shouldFit = true) {
   if (!group || !mapObj) return;
   group.clearLayers();
   const proj = currentProject();
+  if (!proj) return;
   (proj.mapFeatures || []).forEach(feat => {
     const lyr = buildFeatureLayer(feat, isEditable);
     if (lyr) group.addLayer(lyr);
   });
-  if (group.getLayers().length > 0) {
+  if (shouldFit && group.getLayers().length > 0) {
     try { mapObj.fitBounds(group.getBounds(), { padding: [35, 35], maxZoom: 17 }); } catch (_) {}
   }
+}
+
+function updateMapModeBanner() {
+  const banner = document.getElementById('mapModeBanner');
+  const txt = document.getElementById('mapModeBannerText');
+  const btnAdd = document.getElementById('btnClickAddPoint');
+  const mapEl = document.getElementById('mainMap');
+
+  if (btnAdd) btnAdd.classList.toggle('btn-active-mode', isClickAddMode);
+  if (mapEl) mapEl.classList.toggle('click-add-cursor', isClickAddMode);
+
+  if (isClickAddMode) {
+    let chosenType = document.getElementById('drawFeatureType').value;
+    if (chosenType === 'trench') chosenType = 'handhole';
+    const label = FEATURE_META[chosenType]?.label || 'نقطة';
+    txt.innerHTML = `<i class="fa-solid fa-hand-pointer"></i> وضع الإضافة السريعة مفعّل: المس/انقر على أي موقع في الخريطة لإضافة (<strong>${label}</strong>).`;
+    banner.classList.add('visible');
+  } else if (draggingFeatId) {
+    const proj = currentProject();
+    const feat = proj?.mapFeatures.find(f => f.id === draggingFeatId);
+    txt.innerHTML = `<i class="fa-solid fa-up-down-left-right"></i> وضع تحريك النقطة مفعّل لـ (<strong>${feat ? feat.name : ''}</strong>): اسحب الدبوس البرتقالي إلى الموقع الجديد وسيُحفظ تلقائياً.`;
+    banner.classList.add('visible');
+  } else {
+    banner.classList.remove('visible');
+  }
+}
+
+function toggleClickAddMode() {
+  draggingFeatId = null;
+  isClickAddMode = !isClickAddMode;
+  updateMapModeBanner();
+  if (isClickAddMode) {
+    showToast('انقر على الخريطة لتحديد موقع النقطة الجديدة');
+  }
+}
+
+function cancelActiveMapModes() {
+  isClickAddMode = false;
+  draggingFeatId = null;
+  updateMapModeBanner();
+  if (mainMap) {
+    populateFeaturesGroup(mainLayers.features, mainMap, true, false);
+  }
+}
+
+function enableSingleMarkerDrag(featId) {
+  isClickAddMode = false;
+  draggingFeatId = featId;
+  if (mainMap) mainMap.closePopup();
+  updateMapModeBanner();
+  populateFeaturesGroup(mainLayers.features, mainMap, true, false);
+  showToast('اسحب الدبوس المتوهج إلى الموقع الجديد ثم اتركه للحفظ');
+}
+
+function startLeafletEdit() {
+  cancelActiveMapModes();
+  if (!mainMap || !drawControl) {
+    initOrRefreshMainMap();
+  }
+  try {
+    const editBtn = document.querySelector('#tab-map .leaflet-draw-edit-edit');
+    if (editBtn) {
+      editBtn.click();
+      showToast('اسحب نقاط المسار أو العلامات ثم اضغط حفظ (Save) في شريط الخريطة');
+    }
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
+function openAddCoordsModal() {
+  let chosenType = document.getElementById('drawFeatureType').value;
+  if (chosenType === 'trench') chosenType = 'handhole';
+  document.getElementById('ac_type').value = chosenType;
+  document.getElementById('ac_name').value = '';
+  document.getElementById('ac_notes').value = '';
+
+  if (mainMap) {
+    const c = mainMap.getCenter();
+    document.getElementById('ac_lat').value = c.lat.toFixed(6);
+    document.getElementById('ac_lng').value = c.lng.toFixed(6);
+  } else {
+    document.getElementById('ac_lat').value = '33.503000';
+    document.getElementById('ac_lng').value = '36.245000';
+  }
+  openModal('addCoordsModal');
+}
+
+function fillCurrentGpsCoords() {
+  if (!navigator.geolocation) {
+    showToast('المتصفح لا يدعم تحديد الموقع الجغرافي (GPS)', 'error');
+    return;
+  }
+  showToast('جاري التقاط موقعك الحالي...');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      document.getElementById('ac_lat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('ac_lng').value = pos.coords.longitude.toFixed(6);
+      showToast('تم التقاط الإحداثيات بنجاح');
+    },
+    (err) => {
+      showToast('تعذر الوصول للموقع: تأكد من تفعيل GPS ومنح الإذن للمتصفح', 'error');
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+async function saveAddCoordsModal() {
+  const proj = currentProject();
+  if (!proj) return;
+  const type = document.getElementById('ac_type').value;
+  const lat = parseFloat(document.getElementById('ac_lat').value);
+  const lng = parseFloat(document.getElementById('ac_lng').value);
+  const meta = FEATURE_META[type] || FEATURE_META.handhole;
+  const name = document.getElementById('ac_name').value.trim() || `${meta.label.split(' ')[0]}-${proj.mapFeatures.length + 1}`;
+  const notes = document.getElementById('ac_notes').value.trim();
+
+  if (isNaN(lat) || isNaN(lng)) {
+    showToast('يرجى إدخال إحداثيات صحيحة (Lat / Lng)', 'error');
+    return;
+  }
+
+  proj.mapFeatures.push({
+    id: uid('feat'),
+    name,
+    type,
+    notes,
+    geometry: { type: 'Point', coordinates: [lng, lat] }
+  });
+
+  closeModal('addCoordsModal');
+  renderAll();
+  if (mainMap) mainMap.setView([lat, lng], 17);
+  await saveDatabase(proj);
+  showToast('تمت إضافة النقطة إلى الخريطة وحفظها');
+}
+
+function zoomToFeature(featId) {
+  const proj = currentProject();
+  if (!proj || !mainMap) return;
+  const feat = proj.mapFeatures.find(f => f.id === featId);
+  if (!feat || !feat.geometry) return;
+  if (feat.geometry.type === 'Point') {
+    const [lng, lat] = feat.geometry.coordinates;
+    mainMap.setView([lat, lng], 18);
+  } else {
+    const temp = buildFeatureLayer(feat, false);
+    if (temp && temp.getBounds) {
+      mainMap.fitBounds(temp.getBounds(), { padding: [40, 40], maxZoom: 18 });
+    }
+  }
+  mainLayers.features.eachLayer(lyr => {
+    if (lyr._featId === featId && lyr.openPopup) lyr.openPopup();
+  });
 }
 
 function toggleMapLayer(which, mode) {
@@ -2896,7 +3985,7 @@ function handleKmlUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function (e) {
+  reader.onload = async function (e) {
     try {
       const kmlText = e.target.result;
       const dom = new DOMParser().parseFromString(kmlText, 'text/xml');
@@ -2933,10 +4022,10 @@ function handleKmlUpload(event) {
         });
       });
 
-      saveDatabase();
       renderAll();
       fitMapBounds();
-      showToast(`تم استيراد ${addedCount} عنصر من ملف KML بنجاح`);
+      await saveDatabase(proj);
+      showToast(`تم استيراد ${addedCount} عنصر من ملف KML وحفظه بنجاح`);
     } catch (err) {
       console.error(err);
       showToast('حدث خطأ أثناء قراءة ملف KML، تأكد من سلامة الملف', 'error');
@@ -2986,7 +4075,7 @@ function escapeXml(str) {
 
 function exportProjectKml() {
   const proj = currentProject();
-  if (!proj.mapFeatures || proj.mapFeatures.length === 0) {
+  if (!proj || !proj.mapFeatures || proj.mapFeatures.length === 0) {
     showToast('لا توجد عناصر على الخريطة لتصديرها', 'error');
     return;
   }
@@ -3041,9 +4130,10 @@ function renderMapFeaturesTable(proj) {
   document.getElementById('mapFeaturesTableBody').innerHTML = feats.map(f => {
     const meta = FEATURE_META[f.type] || FEATURE_META.trench;
     let info = '';
-    if (f.geometry.type === 'Point') {
+    const isPoint = f.geometry && f.geometry.type === 'Point';
+    if (isPoint) {
       info = `${f.geometry.coordinates[1].toFixed(5)}, ${f.geometry.coordinates[0].toFixed(5)}`;
-    } else if (f.geometry.type === 'LineString') {
+    } else if (f.geometry && f.geometry.type === 'LineString') {
       info = `الطول: ${calcLineLengthMeters(f.geometry.coordinates).toFixed(1)} متر`;
     } else {
       info = 'مضلع (Polygon)';
@@ -3052,12 +4142,14 @@ function renderMapFeaturesTable(proj) {
       <tr>
         <td><strong>${f.name}</strong></td>
         <td><span class="badge" style="background:${meta.color}20; color:${meta.color};">${meta.label}</span></td>
-        <td>${f.geometry.type}</td>
+        <td>${f.geometry ? f.geometry.type : '-'}</td>
         <td dir="ltr" style="text-align:right;">${info}</td>
         <td>${f.notes || '-'}</td>
-        <td>
-          <button class="btn btn-outline btn-sm" onclick="openMapFeatureModal('${f.id}')"><i class="fa-solid fa-pen"></i></button>
-          <button class="btn btn-danger btn-sm" onclick="deleteMapFeature('${f.id}')"><i class="fa-solid fa-trash"></i></button>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-sm" title="عرض على الخريطة" onclick="zoomToFeature('${f.id}')"><i class="fa-solid fa-crosshairs"></i></button>
+          ${isPoint ? `<button class="btn btn-outline btn-sm" title="تحريك الموقع بالخريطة" onclick="enableSingleMarkerDrag('${f.id}')"><i class="fa-solid fa-up-down-left-right"></i></button>` : ''}
+          <button class="btn btn-outline btn-sm" title="تعديل" onclick="openMapFeatureModal('${f.id}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-danger btn-sm" title="حذف" onclick="deleteMapFeature('${f.id}')"><i class="fa-solid fa-trash"></i></button>
         </td>
       </tr>
     `;
@@ -3066,43 +4158,67 @@ function renderMapFeaturesTable(proj) {
 
 function openMapFeatureModal(featId) {
   const proj = currentProject();
+  if (!proj) return;
   const feat = proj.mapFeatures.find(f => f.id === featId);
   if (!feat) return;
   document.getElementById('mf_id').value = feat.id;
   document.getElementById('mf_name').value = feat.name;
   document.getElementById('mf_type').value = feat.type;
   document.getElementById('mf_notes').value = feat.notes || '';
+
+  const coordsBox = document.getElementById('mf_coordsBox');
+  if (feat.geometry && feat.geometry.type === 'Point') {
+    coordsBox.style.display = 'grid';
+    document.getElementById('mf_lat').value = feat.geometry.coordinates[1];
+    document.getElementById('mf_lng').value = feat.geometry.coordinates[0];
+  } else {
+    coordsBox.style.display = 'none';
+  }
   openModal('mapFeatureModal');
 }
 
-function saveMapFeatureModal() {
+async function saveMapFeatureModal() {
   const proj = currentProject();
+  if (!proj) return;
   const id = document.getElementById('mf_id').value;
   const feat = proj.mapFeatures.find(f => f.id === id);
   if (feat) {
     feat.name = document.getElementById('mf_name').value.trim() || feat.name;
     feat.type = document.getElementById('mf_type').value;
     feat.notes = document.getElementById('mf_notes').value.trim();
+    if (feat.geometry && feat.geometry.type === 'Point') {
+      const lat = parseFloat(document.getElementById('mf_lat').value);
+      const lng = parseFloat(document.getElementById('mf_lng').value);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        feat.geometry.coordinates = [lng, lat];
+      }
+    }
   }
-  saveDatabase();
   closeModal('mapFeatureModal');
   renderAll();
+  await saveDatabase(proj);
   showToast('تم حفظ بيانات العنصر الجغرافي');
 }
 
-function deleteMapFeature(featId) {
+async function deleteMapFeature(featId) {
   const proj = currentProject();
+  if (!proj) return;
   proj.mapFeatures = proj.mapFeatures.filter(f => f.id !== featId);
-  saveDatabase();
+  if (draggingFeatId === featId) draggingFeatId = null;
+  updateMapModeBanner();
   renderAll();
+  await saveDatabase(proj);
   showToast('تم حذف العنصر الجغرافي');
 }
 
-function clearProjectMapFeatures() {
+async function clearProjectMapFeatures() {
   if (!confirm('هل تريد مسح جميع المسارات والنقاط على خريطة هذا المشروع؟')) return;
-  currentProject().mapFeatures = [];
-  saveDatabase();
+  const proj = currentProject();
+  if (!proj) return;
+  proj.mapFeatures = [];
+  cancelActiveMapModes();
   renderAll();
+  await saveDatabase(proj);
   showToast('تم مسح عناصر الخريطة');
 }
 
@@ -3145,6 +4261,7 @@ function renderLogsTables(proj) {
 
 function openIssueModal(id = null) {
   const proj = currentProject();
+  if (!proj) return;
   if (id) {
     const iss = proj.issues.find(x => x.id === id);
     document.getElementById('im_id').value = iss.id;
@@ -3154,7 +4271,7 @@ function openIssueModal(id = null) {
     document.getElementById('im_desc').value = iss.desc;
   } else {
     document.getElementById('im_id').value = '';
-    document.getElementById('im_date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('im_date').value = todayISO();
     document.getElementById('im_category').value = 'عائق حفر';
     document.getElementById('im_status').value = 'مفتوح';
     document.getElementById('im_desc').value = '';
@@ -3162,8 +4279,9 @@ function openIssueModal(id = null) {
   openModal('issueModal');
 }
 
-function saveIssueModal() {
+async function saveIssueModal() {
   const proj = currentProject();
+  if (!proj) return;
   const id = document.getElementById('im_id').value;
   const obj = {
     id: id || uid('iss'),
@@ -3179,21 +4297,23 @@ function saveIssueModal() {
   } else {
     proj.issues.unshift(obj);
   }
-  saveDatabase();
   closeModal('issueModal');
   renderAll();
+  await saveDatabase(proj);
   showToast('تم حفظ السجل');
 }
 
-function deleteIssue(id) {
+async function deleteIssue(id) {
   const proj = currentProject();
+  if (!proj) return;
   proj.issues = proj.issues.filter(x => x.id !== id);
-  saveDatabase();
   renderAll();
+  await saveDatabase(proj);
 }
 
 function openOtdrModal(id = null) {
   const proj = currentProject();
+  if (!proj) return;
   if (id) {
     const log = proj.otdrLogs.find(x => x.id === id);
     document.getElementById('om_id').value = log.id;
@@ -3205,7 +4325,7 @@ function openOtdrModal(id = null) {
     document.getElementById('om_notes').value = log.notes || '';
   } else {
     document.getElementById('om_id').value = '';
-    document.getElementById('om_date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('om_date').value = todayISO();
     document.getElementById('om_jointId').value = '';
     document.getElementById('om_lossDb').value = '';
     document.getElementById('om_maxDb').value = '0.15';
@@ -3215,8 +4335,9 @@ function openOtdrModal(id = null) {
   openModal('otdrModal');
 }
 
-function saveOtdrModal() {
+async function saveOtdrModal() {
   const proj = currentProject();
+  if (!proj) return;
   const id = document.getElementById('om_id').value;
   const obj = {
     id: id || uid('otdr'),
@@ -3234,21 +4355,22 @@ function saveOtdrModal() {
   } else {
     proj.otdrLogs.unshift(obj);
   }
-  saveDatabase();
   closeModal('otdrModal');
   renderAll();
+  await saveDatabase(proj);
   showToast('تم حفظ فحص OTDR');
 }
 
-function deleteOtdr(id) {
+async function deleteOtdr(id) {
   const proj = currentProject();
+  if (!proj) return;
   proj.otdrLogs = proj.otdrLogs.filter(x => x.id !== id);
-  saveDatabase();
   renderAll();
+  await saveDatabase(proj);
 }
 
 /* ============================================================================
-   11. MULTI-PROJECT MANAGEMENT & JSON BACKUP
+   11. MULTI-PROJECT MANAGEMENT (WITH endDate SYNC) & JSON BACKUP
    ============================================================================ */
 function renderProjectsTable() {
   const filtered = db.projects.filter(p => projectFilterStatus === 'all' || p.status === projectFilterStatus);
@@ -3266,7 +4388,7 @@ function renderProjectsTable() {
         <td><strong>${p.name}</strong></td>
         <td>${p.location || '-'}</td>
         <td>${p.managerName || '-'}</td>
-        <td>${p.durationDays} يوم (ينتهي ${m.expectedEndStr})</td>
+        <td>${m.duration} يوم (${m.startDateStr} → ${m.expectedEndStr})</td>
         <td><strong>${m.simpleAvgPct.toFixed(1)}%</strong></td>
         <td>${statusMap[p.status] || ''}</td>
         <td style="white-space:nowrap;">
@@ -3276,7 +4398,7 @@ function renderProjectsTable() {
         </td>
       </tr>
     `;
-  }).join('');
+  }).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد مشاريع مطابقة</td></tr>';
 }
 
 function filterProjects(status, btn) {
@@ -3286,9 +4408,41 @@ function filterProjects(status, btn) {
   renderProjectsTable();
 }
 
+function syncProjectDates(changedField) {
+  const startEl = document.getElementById('pm_startDate');
+  const durEl = document.getElementById('pm_durationDays');
+  const endEl = document.getElementById('pm_endDate');
+
+  const startVal = startEl.value;
+  let durVal = parseInt(durEl.value, 10);
+  const endVal = endEl.value;
+
+  if (changedField === 'end') {
+    if (startVal && endVal) {
+      const diff = diffDaysISO(startVal, endVal);
+      if (diff !== null && diff >= 1) {
+        durEl.value = diff;
+      } else if (diff !== null && diff < 1) {
+        durEl.value = 1;
+        endEl.value = addDaysISO(startVal, 1);
+        showToast('تاريخ نهاية المشروع يجب أن يكون بعد تاريخ البدء', 'error');
+      }
+    }
+  } else {
+    if (startVal && !isNaN(durVal) && durVal >= 1) {
+      endEl.value = addDaysISO(startVal, durVal);
+    }
+  }
+}
+
 function openProjectModal(projId = null) {
   if (projId) {
     const p = db.projects.find(x => x.id === projId);
+    if (!p) return;
+    const startVal = p.startDate || todayISO();
+    const durVal = Math.max(1, parseInt(p.durationDays || 120, 10));
+    const endVal = p.endDate || addDaysISO(startVal, durVal);
+
     document.getElementById('projectModalTitle').textContent = 'تعديل بيانات المشروع';
     document.getElementById('pm_id').value = p.id;
     document.getElementById('pm_name').value = p.name;
@@ -3298,11 +4452,14 @@ function openProjectModal(projId = null) {
     document.getElementById('pm_managerName').value = p.managerName || '';
     document.getElementById('pm_managerPhone').value = p.managerPhone || '';
     document.getElementById('pm_handoverDate').value = p.handoverDate || '';
-    document.getElementById('pm_startDate').value = p.startDate || '';
-    document.getElementById('pm_durationDays').value = p.durationDays || 120;
+    document.getElementById('pm_startDate').value = startVal;
+    document.getElementById('pm_durationDays').value = diffDaysISO(startVal, endVal) || durVal;
+    document.getElementById('pm_endDate').value = endVal;
     document.getElementById('pm_description').value = p.description || '';
     tempCommitteeMembers = JSON.parse(JSON.stringify(p.committee || []));
   } else {
+    const defStart = todayISO();
+    const defDur = 120;
     document.getElementById('projectModalTitle').textContent = 'إنشاء مشروع FTTH جديد (مع البنود الـ 22)';
     document.getElementById('pm_id').value = '';
     document.getElementById('pm_name').value = '';
@@ -3311,9 +4468,10 @@ function openProjectModal(projId = null) {
     document.getElementById('pm_status').value = 'active';
     document.getElementById('pm_managerName').value = '';
     document.getElementById('pm_managerPhone').value = '';
-    document.getElementById('pm_handoverDate').value = new Date().toISOString().slice(0, 10);
-    document.getElementById('pm_startDate').value = new Date().toISOString().slice(0, 10);
-    document.getElementById('pm_durationDays').value = 120;
+    document.getElementById('pm_handoverDate').value = defStart;
+    document.getElementById('pm_startDate').value = defStart;
+    document.getElementById('pm_durationDays').value = defDur;
+    document.getElementById('pm_endDate').value = addDaysISO(defStart, defDur);
     document.getElementById('pm_description').value = '';
     tempCommitteeMembers = [];
   }
@@ -3345,10 +4503,21 @@ function renderCommitteeChips() {
   `).join('');
 }
 
-function saveProjectModal() {
+async function saveProjectModal() {
   const id = document.getElementById('pm_id').value;
   const name = document.getElementById('pm_name').value.trim();
   if (!name) { showToast('يرجى إدخال اسم المشروع', 'error'); return; }
+
+  const startDate = document.getElementById('pm_startDate').value || todayISO();
+  let durationDays = Math.max(1, parseInt(document.getElementById('pm_durationDays').value || 120, 10));
+  let endDate = document.getElementById('pm_endDate').value || addDaysISO(startDate, durationDays);
+
+  const diff = diffDaysISO(startDate, endDate);
+  if (diff !== null && diff >= 1) {
+    durationDays = diff;
+  } else {
+    endDate = addDaysISO(startDate, durationDays);
+  }
 
   const fields = {
     name,
@@ -3358,15 +4527,17 @@ function saveProjectModal() {
     managerName: document.getElementById('pm_managerName').value.trim(),
     managerPhone: document.getElementById('pm_managerPhone').value.trim(),
     handoverDate: document.getElementById('pm_handoverDate').value,
-    startDate: document.getElementById('pm_startDate').value,
-    durationDays: parseInt(document.getElementById('pm_durationDays').value || 120, 10),
+    startDate,
+    durationDays,
+    endDate,
     description: document.getElementById('pm_description').value.trim(),
     committee: tempCommitteeMembers
   };
 
+  let targetProject = null;
   if (id) {
-    const p = db.projects.find(x => x.id === id);
-    Object.assign(p, fields);
+    targetProject = db.projects.find(x => x.id === id);
+    if (targetProject) Object.assign(targetProject, fields);
   } else {
     const newProjId = uid('proj');
     const wk1Id = uid('wk');
@@ -3378,7 +4549,9 @@ function saveProjectModal() {
       estDays: it.estDays,
       notes: ''
     }));
-    db.projects.push({
+    const wk1Start = startDate;
+    const wk1End = addDaysISO(wk1Start, 6);
+    targetProject = {
       id: newProjId,
       ...fields,
       boqItems: newBoq,
@@ -3386,7 +4559,9 @@ function saveProjectModal() {
         id: wk1Id,
         number: 1,
         month: 'الشهر 1',
-        date: fields.startDate || new Date().toISOString().slice(0, 10),
+        startDate: wk1Start,
+        endDate: wk1End,
+        date: wk1End,
         entries: {}
       }],
       activeWeekId: wk1Id,
@@ -3394,32 +4569,53 @@ function saveProjectModal() {
       mapFeatures: [],
       issues: [],
       otdrLogs: []
-    });
+    };
+    db.projects.push(targetProject);
     db.activeProjectId = newProjId;
+    localStorage.setItem(ACTIVE_PROJECT_KEY, newProjId);
   }
 
-  saveDatabase();
   closeModal('projectModal');
   renderAll();
-  showToast('تم حفظ المشروع بنجاح');
+  await saveDatabase(targetProject);
+  showToast('تم حفظ المشروع في قاعدة البيانات السحابية بنجاح');
 }
 
-function deleteProject(id) {
+async function deleteProject(id) {
   if (db.projects.length <= 1) {
     showToast('يجب أن يبقى مشروع واحد على الأقل في النظام', 'error');
     return;
   }
   if (!confirm('هل أنت متأكد من حذف هذا المشروع وكافة بياناته نهائياً؟')) return;
-  db.projects = db.projects.filter(p => p.id !== id);
-  if (db.activeProjectId === id) db.activeProjectId = db.projects[0].id;
-  saveDatabase();
-  renderAll();
-  showToast('تم حذف المشروع');
+
+  setSyncStatus('syncing', 'جاري حذف المشروع...');
+  try {
+    await deleteDoc(doc(firestoreDb, PROJECTS_COLLECTION, id));
+    db.projects = db.projects.filter(p => p.id !== id);
+    if (db.activeProjectId === id && db.projects.length > 0) {
+      db.activeProjectId = db.projects[0].id;
+      localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+    }
+    setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
+    renderAll();
+    showToast('تم حذف المشروع من Firestore بنجاح');
+  } catch (err) {
+    console.error('Firestore delete error:', err);
+    setSyncStatus('error', 'خطأ في الاتصال');
+    const msg = err.code === 'permission-denied'
+      ? 'فشل الحذف: يرجى التحقق من صلاحيات (Rules) قاعدة بيانات Firestore'
+      : 'فشل حذف المشروع: ' + (err.message || err);
+    showToast(msg, 'error');
+  }
 }
 
 function exportFullDatabase() {
-  const jsonStr = JSON.stringify(db, null, 2);
-  downloadFile(jsonStr, `FTTH_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+  const exportPayload = {
+    activeProjectId: db.activeProjectId,
+    projects: db.projects
+  };
+  const jsonStr = JSON.stringify(exportPayload, null, 2);
+  downloadFile(jsonStr, `FTTH_Backup_${todayISO()}.json`, 'application/json');
   showToast('تم تصدير نسخة احتياطية كاملة (JSON)');
 }
 
@@ -3427,19 +4623,40 @@ function importFullDatabase(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function (e) {
+  reader.onload = async function (e) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
-        db = parsed;
-        saveDatabase();
+        setSyncStatus('syncing', 'جاري رفع النسخة الاحتياطية...');
+        const normalizedProjects = parsed.projects.map(p => {
+          const clean = deserializeProjectFromFirestore(p);
+          if (!clean.id) clean.id = uid('proj');
+          return clean;
+        });
+
+        await Promise.all(
+          normalizedProjects.map(p => setDoc(doc(firestoreDb, PROJECTS_COLLECTION, p.id), serializeProjectForFirestore(p)))
+        );
+
+        db.projects = sortProjectsDeterministic(normalizedProjects);
+        db.activeProjectId = parsed.activeProjectId && db.projects.some(p => p.id === parsed.activeProjectId)
+          ? parsed.activeProjectId
+          : db.projects[0].id;
+        localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+
+        setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
         renderAll();
-        showToast('تم استيراد قاعدة البيانات واستعادتها بنجاح');
+        showToast('تم استيراد قاعدة البيانات ورفعها إلى Firestore بنجاح');
       } else {
         showToast('ملف JSON غير صالح', 'error');
       }
     } catch (err) {
-      showToast('فشل في قراءة ملف JSON', 'error');
+      console.error('JSON import/upload error:', err);
+      setSyncStatus('error', 'خطأ في المزامنة');
+      const msg = err.code === 'permission-denied'
+        ? 'فشل رفع البيانات: تحقق من صلاحيات Firestore'
+        : 'فشل في قراءة أو رفع ملف JSON: ' + (err.message || err);
+      showToast(msg, 'error');
     }
     event.target.value = '';
   };
@@ -3451,9 +4668,12 @@ function importFullDatabase(event) {
    ============================================================================ */
 function printOfficialReport() {
   const proj = currentProject();
+  if (!proj) return;
   const m = calculateProjectMetrics(proj);
   const commStr = (proj.committee || []).map(c => `${c.name} (${c.role})`).join(' — ') || 'غير محدد';
-  const wkLabel = m.activeWeek ? `الأسبوع ${m.activeWeek.number} (${m.activeWeek.month}) - تاريخ ${m.activeWeek.date}` : '';
+  const wkLabel = m.activeWeek
+    ? `الأسبوع ${m.activeWeek.number} (${m.activeWeek.month}) - من ${m.activeWeek.startDate} إلى ${m.activeWeek.endDate}`
+    : '';
 
   const rowsHtml = m.itemMetrics.map((it, idx) => `
     <tr>
@@ -3475,10 +4695,11 @@ function printOfficialReport() {
         <div>
           <h2 style="margin:0; font-size:18px;">تقرير متابعة تنفيذ مشروع ألياف ضوئية (FTTH)</h2>
           <p style="margin:2px 0; font-size:13px;"><strong>المشروع:</strong> ${proj.name} (${proj.code}) | <strong>الموقع:</strong> ${proj.location}</p>
+          <p style="margin:2px 0; font-size:12px;"><strong>بداية المشروع:</strong> ${m.startDateStr} | <strong>نهاية المشروع:</strong> ${m.expectedEndStr} (${m.duration} يوم)</p>
         </div>
         <div style="text-align:left; font-size:12px;">
           <div><strong>الفترة:</strong> ${wkLabel}</div>
-          <div><strong>تاريخ الطباعة:</strong> ${new Date().toISOString().slice(0, 10)}</div>
+          <div><strong>تاريخ الطباعة:</strong> ${todayISO()}</div>
         </div>
       </div>
 
@@ -3516,6 +4737,7 @@ function printOfficialReport() {
 
 function exportCSVReport() {
   const proj = currentProject();
+  if (!proj) return;
   const m = calculateProjectMetrics(proj);
   const headers = ['#', 'بيان العمل / البند', 'الوحدة', 'الكمية التعاقدية', 'المنجز السابق', 'منجز الأسبوع الحالي', 'المنجز التراكمي', 'المتبقي', 'نسبة الإنجاز %'];
   const lines = [headers.join(',')];
@@ -3536,7 +4758,6 @@ function exportCSVReport() {
     lines.push(row.join(','));
   });
 
-  // Add UTF-8 BOM so Excel opens Arabic cleanly
   const csvContent = '\uFEFF' + lines.join('\r\n');
   downloadFile(csvContent, `${proj.code || 'FTTH'}_Report.csv`, 'text/csv;charset=utf-8;');
   showToast('تم تصدير التقرير بصيغة Excel (CSV)');
@@ -3555,13 +4776,73 @@ function downloadFile(content, filename, mimeType) {
 }
 
 /* ============================================================================
-   13. INITIALIZATION
+   13. EXPOSE FUNCTIONS TO GLOBAL WINDOW SCOPE (ES MODULE COMPATIBILITY)
    ============================================================================ */
-window.addEventListener('DOMContentLoaded', () => {
+window.currentProject = currentProject;
+window.switchProject = switchProject;
+window.switchTab = switchTab;
+window.switchTabByName = switchTabByName;
+window.toggleSidebar = toggleSidebar;
+window.closeSidebar = closeSidebar;
+window.switchPillarTab = switchPillarTab;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.openProjectModal = openProjectModal;
+window.syncProjectDates = syncProjectDates;
+window.saveProjectModal = saveProjectModal;
+window.deleteProject = deleteProject;
+window.filterProjects = filterProjects;
+window.addCommitteeMemberTemp = addCommitteeMemberTemp;
+window.removeCommitteeMemberTemp = removeCommitteeMemberTemp;
+window.savePillars = savePillars;
+window.openBoqModal = openBoqModal;
+window.saveBoqModal = saveBoqModal;
+window.deleteBoqItem = deleteBoqItem;
+window.moveBoqItem = moveBoqItem;
+window.selectWeek = selectWeek;
+window.openAddWeekModal = openAddWeekModal;
+window.autoSuggestAddWeekEnd = autoSuggestAddWeekEnd;
+window.confirmAddNewWeek = confirmAddNewWeek;
+window.addNewWeek = addNewWeek;
+window.updateWeekMeta = updateWeekMeta;
+window.updateWeeklyItemValue = updateWeeklyItemValue;
+window.toggleMapLayer = toggleMapLayer;
+window.fitMapBounds = fitMapBounds;
+window.toggleClickAddMode = toggleClickAddMode;
+window.cancelActiveMapModes = cancelActiveMapModes;
+window.enableSingleMarkerDrag = enableSingleMarkerDrag;
+window.startLeafletEdit = startLeafletEdit;
+window.openAddCoordsModal = openAddCoordsModal;
+window.fillCurrentGpsCoords = fillCurrentGpsCoords;
+window.saveAddCoordsModal = saveAddCoordsModal;
+window.zoomToFeature = zoomToFeature;
+window.handleKmlUpload = handleKmlUpload;
+window.exportProjectKml = exportProjectKml;
+window.clearProjectMapFeatures = clearProjectMapFeatures;
+window.openMapFeatureModal = openMapFeatureModal;
+window.saveMapFeatureModal = saveMapFeatureModal;
+window.deleteMapFeature = deleteMapFeature;
+window.openIssueModal = openIssueModal;
+window.saveIssueModal = saveIssueModal;
+window.deleteIssue = deleteIssue;
+window.openOtdrModal = openOtdrModal;
+window.saveOtdrModal = saveOtdrModal;
+window.deleteOtdr = deleteOtdr;
+window.exportFullDatabase = exportFullDatabase;
+window.importFullDatabase = importFullDatabase;
+window.printOfficialReport = printOfficialReport;
+window.exportCSVReport = exportCSVReport;
+
+/* ============================================================================
+   14. INITIALIZATION
+   ============================================================================ */
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', loadDatabase);
+} else {
   loadDatabase();
-  renderAll();
-});
+}
 </script>
 </body>
 </html>
 ```
+
