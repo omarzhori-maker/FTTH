@@ -951,7 +951,7 @@
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
-    /* Responsive Mobile (Sidebar compact, Topbar static, Tight spacing) */
+    /* Responsive Mobile */
     @media (max-width: 900px) {
       :root {
         --sidebar-width: 215px;
@@ -1022,7 +1022,6 @@
         margin-right: 0;
       }
 
-      /* 5. Cancel sticky topbar on mobile */
       .topbar {
         position: static;
         padding: 10px 12px;
@@ -1554,6 +1553,7 @@
           <div class="card-header">
             <div class="card-title"><i class="fa-solid fa-calendar-week"></i> إدخال التقرير الأسبوعي ومتابعة الإنجاز الشهري</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-outline btn-sm" onclick="regenerateProjectWeeks()"><i class="fa-solid fa-arrows-rotate"></i> توليد الأسابيع من تاريخ المشروع</button>
               <button class="btn btn-primary btn-sm" onclick="openAddWeekModal()"><i class="fa-solid fa-plus"></i> إضافة أسبوع جديد</button>
               <button class="btn btn-navy btn-sm" onclick="printOfficialReport()"><i class="fa-solid fa-print"></i> طباعة تقرير رسمي (PDF)</button>
               <button class="btn btn-success btn-sm" onclick="exportCSVReport()"><i class="fa-solid fa-file-excel"></i> تصدير CSV / Excel</button>
@@ -1567,20 +1567,7 @@
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>الشهر المرتبط بهذا الأسبوع (للتجميع الشهري)</label>
-              <select id="weekMonthSelect" class="form-control" onchange="updateWeekMeta()">
-                <option value="الشهر 1">الشهر 1</option>
-                <option value="الشهر 2">الشهر 2</option>
-                <option value="الشهر 3">الشهر 3</option>
-                <option value="الشهر 4">الشهر 4</option>
-                <option value="الشهر 5">الشهر 5</option>
-                <option value="الشهر 6">الشهر 6</option>
-                <option value="الشهر 7">الشهر 7</option>
-                <option value="الشهر 8">الشهر 8</option>
-                <option value="الشهر 9">الشهر 9</option>
-                <option value="الشهر 10">الشهر 10</option>
-                <option value="الشهر 11">الشهر 11</option>
-                <option value="الشهر 12">الشهر 12</option>
-              </select>
+              <select id="weekMonthSelect" class="form-control" onchange="updateWeekMeta()"></select>
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>تاريخ بداية الأسبوع</label>
@@ -1902,20 +1889,7 @@
         </div>
         <div class="form-group">
           <label>الشهر المرتبط</label>
-          <select id="aw_month" class="form-control">
-            <option value="الشهر 1">الشهر 1</option>
-            <option value="الشهر 2">الشهر 2</option>
-            <option value="الشهر 3">الشهر 3</option>
-            <option value="الشهر 4">الشهر 4</option>
-            <option value="الشهر 5">الشهر 5</option>
-            <option value="الشهر 6">الشهر 6</option>
-            <option value="الشهر 7">الشهر 7</option>
-            <option value="الشهر 8">الشهر 8</option>
-            <option value="الشهر 9">الشهر 9</option>
-            <option value="الشهر 10">الشهر 10</option>
-            <option value="الشهر 11">الشهر 11</option>
-            <option value="الشهر 12">الشهر 12</option>
-          </select>
+          <select id="aw_month" class="form-control"></select>
         </div>
         <div class="form-group">
           <label>تاريخ بداية الأسبوع *</label>
@@ -1927,7 +1901,7 @@
         </div>
       </div>
       <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-        <i class="fa-solid fa-circle-info"></i> يتم اقتراح بداية الأسبوع تلقائياً بعد نهاية الأسبوع السابق، ويمكنك تعديل البداية والنهاية يدوياً كما يناسبك.
+        <i class="fa-solid fa-circle-info"></i> يتم اقتراح بداية الأسبوع والشهر المرتبط تلقائياً، ويمكنك تعديل البداية والنهاية يدوياً كما يناسبك.
       </p>
     </div>
     <div class="modal-footer">
@@ -2213,6 +2187,11 @@ const PROJECTS_COLLECTION = 'projects';
 const STORAGE_KEY = 'ftth_project_mgmt_db_v1';
 const ACTIVE_PROJECT_KEY = 'ftth_active_project_id';
 
+const ARABIC_MONTHS = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+];
+
 const DEFAULT_22_ITEMS = [
   { name: 'حفريات بطرق الحفر الحديثة وفق المواصفات المعتمدة عرض 6 سم وعمق 30 سم من أي نوع كان مع ترحيل النواتج', unit: 'م.ط', qty: 2334, estDays: 25, notes: '' },
   { name: 'تقديم وتمديد قساطل (قصات) البلاستيك فرعية X-WAY مع كافة الملحقات اللازمة وفق المواصفات الفنية للفوهة الواحدة', unit: 'م.ط', qty: 16057, estDays: 30, notes: '' },
@@ -2248,7 +2227,7 @@ const FEATURE_META = {
 };
 
 /* ============================================================================
-   2. DATE HELPERS & STATE
+   2. DATE HELPERS, MONTH/WEEK GENERATOR & STATE
    ============================================================================ */
 let db = {
   activeProjectId: null,
@@ -2304,6 +2283,137 @@ function diffDaysISO(startStr, endStr) {
 
 function daysOffsetISO(offset) {
   return addDaysISO(todayISO(), offset);
+}
+
+function getMonthLabelFromISO(isoStr, monthOrderIndex) {
+  const d = parseISODate(isoStr);
+  if (!d) return `الشهر ${monthOrderIndex}`;
+  const mName = ARABIC_MONTHS[d.getUTCMonth()];
+  const year = d.getUTCFullYear();
+  return `الشهر ${monthOrderIndex} (${mName} ${year})`;
+}
+
+/**
+ * تقسيم الفترة من startDate إلى endDate إلى أسابيع منسوبة للشهر الفعلي لبداية المشروع
+ * مع الحفاظ على entries السابقة إن وجدت
+ */
+function generateProjectWeeksByMonth(startStr, endStr, existingWeeks = []) {
+  const start = parseISODate(startStr);
+  const end = parseISODate(endStr);
+  if (!start || !end || end < start) return [];
+
+  const weeks = [];
+  let cursor = new Date(start.getTime());
+  let weekNum = 1;
+  let monthIndex = 1;
+  let prevYear = cursor.getUTCFullYear();
+  let prevMonth = cursor.getUTCMonth();
+
+  while (cursor <= end) {
+    const curYear = cursor.getUTCFullYear();
+    const curMonth = cursor.getUTCMonth();
+
+    if (weekNum > 1 && (curYear !== prevYear || curMonth !== prevMonth)) {
+      monthIndex++;
+      prevYear = curYear;
+      prevMonth = curMonth;
+    }
+
+    // آخر يوم في الشهر الميلادي الحالي
+    const monthEnd = new Date(Date.UTC(curYear, curMonth + 1, 0));
+    // نهاية الأسبوع الافتراضية (7 أيام: اليوم الأول + 6 أيام)
+    const plus6 = new Date(cursor.getTime());
+    plus6.setUTCDate(plus6.getUTCDate() + 6);
+
+    // التوقف عند أقرب حد: نهاية الـ 7 أيام، أو نهاية الشهر، أو نهاية المشروع
+    let weekEnd = plus6;
+    if (monthEnd < weekEnd) weekEnd = monthEnd;
+    if (end < weekEnd) weekEnd = end;
+
+    const wStartISO = formatUTCDateISO(cursor);
+    const wEndISO = formatUTCDateISO(weekEnd);
+    const monthLabel = getMonthLabelFromISO(wStartISO, monthIndex);
+
+    // الحفاظ على إدخالات الأسبوع السابق بنفس الرقم إن وجد
+    const oldWeek = existingWeeks.find(w => w.number === weekNum);
+
+    weeks.push({
+      id: oldWeek ? oldWeek.id : uid('wk'),
+      number: weekNum,
+      month: monthLabel,
+      startDate: wStartISO,
+      endDate: wEndISO,
+      date: wEndISO,
+      entries: oldWeek ? { ...(oldWeek.entries || {}) } : {}
+    });
+
+    // الانتقال لليوم التالي بعد نهاية الأسبوع
+    cursor = new Date(weekEnd.getTime());
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+    weekNum++;
+  }
+
+  return weeks;
+}
+
+/**
+ * استنتاج ترتيب الشهر واسمه الفعلي لأي تاريخ بالنسبة لبداية المشروع
+ */
+function inferMonthLabelForDate(projStartStr, targetDateStr) {
+  const s = parseISODate(projStartStr || targetDateStr);
+  const t = parseISODate(targetDateStr || projStartStr);
+  if (!s || !t) return 'الشهر 1';
+  const monthsDiff = (t.getUTCFullYear() - s.getUTCFullYear()) * 12 + (t.getUTCMonth() - s.getUTCMonth());
+  const orderIdx = Math.max(1, monthsDiff + 1);
+  return getMonthLabelFromISO(formatUTCDateISO(t), orderIdx);
+}
+
+/**
+ * تجميع قائمة الأشهر المنسوبة للمشروع (من تاريخ البداية إلى النهاية + أي قيم موجودة مسبقاً)
+ */
+function getProjectMonthOptions(proj, extraMonthLabel = null) {
+  const options = [];
+  const addOpt = (lbl) => {
+    if (lbl && !options.includes(lbl)) options.push(lbl);
+  };
+
+  const start = parseISODate(proj.startDate || todayISO());
+  const end = parseISODate(proj.endDate || addDaysISO(proj.startDate || todayISO(), proj.durationDays || 120));
+
+  if (start && end && end >= start) {
+    let y = start.getUTCFullYear();
+    let m = start.getUTCMonth();
+    const endY = end.getUTCFullYear();
+    const endM = end.getUTCMonth();
+    let idx = 1;
+    while (y < endY || (y === endY && m <= endM)) {
+      const isoFirst = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+      addOpt(getMonthLabelFromISO(isoFirst, idx));
+      m++;
+      if (m > 11) { m = 0; y++; }
+      idx++;
+      if (idx > 60) break;
+    }
+  }
+
+  (proj.weeklyReports || []).forEach(w => addOpt(w.month));
+  if (extraMonthLabel) addOpt(extraMonthLabel);
+
+  if (options.length === 0) {
+    addOpt(getMonthLabelFromISO(proj.startDate || todayISO(), 1));
+  }
+  return options;
+}
+
+function populateMonthSelectOptions(selectEl, proj, selectedVal = null) {
+  if (!selectEl) return;
+  const opts = getProjectMonthOptions(proj, selectedVal);
+  selectEl.innerHTML = opts.map(lbl => `<option value="${lbl}">${lbl}</option>`).join('');
+  if (selectedVal && opts.includes(selectedVal)) {
+    selectEl.value = selectedVal;
+  } else if (opts.length > 0) {
+    selectEl.value = opts[0];
+  }
 }
 
 function setSyncStatus(state, text) {
@@ -2376,29 +2486,19 @@ function createSampleDatabase() {
     notes: it.notes
   }));
 
-  const week1 = {
-    id: uid('wk'),
-    number: 1,
-    month: 'الشهر 1',
-    startDate: daysOffsetISO(-20),
-    endDate: daysOffsetISO(-14),
-    date: daysOffsetISO(-14),
-    entries: {}
-  };
-  week1.entries[boqItems[0].id] = 16.4;
-  week1.entries[boqItems[1].id] = 1500;
+  const sampleStartDate = daysOffsetISO(-25);
+  const sampleDuration = 120;
+  const sampleEndDate = addDaysISO(sampleStartDate, sampleDuration);
 
-  const week2 = {
-    id: uid('wk'),
-    number: 2,
-    month: 'الشهر 1',
-    startDate: daysOffsetISO(-13),
-    endDate: daysOffsetISO(-7),
-    date: daysOffsetISO(-7),
-    entries: {}
-  };
-  week2.entries[boqItems[0].id] = 20.0;
-  week2.entries[boqItems[1].id] = 2000;
+  const generatedWeeks = generateProjectWeeksByMonth(sampleStartDate, sampleEndDate, []);
+  if (generatedWeeks[0]) {
+    generatedWeeks[0].entries[boqItems[0].id] = 16.4;
+    generatedWeeks[0].entries[boqItems[1].id] = 1500;
+  }
+  if (generatedWeeks[1]) {
+    generatedWeeks[1].entries[boqItems[0].id] = 20.0;
+    generatedWeeks[1].entries[boqItems[1].id] = 2000;
+  }
 
   const sampleFeatures = [
     {
@@ -2476,8 +2576,7 @@ function createSampleDatabase() {
   pillars.p3.manholeSpecs = 'غرفتان 150×150 سم عند التقاطع الرئيسي';
   pillars.p3.cablingNotes = 'تمت المباشرة بسحب الكابل المغذي الأول وتجهيز نقاط التثبيت الجدارية في القطاع A';
 
-  const sampleStartDate = daysOffsetISO(-25);
-  const sampleDuration = 120;
+  const defaultActiveWeek = generatedWeeks[1] ? generatedWeeks[1].id : (generatedWeeks[0]?.id || null);
 
   return {
     activeProjectId: projId,
@@ -2499,10 +2598,10 @@ function createSampleDatabase() {
         handoverDate: daysOffsetISO(-28),
         startDate: sampleStartDate,
         durationDays: sampleDuration,
-        endDate: addDaysISO(sampleStartDate, sampleDuration),
+        endDate: sampleEndDate,
         boqItems: boqItems,
-        weeklyReports: [week1, week2],
-        activeWeekId: week2.id,
+        weeklyReports: generatedWeeks,
+        activeWeekId: defaultActiveWeek,
         pillars: pillars,
         mapFeatures: sampleFeatures,
         issues: [
@@ -2584,6 +2683,11 @@ function normalizeProjectDatesAndWeeks(proj) {
       entries: wk.entries || {}
     };
   });
+
+  if (proj.weeklyReports.length === 0) {
+    proj.weeklyReports = generateProjectWeeksByMonth(proj.startDate, proj.endDate, []);
+    proj.activeWeekId = proj.weeklyReports[0]?.id || null;
+  }
 
   return proj;
 }
@@ -2800,7 +2904,7 @@ function calculateProjectMetrics(project) {
 
   let weeklyPctGainSum = 0;
   let monthlyPctGainSum = 0;
-  const activeMonth = activeWeek ? activeWeek.month : 'الشهر 1';
+  const activeMonth = activeWeek ? activeWeek.month : getMonthLabelFromISO(project.startDate || todayISO(), 1);
 
   const itemMetrics = items.map(item => {
     const qty = parseFloat(item.qty) || 0;
@@ -3386,7 +3490,7 @@ async function moveBoqItem(idx, dir) {
 }
 
 /* ============================================================================
-   8. WEEKLY & MONTHLY REPORTING (WITH WEEK START & END DATES)
+   8. WEEKLY & MONTHLY REPORTING (DYNAMIC MONTHS & AUTO-GENERATED WEEKS)
    ============================================================================ */
 function renderWeeklyReporting(proj, m) {
   const sortedWeeks = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
@@ -3397,8 +3501,11 @@ function renderWeeklyReporting(proj, m) {
     return `<option value="${w.id}" ${m.activeWeek && w.id === m.activeWeek.id ? 'selected' : ''}>الأسبوع ${w.number} (من ${sDate} إلى ${eDate}) - ${w.month}</option>`;
   }).join('');
 
+  const monthSelectEl = document.getElementById('weekMonthSelect');
+  populateMonthSelectOptions(monthSelectEl, proj, m.activeWeek ? m.activeWeek.month : null);
+
   if (m.activeWeek) {
-    document.getElementById('weekMonthSelect').value = m.activeWeek.month || 'الشهر 1';
+    monthSelectEl.value = m.activeWeek.month || monthSelectEl.value;
     document.getElementById('weekStartDateInput').value = m.activeWeek.startDate || '';
     document.getElementById('weekEndDateInput').value = m.activeWeek.endDate || m.activeWeek.date || '';
   }
@@ -3470,13 +3577,32 @@ async function selectWeek(weekId) {
   await saveDatabase(proj);
 }
 
+async function regenerateProjectWeeks() {
+  const proj = currentProject();
+  if (!proj) return;
+  if (!confirm('سيتم إعادة تقسيم الأسابيع من تاريخ بدء المشروع إلى تاريخ نهايته وفق الأشهر الميلادية الفعلية مع الحفاظ على الإدخالات السابقة حسب رقم الأسبوع. هل تريد المتابعة؟')) {
+    return;
+  }
+  const newWeeks = generateProjectWeeksByMonth(proj.startDate, proj.endDate, proj.weeklyReports || []);
+  if (newWeeks.length === 0) {
+    showToast('يرجى التأكد من صحة تاريخ بداية ونهاية المشروع أولاً', 'error');
+    return;
+  }
+  proj.weeklyReports = newWeeks;
+  if (!newWeeks.some(w => w.id === proj.activeWeekId)) {
+    proj.activeWeekId = newWeeks[0].id;
+  }
+  renderAll();
+  await saveDatabase(proj);
+  showToast(`تم توليد ${newWeeks.length} أسبوعاً منسوباً للأشهر الفعلية للمشروع`);
+}
+
 function openAddWeekModal() {
   const proj = currentProject();
   if (!proj) return;
   const sorted = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
   const maxNum = sorted.reduce((mx, w) => Math.max(mx, w.number), 0);
   const newNum = maxNum + 1;
-  const monthIdx = Math.min(12, Math.max(1, Math.ceil(newNum / 4)));
 
   let suggestedStart = proj.startDate || todayISO();
   if (sorted.length > 0) {
@@ -3487,19 +3613,25 @@ function openAddWeekModal() {
     }
   }
   const suggestedEnd = addDaysISO(suggestedStart, 6);
+  const suggestedMonth = inferMonthLabelForDate(proj.startDate, suggestedStart);
 
   document.getElementById('aw_number').value = newNum;
-  document.getElementById('aw_month').value = 'الشهر ' + monthIdx;
   document.getElementById('aw_startDate').value = suggestedStart;
   document.getElementById('aw_endDate').value = suggestedEnd;
+  populateMonthSelectOptions(document.getElementById('aw_month'), proj, suggestedMonth);
 
   openModal('addWeekModal');
 }
 
 function autoSuggestAddWeekEnd() {
+  const proj = currentProject();
   const startVal = document.getElementById('aw_startDate').value;
   if (startVal) {
     document.getElementById('aw_endDate').value = addDaysISO(startVal, 6);
+    if (proj) {
+      const inferred = inferMonthLabelForDate(proj.startDate, startVal);
+      populateMonthSelectOptions(document.getElementById('aw_month'), proj, inferred);
+    }
   }
 }
 
@@ -3703,7 +3835,6 @@ function initOrRefreshMainMap() {
     });
     mainMap.addControl(drawControl);
 
-    // One-tap map click to add point feature
     mainMap.on('click', async function (e) {
       if (!isClickAddMode) return;
       const proj = currentProject();
@@ -3895,7 +4026,7 @@ function fillCurrentGpsCoords() {
       document.getElementById('ac_lng').value = pos.coords.longitude.toFixed(6);
       showToast('تم التقاط الإحداثيات بنجاح');
     },
-    (err) => {
+    () => {
       showToast('تعذر الوصول للموقع: تأكد من تفعيل GPS ومنح الإذن للمتصفح', 'error');
     },
     { enableHighAccuracy: true, timeout: 10000 }
@@ -4370,7 +4501,7 @@ async function deleteOtdr(id) {
 }
 
 /* ============================================================================
-   11. MULTI-PROJECT MANAGEMENT (WITH endDate SYNC) & JSON BACKUP
+   11. MULTI-PROJECT MANAGEMENT (WITH endDate SYNC & AUTO WEEKS) & JSON BACKUP
    ============================================================================ */
 function renderProjectsTable() {
   const filtered = db.projects.filter(p => projectFilterStatus === 'all' || p.status === projectFilterStatus);
@@ -4537,10 +4668,25 @@ async function saveProjectModal() {
   let targetProject = null;
   if (id) {
     targetProject = db.projects.find(x => x.id === id);
-    if (targetProject) Object.assign(targetProject, fields);
+    if (targetProject) {
+      const datesChanged = targetProject.startDate !== fields.startDate || targetProject.endDate !== fields.endDate;
+      Object.assign(targetProject, fields);
+      if (datesChanged || !Array.isArray(targetProject.weeklyReports) || targetProject.weeklyReports.length === 0) {
+        const updatedWeeks = generateProjectWeeksByMonth(
+          targetProject.startDate,
+          targetProject.endDate,
+          targetProject.weeklyReports || []
+        );
+        if (updatedWeeks.length > 0) {
+          targetProject.weeklyReports = updatedWeeks;
+          if (!updatedWeeks.some(w => w.id === targetProject.activeWeekId)) {
+            targetProject.activeWeekId = updatedWeeks[0].id;
+          }
+        }
+      }
+    }
   } else {
     const newProjId = uid('proj');
-    const wk1Id = uid('wk');
     const newBoq = DEFAULT_22_ITEMS.map((it, idx) => ({
       id: 'item_' + (idx + 1) + '_' + Date.now(),
       name: it.name,
@@ -4549,22 +4695,13 @@ async function saveProjectModal() {
       estDays: it.estDays,
       notes: ''
     }));
-    const wk1Start = startDate;
-    const wk1End = addDaysISO(wk1Start, 6);
+    const generatedWeeks = generateProjectWeeksByMonth(startDate, endDate, []);
     targetProject = {
       id: newProjId,
       ...fields,
       boqItems: newBoq,
-      weeklyReports: [{
-        id: wk1Id,
-        number: 1,
-        month: 'الشهر 1',
-        startDate: wk1Start,
-        endDate: wk1End,
-        date: wk1End,
-        entries: {}
-      }],
-      activeWeekId: wk1Id,
+      weeklyReports: generatedWeeks,
+      activeWeekId: generatedWeeks[0]?.id || null,
       pillars: createDefaultPillars(),
       mapFeatures: [],
       issues: [],
@@ -4800,6 +4937,7 @@ window.saveBoqModal = saveBoqModal;
 window.deleteBoqItem = deleteBoqItem;
 window.moveBoqItem = moveBoqItem;
 window.selectWeek = selectWeek;
+window.regenerateProjectWeeks = regenerateProjectWeeks;
 window.openAddWeekModal = openAddWeekModal;
 window.autoSuggestAddWeekEnd = autoSuggestAddWeekEnd;
 window.confirmAddNewWeek = confirmAddNewWeek;
@@ -4845,4 +4983,3 @@ if (document.readyState === 'loading') {
 </body>
 </html>
 ```
-
