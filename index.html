@@ -1,9 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>نظام إدارة مشاريع الألياف الضوئية - FTTH Project Management</title>
 
   <!-- Google Fonts: Cairo -->
@@ -43,12 +42,19 @@
       --radius: 12px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
       --sidebar-width: 270px;
+      --touch-min: 44px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
@@ -57,11 +63,10 @@
       color: var(--text-main);
       line-height: 1.6;
       min-height: 100vh;
-      overflow-x: hidden;
     }
 
     /* Scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #e2e8f0; }
     ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #64748b; }
@@ -70,6 +75,8 @@
     .app-wrapper {
       display: flex;
       min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
     }
 
     /* Sidebar Backdrop (Mobile) */
@@ -98,16 +105,39 @@
       right: 0;
       bottom: 0;
       z-index: 1000;
-      transition: transform 0.3s ease;
+      transition: transform 0.25s ease;
       box-shadow: -4px 0 18px rgba(0, 0, 0, 0.15);
     }
 
     .sidebar-brand {
-      padding: 20px 18px;
+      padding: 18px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sidebar-brand-left {
+      display: flex;
+      align-items: center;
       gap: 12px;
+      min-width: 0;
+    }
+
+    .sidebar-close-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .brand-icon {
@@ -151,6 +181,7 @@
 
     .sidebar-project-box select {
       width: 100%;
+      min-height: var(--touch-min);
       padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -164,7 +195,7 @@
 
     .nav-menu {
       flex: 1;
-      padding: 14px 12px;
+      padding: 12px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -175,13 +206,14 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 11px 14px;
+      min-height: var(--touch-min);
+      padding: 10px 14px;
       border-radius: 10px;
       color: #cbd5e1;
       cursor: pointer;
       font-size: 14px;
       font-weight: 600;
-      transition: all 0.2s ease;
+      transition: background 0.18s ease, color 0.18s ease;
       border: none;
       background: transparent;
       width: 100%;
@@ -194,7 +226,6 @@
       text-align: center;
       font-size: 15px;
       color: #94a3b8;
-      transition: color 0.2s;
       flex-shrink: 0;
     }
 
@@ -227,7 +258,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 99px;
       font-size: 11px;
       font-weight: 700;
@@ -277,16 +308,17 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      max-width: 100%;
     }
 
     .topbar {
       background: #fff;
       border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      padding: 12px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       position: sticky;
       top: 0;
       z-index: 900;
@@ -296,44 +328,70 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
       min-width: 0;
+      flex: 1;
+    }
+
+    .mobile-menu-btn,
+    .back-nav-btn {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: var(--touch-min);
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--navy-800);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
     }
 
     .mobile-menu-btn {
       display: none;
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 38px;
-      height: 38px;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--navy-800);
+      width: var(--touch-min);
+      padding: 0;
       font-size: 18px;
-      flex-shrink: 0;
+    }
+
+    .back-nav-btn:hover:not(:disabled) {
+      background: var(--sky-50);
+      border-color: var(--sky-500);
+      color: var(--sky-600);
+    }
+
+    .back-nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .project-header-meta {
       min-width: 0;
+      flex: 1;
     }
 
     .project-header-meta h2 {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--navy-800);
       word-break: break-word;
+      line-height: 1.35;
     }
 
     .project-header-meta .meta-tags {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-size: 12px;
       color: var(--text-muted);
       flex-wrap: wrap;
+      margin-top: 2px;
     }
 
     .topbar-actions {
@@ -344,22 +402,23 @@
     }
 
     .content-container {
-      padding: 22px 24px;
+      padding: 20px 22px;
       flex: 1;
+      min-width: 0;
     }
 
     /* Tabs */
     .tab-section {
       display: none;
-      animation: fadeIn 0.25s ease;
     }
 
     .tab-section.active {
       display: block;
+      animation: fadeIn 0.2s ease;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -377,8 +436,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 14px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
@@ -451,7 +510,8 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      gap: 8px;
     }
 
     .kpi-label {
@@ -478,7 +538,7 @@
     .kpi-card.red .kpi-icon { background: var(--danger-bg); color: var(--danger); }
 
     .kpi-value {
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 800;
       color: var(--navy-800);
       line-height: 1.2;
@@ -488,6 +548,67 @@
       font-size: 12px;
       color: var(--text-muted);
       margin-top: 6px;
+    }
+
+    /* Lightweight Progress Summary Pills (Zero Chart.js) */
+    .summary-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .summary-stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .summary-stat-box .lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .summary-stat-box .val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy-800);
+    }
+
+    .dash-top-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .dash-item-pill {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .dash-item-pill-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .dash-item-pill-name {
+      color: var(--navy-800);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Progress Bar */
@@ -504,7 +625,7 @@
       height: 100%;
       background: linear-gradient(90deg, var(--sky-600), var(--sky-400));
       border-radius: 99px;
-      transition: width 0.4s ease;
+      transition: width 0.3s ease;
     }
 
     .progress-bar-fill.success { background: var(--success); }
@@ -516,7 +637,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 10px;
+      padding: 4px 10px;
       border-radius: 99px;
       font-size: 12px;
       font-weight: 700;
@@ -535,18 +656,19 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
+      min-height: 40px;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
       white-space: nowrap;
     }
 
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-sm { min-height: 36px; padding: 6px 11px; font-size: 12px; }
     .btn-primary { background: var(--sky-600); color: #fff; }
     .btn-primary:hover { background: #0369a1; }
     .btn-navy { background: var(--navy-800); color: #fff; }
@@ -587,11 +709,12 @@
 
     .form-control {
       width: 100%;
+      min-height: var(--touch-min);
       padding: 8px 12px;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border-radius: 9px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-main);
       background: #fff;
       transition: border-color 0.2s;
@@ -605,7 +728,20 @@
 
     textarea.form-control {
       resize: vertical;
-      min-height: 75px;
+      min-height: 82px;
+    }
+
+    .weekly-qty-input {
+      width: 118px;
+      min-height: var(--touch-min);
+      font-weight: 800;
+      text-align: center;
+      border: 2px solid #bae6fd;
+      background: #fff;
+    }
+
+    .weekly-qty-input:focus {
+      border-color: var(--sky-600);
     }
 
     /* Tables */
@@ -614,6 +750,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       -webkit-overflow-scrolling: touch;
+      background: #fff;
     }
 
     table {
@@ -653,7 +790,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       font-size: 13px;
       font-weight: 700;
       flex-wrap: wrap;
@@ -675,8 +812,9 @@
     }
 
     .sub-tab-btn {
+      min-height: var(--touch-min);
       padding: 8px 16px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: #fff;
       font-family: inherit;
@@ -699,10 +837,11 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       z-index: 1;
+      background: #e2e8f0;
     }
 
-    #dashboardMap { height: 340px; }
-    #mainMap { height: 540px; }
+    #dashboardMap { height: 320px; }
+    #mainMap { height: 520px; }
 
     #mainMap.click-add-cursor {
       cursor: crosshair !important;
@@ -727,7 +866,7 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 8px;
       background: #fff7ed;
       border: 1px solid #fdba74;
@@ -769,17 +908,10 @@
     /* Larger & clearer Leaflet.draw buttons */
     .leaflet-draw-toolbar a,
     .leaflet-touch .leaflet-draw-toolbar a {
-      width: 34px !important;
-      height: 34px !important;
-      line-height: 34px !important;
+      width: 36px !important;
+      height: 36px !important;
+      line-height: 36px !important;
       background-size: 300px 30px !important;
-    }
-
-    /* Charts */
-    .chart-box {
-      position: relative;
-      height: 300px;
-      width: 100%;
     }
 
     /* Modals */
@@ -792,7 +924,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
     .modal-backdrop.open {
@@ -808,11 +940,11 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-      animation: fadeIn 0.2s ease;
+      animation: fadeIn 0.18s ease;
     }
 
     .modal-header {
-      padding: 16px 20px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -827,12 +959,13 @@
     }
 
     .modal-body {
-      padding: 18px 20px;
+      padding: 18px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .modal-footer {
-      padding: 14px 20px;
+      padding: 12px 18px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: flex-end;
@@ -851,9 +984,10 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-height: var(--touch-min);
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
       background: #f8fafc;
       cursor: pointer;
       font-size: 13px;
@@ -861,9 +995,10 @@
     }
 
     .check-item input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       accent-color: var(--sky-600);
+      flex-shrink: 0;
     }
 
     /* Committee chips */
@@ -878,7 +1013,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       background: var(--sky-50);
       border: 1px solid #bae6fd;
       border-radius: 99px;
@@ -892,7 +1027,9 @@
       border: none;
       color: var(--danger);
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
+      min-width: 24px;
+      min-height: 24px;
     }
 
     /* Toast */
@@ -910,7 +1047,7 @@
     .toast {
       background: var(--navy-800);
       color: #fff;
-      padding: 11px 18px;
+      padding: 12px 16px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
@@ -925,6 +1062,60 @@
     .toast.success { border-right-color: var(--success); }
     .toast.error { border-right-color: var(--danger); }
 
+    /* Mobile Bottom Navigation Bar */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(64px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      z-index: 960;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 2px;
+      position: relative;
+    }
+
+    .bottom-nav-btn i {
+      font-size: 17px;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--sky-600);
+    }
+
+    .bottom-nav-btn.active::top,
+    .bottom-nav-btn.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      background: var(--sky-600);
+      border-radius: 0 0 4px 4px;
+    }
+
     /* Print Report View */
     #printableReportArea {
       display: none;
@@ -932,8 +1123,8 @@
 
     @media print {
       body { background: #fff !important; }
-      .sidebar, .sidebar-backdrop, .topbar, .no-print, .toast-container, .modal-backdrop { display: none !important; }
-      .main-area { margin-right: 0 !important; }
+      .sidebar, .sidebar-backdrop, .topbar, .mobile-bottom-nav, .no-print, .toast-container, .modal-backdrop { display: none !important; }
+      .main-area { margin-right: 0 !important; padding-bottom: 0 !important; }
       .content-container { padding: 0 !important; }
       .tab-section { display: none !important; }
       #printableReportArea {
@@ -949,109 +1140,68 @@
     @media (max-width: 1150px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     /* Responsive Mobile */
     @media (max-width: 900px) {
       :root {
-        --sidebar-width: 215px;
+        --sidebar-width: 265px;
       }
 
       .sidebar {
-        width: 215px;
+        width: 265px;
         transform: translateX(100%);
       }
       .sidebar.open {
         transform: translateX(0);
       }
 
-      .sidebar-brand {
-        padding: 12px 12px;
-        gap: 9px;
-      }
-      .brand-icon {
-        width: 34px;
-        height: 34px;
-        font-size: 15px;
-        border-radius: 8px;
-      }
-      .brand-text h1 {
-        font-size: 14px;
-      }
-      .brand-text span {
-        font-size: 10px;
-      }
-
-      .sidebar-project-box {
-        padding: 10px 12px;
-      }
-      .sidebar-project-box label {
-        font-size: 10px;
-        margin-bottom: 4px;
-      }
-      .sidebar-project-box select {
-        padding: 6px 8px;
-        font-size: 12px;
-      }
-
-      .nav-menu {
-        padding: 10px 8px;
-        gap: 3px;
-      }
-      .nav-item {
-        padding: 8px 10px;
-        gap: 8px;
-        font-size: 12.5px;
-        border-radius: 8px;
-      }
-      .nav-item i {
-        width: 16px;
-        font-size: 13px;
-      }
-
-      .sidebar-footer {
-        padding: 10px 10px;
-        font-size: 10px;
-      }
-      .sync-status {
-        font-size: 10px;
-        padding: 4px 8px;
+      .sidebar-close-btn {
+        display: inline-flex;
       }
 
       .main-area {
         margin-right: 0;
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .mobile-bottom-nav {
+        display: grid;
       }
 
       .topbar {
-        position: static;
+        position: sticky;
+        top: 0;
         padding: 10px 12px;
         flex-direction: column;
         align-items: stretch;
-        gap: 10px;
+        gap: 8px;
       }
 
       .topbar-right {
-        gap: 10px;
+        gap: 8px;
         flex-wrap: nowrap;
-        align-items: flex-start;
+        align-items: center;
       }
 
       .mobile-menu-btn {
         display: inline-flex;
-        width: 36px;
-        height: 36px;
-        font-size: 16px;
+      }
+
+      .back-nav-btn {
+        padding: 0 10px;
+        font-size: 12.5px;
       }
 
       .project-header-meta h2 {
-        font-size: 15px;
-        line-height: 1.35;
+        font-size: 14px;
+        line-height: 1.3;
       }
 
       .project-header-meta .meta-tags {
         gap: 6px;
         font-size: 11px;
-        margin-top: 2px;
       }
 
       .topbar-actions {
@@ -1062,12 +1212,17 @@
       }
 
       .topbar-actions .btn {
+        min-height: var(--touch-min);
         padding: 6px 6px;
-        font-size: 11px;
+        font-size: 11.5px;
         gap: 4px;
         white-space: normal;
         text-align: center;
-        line-height: 1.25;
+        line-height: 1.2;
+      }
+
+      .btn, .btn-sm {
+        min-height: var(--touch-min);
       }
 
       .content-container {
@@ -1075,24 +1230,24 @@
       }
 
       .card {
-        padding: 12px 13px;
-        margin-bottom: 12px;
-        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 14px;
+        border-radius: 12px;
       }
 
       .card-header {
         margin-bottom: 12px;
-        padding-bottom: 9px;
+        padding-bottom: 10px;
         gap: 8px;
       }
 
       .card-title {
-        font-size: 14px;
+        font-size: 14.5px;
       }
 
-      .grid-2, .grid-3, .grid-4 {
+      .grid-2, .grid-3, .grid-4, .summary-stats-row {
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 10px;
         margin-bottom: 12px;
       }
 
@@ -1102,7 +1257,7 @@
       }
 
       .kpi-card {
-        padding: 12px 14px;
+        padding: 14px;
       }
 
       .kpi-value {
@@ -1111,7 +1266,7 @@
 
       .alert-banner {
         padding: 10px 12px;
-        font-size: 12px;
+        font-size: 12.5px;
         margin-bottom: 12px;
       }
 
@@ -1122,14 +1277,14 @@
       }
 
       .sub-tab-btn {
-        padding: 6px 10px;
+        padding: 8px 10px;
         font-size: 12px;
         flex: 1 1 auto;
         text-align: center;
       }
 
       .map-toolbar {
-        padding: 8px 10px;
+        padding: 10px;
         gap: 8px;
       }
 
@@ -1137,30 +1292,29 @@
         width: 100%;
       }
 
+      .map-toolbar .btn,
+      .map-toolbar select {
+        flex: 1 1 auto;
+      }
+
       #dashboardMap { height: 260px; }
-      #mainMap { height: 410px; }
+      #mainMap { height: 400px; }
 
       .leaflet-draw-toolbar a,
       .leaflet-touch .leaflet-draw-toolbar a {
-        width: 40px !important;
-        height: 40px !important;
-        line-height: 40px !important;
-      }
-
-      .chart-box {
-        height: 240px;
-      }
-
-      table {
-        font-size: 12px;
-      }
-
-      thead th, tbody td {
-        padding: 8px 7px;
+        width: 44px !important;
+        height: 44px !important;
+        line-height: 44px !important;
       }
 
       .modal-backdrop {
-        padding: 10px;
+        padding: 8px;
+        align-items: flex-end;
+      }
+
+      .modal-dialog {
+        max-height: 92dvh;
+        border-radius: 16px 16px 10px 10px;
       }
 
       .modal-header {
@@ -1175,10 +1329,112 @@
         padding: 10px 14px;
       }
 
+      .modal-footer .btn {
+        flex: 1;
+      }
+
       .toast-container {
-        bottom: 12px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
         left: 12px;
         right: 12px;
+      }
+    }
+
+    /* Mobile Card-View for Large Tables */
+    @media (max-width: 768px) {
+      .table-responsive.mobile-cards {
+        border: none;
+        background: transparent;
+        overflow: visible;
+      }
+      .mobile-cards table,
+      .mobile-cards thead,
+      .mobile-cards tbody,
+      .mobile-cards th,
+      .mobile-cards td,
+      .mobile-cards tr {
+        display: block;
+        width: 100%;
+      }
+      .mobile-cards thead {
+        display: none;
+      }
+      .mobile-cards tbody tr {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      }
+      .mobile-cards tbody tr:hover {
+        background: #fff;
+      }
+      .mobile-cards tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px dashed #e2e8f0;
+        text-align: left;
+      }
+      .mobile-cards tbody td:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+      }
+      .mobile-cards tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--text-muted);
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .mobile-cards tbody td.td-full {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: right;
+        background: #f8fafc;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 6px;
+        border-bottom: none;
+      }
+      .mobile-cards tbody td.td-full::before {
+        margin-bottom: 2px;
+      }
+      .mobile-cards tbody td.td-input-cell {
+        flex-direction: column;
+        align-items: stretch;
+        background: #f0f9ff !important;
+        padding: 10px;
+        border-radius: 9px;
+        border: 1px solid #bae6fd;
+        margin: 6px 0;
+      }
+      .mobile-cards tbody td.td-input-cell .weekly-qty-input {
+        width: 100%;
+        font-size: 16px;
+      }
+      .mobile-cards tbody td.td-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .mobile-cards tbody td.td-actions > div {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+        gap: 6px !important;
+      }
+      .mobile-cards tbody td.td-empty {
+        justify-content: center;
+        text-align: center;
+        padding: 16px;
+      }
+      .mobile-cards tbody td.td-empty::before {
+        display: none;
       }
     }
   </style>
@@ -1192,11 +1448,16 @@
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-      <div class="brand-icon"><i class="fa-solid fa-network-wired"></i></div>
-      <div class="brand-text">
-        <h1>FTTH Pro</h1>
-        <span>إدارة مشاريع الألياف الضوئية</span>
+      <div class="sidebar-brand-left">
+        <div class="brand-icon"><i class="fa-solid fa-network-wired"></i></div>
+        <div class="brand-text">
+          <h1>FTTH Pro</h1>
+          <span>إدارة مشاريع الألياف الضوئية</span>
+        </div>
       </div>
+      <button class="sidebar-close-btn" onclick="closeSidebar()" aria-label="إغلاق القائمة">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
     </div>
 
     <div class="sidebar-project-box">
@@ -1243,6 +1504,10 @@
     <header class="topbar">
       <div class="topbar-right">
         <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="فتح القائمة"><i class="fa-solid fa-bars"></i></button>
+        <button class="back-nav-btn" id="backNavBtn" onclick="goBackNav()" disabled title="رجوع للصفحة أو الخطوة السابقة">
+          <i class="fa-solid fa-arrow-right"></i>
+          <span>رجوع</span>
+        </button>
         <div class="project-header-meta">
           <h2 id="topProjectTitle">اسم المشروع</h2>
           <div class="meta-tags" id="topProjectMeta"></div>
@@ -1273,23 +1538,16 @@
           <div class="grid-3" id="governanceSummary" style="margin-bottom:0;"></div>
         </div>
 
-        <!-- Charts -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title"><i class="fa-solid fa-chart-line"></i> منحنى الإنجاز الأسبوعي والتراكمي (S-Curve)</div>
-            </div>
-            <div class="chart-box"><canvas id="weeklyChart"></canvas></div>
+        <!-- Lightweight Text/Numeric BOQ Progress Summary (No Charts) -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-bars-progress"></i> ملخص حالة البنود وتقدم التنفيذ</div>
+            <button class="btn btn-outline btn-sm" onclick="switchTabByName('boq')"><i class="fa-solid fa-list-check"></i> عرض جدول البنود كاملاً</button>
           </div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title"><i class="fa-solid fa-chart-bar"></i> نسب إنجاز البنود مقارنة بالكميات</div>
-            </div>
-            <div class="chart-box"><canvas id="itemsChart"></canvas></div>
-          </div>
+          <div id="dashboardProgressSummary"></div>
         </div>
 
-        <!-- Dashboard Map Preview -->
+        <!-- Dashboard Map Preview (Lazy Loaded) -->
         <div class="card">
           <div class="card-header">
             <div class="card-title"><i class="fa-solid fa-satellite"></i> موقع العمل والخريطة التفاعلية (معاينة سريعة)</div>
@@ -1316,7 +1574,7 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title"><i class="fa-solid fa-layer-group"></i> المرتكزات الفنية الثلاثة للمشروع</div>
-            <button class="btn btn-primary btn-sm" onclick="savePillars()"><i class="fa-solid fa-floppy-disk"></i> حفظ بيانات المرتكزات</button>
+            <button class="btn btn-primary btn-sm" onclick="savePillars(true)"><i class="fa-solid fa-floppy-disk"></i> حفظ بيانات المرتكزات</button>
           </div>
 
           <div class="sub-tabs">
@@ -1346,19 +1604,19 @@
               </div>
               <div class="form-group">
                 <label>عدد الأبنية الكلي</label>
-                <input type="number" id="p1_buildingsCount" class="form-control" min="0" />
+                <input type="number" id="p1_buildingsCount" class="form-control" min="0" inputmode="numeric" />
               </div>
               <div class="form-group">
                 <label>عدد الشقق السكنية</label>
-                <input type="number" id="p1_apartmentsCount" class="form-control" min="0" />
+                <input type="number" id="p1_apartmentsCount" class="form-control" min="0" inputmode="numeric" />
               </div>
               <div class="form-group">
                 <label>عدد الفعاليات التجارية</label>
-                <input type="number" id="p1_commercialCount" class="form-control" min="0" />
+                <input type="number" id="p1_commercialCount" class="form-control" min="0" inputmode="numeric" />
               </div>
               <div class="form-group">
                 <label>نسبة التغطية المستهدفة (Penetration Rate %)</label>
-                <input type="number" id="p1_penetrationRate" class="form-control" min="0" max="100" step="0.5" />
+                <input type="number" id="p1_penetrationRate" class="form-control" min="0" max="100" step="0.5" inputmode="decimal" />
               </div>
               <div class="form-group">
                 <label>العائد الاستثماري المتوقع (ROI / ملاحظة مالية)</label>
@@ -1409,11 +1667,11 @@
               </div>
               <div class="form-group">
                 <label>عدد الوصلات الضوئية (Joints/Splices)</label>
-                <input type="number" id="p2_jointsCount" class="form-control" min="0" />
+                <input type="number" id="p2_jointsCount" class="form-control" min="0" inputmode="numeric" />
               </div>
               <div class="form-group">
                 <label>عدد العلب الضوئية الكلي (FAT/ODP)</label>
-                <input type="number" id="p2_boxesCount" class="form-control" min="0" />
+                <input type="number" id="p2_boxesCount" class="form-control" min="0" inputmode="numeric" />
               </div>
             </div>
 
@@ -1421,19 +1679,19 @@
             <div class="grid-4" style="margin-bottom:10px;">
               <div class="form-group">
                 <label>سبليتر 1:2 (العدد)</label>
-                <input type="number" id="p2_sp12" class="form-control" min="0" />
+                <input type="number" id="p2_sp12" class="form-control" min="0" inputmode="numeric" />
               </div>
               <div class="form-group">
                 <label>سبليتر 1:4 (العدد)</label>
-                <input type="number" id="p2_sp14" class="form-control" min="0" />
+                <input type="number" id="p2_sp14" class="form-control" min="0" inputmode="numeric" />
               </div>
               <div class="form-group">
                 <label>سبليتر 1:8 (العدد)</label>
-                <input type="number" id="p2_sp18" class="form-control" min="0" />
+                <input type="number" id="p2_sp18" class="form-control" min="0" inputmode="numeric" />
               </div>
               <div class="form-group">
                 <label>سبليتر 1:16 (العدد)</label>
-                <input type="number" id="p2_sp116" class="form-control" min="0" />
+                <input type="number" id="p2_sp116" class="form-control" min="0" inputmode="numeric" />
               </div>
             </div>
             <div class="form-group">
@@ -1468,11 +1726,11 @@
             <div class="form-grid">
               <div class="form-group">
                 <label>عدد الهاند هول المطلوب</label>
-                <input type="number" id="p3_hhRequired" class="form-control" min="0" />
+                <input type="number" id="p3_hhRequired" class="form-control" min="0" inputmode="numeric" />
               </div>
               <div class="form-group">
                 <label>عدد الهاند هول المنفذ</label>
-                <input type="number" id="p3_hhExecuted" class="form-control" min="0" />
+                <input type="number" id="p3_hhExecuted" class="form-control" min="0" inputmode="numeric" />
               </div>
               <div class="form-group">
                 <label>الغرض والقياسات المعتمدة للهاند هول</label>
@@ -1525,7 +1783,7 @@
             <span><i class="fa-solid fa-circle-info"></i> يمكنك تعديل أي بند، حذف بند، إضافة بنود جديدة، أو إعادة الترتيب. الكميات المنجزة تُحسب تلقائياً من مجموع الإدخالات الأسبوعية.</span>
           </div>
 
-          <div class="table-responsive">
+          <div class="table-responsive mobile-cards">
             <table>
               <thead>
                 <tr>
@@ -1583,7 +1841,7 @@
             </div>
           </div>
 
-          <div class="table-responsive">
+          <div class="table-responsive mobile-cards">
             <table>
               <thead>
                 <tr>
@@ -1605,7 +1863,7 @@
           <!-- Monthly Summary Table -->
           <div style="margin-top:22px;">
             <h4 style="margin-bottom:10px; color:var(--navy-800);"><i class="fa-solid fa-calendar-days" style="color:var(--sky-600);"></i> ملخص التجميع الشهري للإنجاز</h4>
-            <div class="table-responsive">
+            <div class="table-responsive mobile-cards">
               <table>
                 <thead>
                   <tr>
@@ -1638,7 +1896,7 @@
           <div class="map-toolbar">
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <span style="font-size:12px; font-weight:700;">نوع العنصر عند الإضافة:</span>
-              <select id="drawFeatureType" class="form-control" style="width:auto; min-width:190px; padding:5px 10px;">
+              <select id="drawFeatureType" class="form-control" style="width:auto; min-width:190px;">
                 <option value="trench">مسار حفر / ميكرودكت (Polyline)</option>
                 <option value="handhole">هاند هول - Handhole</option>
                 <option value="manhole">ميني هول - Manhole</option>
@@ -1680,7 +1938,7 @@
           <!-- Map Features Table -->
           <div style="margin-top:18px;">
             <h4 style="margin-bottom:10px; color:var(--navy-800);">العناصر الجغرافية المحفوظة في المشروع (<span id="mapFeatureCount">0</span>)</h4>
-            <div class="table-responsive">
+            <div class="table-responsive mobile-cards">
               <table>
                 <thead>
                   <tr>
@@ -1708,7 +1966,7 @@
               <div class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> سجل العوائق والملاحظات الميدانية</div>
               <button class="btn btn-primary btn-sm" onclick="openIssueModal()"><i class="fa-solid fa-plus"></i> تسجيل عائق / ملاحظة</button>
             </div>
-            <div class="table-responsive">
+            <div class="table-responsive mobile-cards">
               <table>
                 <thead>
                   <tr>
@@ -1730,7 +1988,7 @@
               <div class="card-title"><i class="fa-solid fa-wave-square"></i> سجل فحوصات الجودة واللحام (QA/QC & OTDR)</div>
               <button class="btn btn-primary btn-sm" onclick="openOtdrModal()"><i class="fa-solid fa-plus"></i> إضافة فحص OTDR</button>
             </div>
-            <div class="table-responsive">
+            <div class="table-responsive mobile-cards">
               <table>
                 <thead>
                   <tr>
@@ -1755,6 +2013,7 @@
             <div class="card-title"><i class="fa-solid fa-briefcase"></i> إدارة المشاريع المتعددة</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-primary btn-sm" onclick="openProjectModal()"><i class="fa-solid fa-plus"></i> إنشاء مشروع جديد</button>
+              <button class="btn btn-warning btn-sm" onclick="importYanbuProjectQuick()"><i class="fa-solid fa-file-circle-plus"></i> استيراد مشروع شارع الينبوع (حمص)</button>
               <button class="btn btn-navy btn-sm" onclick="exportFullDatabase()"><i class="fa-solid fa-download"></i> تصدير نسخة احتياطية (JSON)</button>
               <input type="file" id="jsonImportInput" accept=".json" style="display:none;" onchange="importFullDatabase(event)" />
               <button class="btn btn-outline btn-sm" onclick="document.getElementById('jsonImportInput').click()"><i class="fa-solid fa-upload"></i> استيراد قاعدة بيانات (JSON)</button>
@@ -1768,7 +2027,7 @@
             <button class="sub-tab-btn" onclick="filterProjects('archived', this)">مؤرشفة</button>
           </div>
 
-          <div class="table-responsive">
+          <div class="table-responsive mobile-cards">
             <table>
               <thead>
                 <tr>
@@ -1795,6 +2054,30 @@
   </div>
 </div>
 
+<!-- Mobile Bottom Navigation Bar -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="التنقل السريع">
+  <button class="bottom-nav-btn active" data-tab="dashboard" onclick="switchTabByName('dashboard')">
+    <i class="fa-solid fa-chart-pie"></i>
+    <span>الرئيسية</span>
+  </button>
+  <button class="bottom-nav-btn" data-tab="boq" onclick="switchTabByName('boq')">
+    <i class="fa-solid fa-list-check"></i>
+    <span>البنود</span>
+  </button>
+  <button class="bottom-nav-btn" data-tab="reports" onclick="switchTabByName('reports')">
+    <i class="fa-solid fa-calendar-week"></i>
+    <span>التقارير</span>
+  </button>
+  <button class="bottom-nav-btn" data-tab="map" onclick="switchTabByName('map')">
+    <i class="fa-solid fa-map-location-dot"></i>
+    <span>الخريطة</span>
+  </button>
+  <button class="bottom-nav-btn" data-tab="more" onclick="toggleSidebar()">
+    <i class="fa-solid fa-ellipsis"></i>
+    <span>المزيد</span>
+  </button>
+</nav>
+
 <!-- ==================== MODALS ==================== -->
 
 <!-- Project Modal -->
@@ -1813,10 +2096,10 @@
         </div>
         <div class="form-group">
           <label>رمز المشروع *</label>
-          <input type="text" id="pm_code" class="form-control" placeholder="مثال: FTTH-2026-01" />
+          <input type="text" id="pm_code" class="form-control" placeholder="مثال: FTTH-HMS-YANBU-2026" />
         </div>
         <div class="form-group">
-          <label>الموقع / المنطقة</label>
+          <label>الموقع / الجهة</label>
           <input type="text" id="pm_location" class="form-control" />
         </div>
         <div class="form-group">
@@ -1828,12 +2111,12 @@
           </select>
         </div>
         <div class="form-group">
-          <label>اسم مدير المشروع</label>
+          <label>اسم مدير المشروع / الفرع</label>
           <input type="text" id="pm_managerName" class="form-control" />
         </div>
         <div class="form-group">
           <label>هاتف مدير المشروع</label>
-          <input type="text" id="pm_managerPhone" class="form-control" />
+          <input type="text" id="pm_managerPhone" class="form-control" inputmode="tel" />
         </div>
         <div class="form-group">
           <label>تاريخ استلام الموقع / أمر المباشرة</label>
@@ -1845,7 +2128,7 @@
         </div>
         <div class="form-group">
           <label>مدة التنفيذ (بالأيام)</label>
-          <input type="number" id="pm_durationDays" class="form-control" value="120" min="1" oninput="syncProjectDates('duration')" />
+          <input type="number" id="pm_durationDays" class="form-control" value="120" min="1" inputmode="numeric" oninput="syncProjectDates('duration')" />
         </div>
         <div class="form-group">
           <label>تاريخ نهاية المشروع</label>
@@ -1853,7 +2136,7 @@
         </div>
       </div>
       <div class="form-group">
-        <label>وصف مختصر للمشروع</label>
+        <label>وصف مختصر / ملاحظات التقرير الرسمي</label>
         <textarea id="pm_description" class="form-control"></textarea>
       </div>
 
@@ -1885,7 +2168,7 @@
       <div class="form-grid">
         <div class="form-group">
           <label>رقم الأسبوع</label>
-          <input type="number" id="aw_number" class="form-control" min="1" />
+          <input type="number" id="aw_number" class="form-control" min="1" inputmode="numeric" />
         </div>
         <div class="form-group">
           <label>الشهر المرتبط</label>
@@ -1931,11 +2214,11 @@
         </div>
         <div class="form-group">
           <label>الكمية التعاقدية *</label>
-          <input type="number" id="bm_qty" class="form-control" step="any" min="0" />
+          <input type="number" id="bm_qty" class="form-control" step="any" min="0" inputmode="decimal" />
         </div>
         <div class="form-group">
           <label>المدة الزمنية المقدرة للبند (يوم)</label>
-          <input type="number" id="bm_estDays" class="form-control" min="0" value="15" />
+          <input type="number" id="bm_estDays" class="form-control" min="0" value="15" inputmode="numeric" />
         </div>
       </div>
       <div class="form-group">
@@ -1977,11 +2260,11 @@
       <div class="form-grid" id="mf_coordsBox" style="display:none;">
         <div class="form-group">
           <label>خط العرض (Latitude)</label>
-          <input type="number" id="mf_lat" class="form-control" step="any" dir="ltr" />
+          <input type="number" id="mf_lat" class="form-control" step="any" dir="ltr" inputmode="decimal" />
         </div>
         <div class="form-group">
           <label>خط الطول (Longitude)</label>
-          <input type="number" id="mf_lng" class="form-control" step="any" dir="ltr" />
+          <input type="number" id="mf_lng" class="form-control" step="any" dir="ltr" inputmode="decimal" />
         </div>
       </div>
       <div class="form-group">
@@ -2021,11 +2304,11 @@
         </div>
         <div class="form-group">
           <label>خط العرض (Latitude) *</label>
-          <input type="number" id="ac_lat" class="form-control" step="any" dir="ltr" placeholder="33.5030" />
+          <input type="number" id="ac_lat" class="form-control" step="any" dir="ltr" inputmode="decimal" placeholder="34.7324" />
         </div>
         <div class="form-group">
           <label>خط الطول (Longitude) *</label>
-          <input type="number" id="ac_lng" class="form-control" step="any" dir="ltr" placeholder="36.2450" />
+          <input type="number" id="ac_lng" class="form-control" step="any" dir="ltr" inputmode="decimal" placeholder="36.7137" />
         </div>
       </div>
       <div style="margin-bottom:10px;">
@@ -2064,7 +2347,7 @@
           <select id="im_category" class="form-control">
             <option value="عائق حفر">عائق حفر / خدمات متعارضة</option>
             <option value="موافقة بلدية">موافقة بلدية / مرورية</option>
-            <option value="ملاحظة لجنة الإشراف">ملاحظة لجنة الإشراف</option>
+            <option value="ملاحظة لجنة الإشراف">موافقة / ملاحظة لجنة الإشراف</option>
             <option value="مواد وتوريدات">مواد وتوريدات</option>
             <option value="أخرى">أخرى</option>
           </select>
@@ -2110,11 +2393,11 @@
         </div>
         <div class="form-group">
           <label>قيمة الفقد المقاسة (dB)</label>
-          <input type="number" id="om_lossDb" class="form-control" step="0.01" placeholder="0.08" />
+          <input type="number" id="om_lossDb" class="form-control" step="0.01" placeholder="0.08" inputmode="decimal" />
         </div>
         <div class="form-group">
           <label>الحد المسموح (dB)</label>
-          <input type="number" id="om_maxDb" class="form-control" step="0.01" value="0.15" />
+          <input type="number" id="om_maxDb" class="form-control" step="0.01" value="0.15" inputmode="decimal" />
         </div>
         <div class="form-group">
           <label>النتيجة</label>
@@ -2139,8 +2422,7 @@
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
-<!-- External Libraries -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<!-- External Libraries (Chart.js removed for fast performance) -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
@@ -2172,20 +2454,17 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-let analytics = null;
-try {
-  analytics = getAnalytics(app);
-} catch (e) {
-  console.warn('Analytics initialization skipped:', e);
-}
+try { getAnalytics(app); } catch (e) { console.warn('Analytics skipped:', e); }
 const firestoreDb = getFirestore(app);
 const PROJECTS_COLLECTION = 'projects';
 
 /* ============================================================================
-   1. CONSTANTS & DEFAULT 22 FTTH BOQ ITEMS
+   1. CONSTANTS, DEFAULT 22 ITEMS & OFFICIAL YANBU (HOMS) REPORT DATA
    ============================================================================ */
 const STORAGE_KEY = 'ftth_project_mgmt_db_v1';
 const ACTIVE_PROJECT_KEY = 'ftth_active_project_id';
+const YANBU_SEEDED_KEY = 'ftth_yanbu_2026_seeded_v1';
+const YANBU_CODE = 'FTTH-HMS-YANBU-2026';
 
 const ARABIC_MONTHS = [
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -2193,28 +2472,53 @@ const ARABIC_MONTHS = [
 ];
 
 const DEFAULT_22_ITEMS = [
-  { name: 'حفريات بطرق الحفر الحديثة وفق المواصفات المعتمدة عرض 6 سم وعمق 30 سم من أي نوع كان مع ترحيل النواتج', unit: 'م.ط', qty: 2334, estDays: 25, notes: '' },
-  { name: 'تقديم وتمديد قساطل (قصات) البلاستيك فرعية X-WAY مع كافة الملحقات اللازمة وفق المواصفات الفنية للفوهة الواحدة', unit: 'م.ط', qty: 16057, estDays: 30, notes: '' },
-  { name: 'تسليك أو تمديد أو سحب كوابل ضوئية من جميع القياسات', unit: 'م.ط', qty: 12000, estDays: 25, notes: '' },
-  { name: 'تقديم وفرش رمل ناعم أبيض', unit: 'م.ط / م³', qty: 2334, estDays: 15, notes: '' },
-  { name: 'تعبيد الزفت المجبول سماكة 10 سم على الأكثر وبعرض 10 سم حسب المواصفات الفنية', unit: 'م.ط', qty: 1800, estDays: 20, notes: '' },
-  { name: 'إجراء حفرية وتنفيذ غرفة نجمية بيتونية مسلحة (هاند هول) وفق المواصفات وتركيب غطاء من المستودعات', unit: 'عدد', qty: 42, estDays: 20, notes: '' },
-  { name: 'تقديم وتمديد شريط تحذيري فوق الأنابيب الثانوية بسماكة 1 مم وعرض 2 إنش مطبوع عليه بشكل دوري "كابل ضوئي سوري للاتصالات"', unit: 'م.ط', qty: 2334, estDays: 10, notes: '' },
-  { name: 'حفريات باليد العاملة مع الترحيل الجزئي والردم الجزئي لناتج الحفر المحسن حسب المواصفات المطلوبة حيث يلزم', unit: 'م.ط / م³', qty: 350, estDays: 15, notes: '' },
-  { name: 'فك وتركيب حجر بازلت', unit: 'م² / م.ط', qty: 180, estDays: 10, notes: '' },
-  { name: 'فك وتركيب إنترلوك', unit: 'م² / م.ط', qty: 420, estDays: 12, notes: '' },
-  { name: 'تقديم بيتون عادي عيار 250 كغ/م³ تحت البلاط والبازلت وبين الرمل والزفت', unit: 'م³ / م.ط', qty: 220, estDays: 15, notes: '' },
-  { name: 'تقديم وتركيب بلاط مقطع حسب النوع الموجود مسبقاً', unit: 'م² / م.ط', qty: 310, estDays: 12, notes: '' },
-  { name: 'تقديم مجموعات حماية ضمن غرف التفتيش وتثبيتها بالمثبتات اللازمة', unit: 'عدد', qty: 42, estDays: 8, notes: '' },
-  { name: 'تقديم وتمديد أنابيب ثانوية (Subduct) ضمن القساطل القائمة', unit: 'م.ط', qty: 1400, estDays: 10, notes: '' },
-  { name: 'ثقب جدار غرفة التفتيش', unit: 'عدد', qty: 36, estDays: 6, notes: '' },
-  { name: 'تقديم وتركيب قاعدة بيتونية لتركيب الكبائن مع تركيب الكابينة', unit: 'عدد', qty: 3, estDays: 10, notes: '' },
-  { name: 'تقديم وتركيب مجرى معدني مجلفن (مزيبق) على الجدار لزوم تركيب العلبة الضوئية للسبليتر الثانوي مع تثبيت كليبسات (بليبسات) عدد 3 وتركيب علبة توزيع ضوئية من كافة السعات مع التثبيت على الجدار مع كافة المستلزمات لإتمام العمل', unit: 'عدد', qty: 68, estDays: 18, notes: '' },
-  { name: 'تقديم وتركيب سبليتر 1/4 مع كونكتر وفق المواصفات الفنية', unit: 'عدد', qty: 12, estDays: 7, notes: '' },
-  { name: 'تقديم وتركيب سبليتر 1/2 مع كونكتر وفق المواصفات الفنية', unit: 'عدد', qty: 6, estDays: 5, notes: '' },
-  { name: 'تقديم علبة توزيع مع سبليتر 1/16 وفق المواصفات الفنية', unit: 'عدد', qty: 44, estDays: 14, notes: '' },
-  { name: 'تقديم علبة توزيع مع سبليتر 1/8 وفق المواصفات الفنية', unit: 'عدد', qty: 24, estDays: 10, notes: '' },
-  { name: 'إجراء لحام ليف ضوئي في الوصلات والعلب', unit: 'عدد', qty: 480, estDays: 20, notes: '' }
+  { name: 'حفريات بطرق الحفر الحديثة وفق المواصفات المعتمدة (عرض 6 سم وعمق 30 سم من أي نوع كان مع ترحيل النواتج)', unit: 'م.ط', qty: 2334, estDays: 25, notes: '' },
+  { name: 'تقديم وتمديد قساطل بلاستيكية فرعية X-WAY مع كافة الملحقات اللازمة وفق المواصفة الفنية للفوهة الواحدة', unit: 'م.ط', qty: 16057, estDays: 30, notes: '' },
+  { name: 'تسليك أو تمديد أو سحب كوابل ضوئية من جميع القياسات', unit: 'م.ط', qty: 8059, estDays: 25, notes: '' },
+  { name: 'تقديم وفرش رمل ناعم أبيض', unit: 'م³', qty: 21, estDays: 10, notes: '' },
+  { name: 'تعبيد الزفت المجبول سماكة 10 سم على الأكثر وبعرض 10 سم حسب المواصفات المطلوبة', unit: 'م³', qty: 15, estDays: 15, notes: '' },
+  { name: 'إجراء حفرية وتنفيذ نجمة بيتونية مسلحة وفق المواصفة وتركيب غطاء من مستودعاتنا', unit: 'عدد', qty: 89, estDays: 20, notes: '' },
+  { name: 'تقديم وتمديد شريط تحذيري فوق الأنابيب الثانوية بسماكة 1 مم وعرض 2 إنش مطبوع عليه بشكل دوري (كبل ضوئي – السورية للاتصالات)', unit: 'م.ط', qty: 2623, estDays: 10, notes: '' },
+  { name: 'حفريات باليد العاملة مع الترحيل الجزئي والردم الجزئي لناتج الحفر المحسن حسب المواصفات المطلوبة حيث يلزم', unit: 'م³', qty: 27, estDays: 15, notes: '' },
+  { name: 'فك وتركيب حجر بازلت', unit: 'م²', qty: 14, estDays: 7, notes: '' },
+  { name: 'فك وتركيب انترلوك', unit: 'م²', qty: 5, estDays: 5, notes: '' },
+  { name: 'تقديم بيتون عادي عيار 250 كغ / م³ تحت البلاط والبازلت وبين الرمل والزفت', unit: 'م³', qty: 23, estDays: 12, notes: '' },
+  { name: 'تقديم وتركيب بلاط مقطع حسب النوع الموجود مسبقاً', unit: 'م²', qty: 127, estDays: 12, notes: '' },
+  { name: 'تقديم مجموعات حماية ضمن غرف التفتيش وتثبيتها بالمثبتات اللازمة', unit: 'عدد', qty: 22, estDays: 8, notes: '' },
+  { name: 'تقديم وتمديد أنابيب ثانوية SUBDUCT ضمن القساطل القائمة', unit: 'م.ط', qty: 3030, estDays: 14, notes: '' },
+  { name: 'ثقب جدار غرفة التفتيش', unit: 'عدد', qty: 17, estDays: 6, notes: '' },
+  { name: 'تقديم وتركيب قاعدة بيتونية لتركيب الكبائن مع تركيب الكبين', unit: 'عدد', qty: 10, estDays: 12, notes: '' },
+  { name: 'تقديم وتركيب مجرى معدني مزيبق على الجدار لزوم تركيب العلبة الضوئية للسبليترات الثانوية مع التثبيت بكليبسات عدد 3 وتركيب علبة توزيع ضوئية من كافة السعات مع التثبيت على الجدار مع كافة المستلزمات لإتمام العمل', unit: 'عدد', qty: 73, estDays: 18, notes: '' },
+  { name: 'تقديم وتركيب سبليتر 1:4 مع CONNECTOR وفق المواصفة الفنية', unit: 'عدد', qty: 19, estDays: 7, notes: '' },
+  { name: 'تقديم وتركيب سبليتر 1:2 مع CONNECTOR وفق المواصفة الفنية', unit: 'عدد', qty: 1, estDays: 3, notes: '' },
+  { name: 'تقديم علبة توزيع مع سبليتر 1:16 وفق المواصفة الفنية', unit: 'عدد', qty: 11, estDays: 10, notes: '' },
+  { name: 'تقديم علبة توزيع مع سبليتر 1:8 وفق المواصفة الفنية', unit: 'عدد', qty: 62, estDays: 14, notes: '' },
+  { name: 'إجراء لحام ليف ضوئي في الوصلات والعلب', unit: 'عدد', qty: 840, estDays: 20, notes: '' }
+];
+
+const YANBU_REPORT_ITEMS = [
+  { name: 'حفريات بطرق الحفر الحديثة وفق المواصفات المعتمدة (عرض 6 سم وعمق 30 سم من أي نوع كان مع ترحيل النواتج)', unit: 'م.ط', qty: 2334, done: 850, estDays: 25 },
+  { name: 'تقديم وتمديد قساطل بلاستيكية فرعية X-WAY مع كافة الملحقات اللازمة وفق المواصفة الفنية للفوهة الواحدة', unit: 'م.ط', qty: 16057, done: 3500, estDays: 30 },
+  { name: 'تسليك أو تمديد أو سحب كوابل ضوئية من جميع القياسات', unit: 'م.ط', qty: 8059, done: 1500, estDays: 25 },
+  { name: 'تقديم وفرش رمل ناعم أبيض', unit: 'م³', qty: 21, done: 15, estDays: 10 },
+  { name: 'تعبيد الزفت المجبول سماكة 10 سم على الأكثر وبعرض 10 سم حسب المواصفات المطلوبة', unit: 'م³', qty: 15, done: 4, estDays: 15 },
+  { name: 'إجراء حفرية وتنفيذ نجمة بيتونية مسلحة وفق المواصفة وتركيب غطاء من مستودعاتنا', unit: 'عدد', qty: 89, done: 24, estDays: 20 },
+  { name: 'تقديم وتمديد شريط تحذيري فوق الأنابيب الثانوية بسماكة 1 مم وعرض 2 إنش مطبوع عليه بشكل دوري (كبل ضوئي – السورية للاتصالات)', unit: 'م.ط', qty: 2623, done: 500, estDays: 10 },
+  { name: 'حفريات باليد العاملة مع الترحيل الجزئي والردم الجزئي لناتج الحفر المحسن حسب المواصفات المطلوبة حيث يلزم', unit: 'م³', qty: 27, done: 20, estDays: 15 },
+  { name: 'فك وتركيب حجر بازلت', unit: 'م²', qty: 14, done: 0, estDays: 7 },
+  { name: 'فك وتركيب انترلوك', unit: 'م²', qty: 5, done: 0, estDays: 5 },
+  { name: 'تقديم بيتون عادي عيار 250 كغ / م³ تحت البلاط والبازلت وبين الرمل والزفت', unit: 'م³', qty: 23, done: 10, estDays: 12 },
+  { name: 'تقديم وتركيب بلاط مقطع حسب النوع الموجود مسبقاً', unit: 'م²', qty: 127, done: 0, estDays: 12 },
+  { name: 'تقديم مجموعات حماية ضمن غرف التفتيش وتثبيتها بالمثبتات اللازمة', unit: 'عدد', qty: 22, done: 10, estDays: 8 },
+  { name: 'تقديم وتمديد أنابيب ثانوية SUBDUCT ضمن القساطل القائمة', unit: 'م.ط', qty: 3030, done: 1625, estDays: 14 },
+  { name: 'ثقب جدار غرفة التفتيش', unit: 'عدد', qty: 17, done: 3, estDays: 6 },
+  { name: 'تقديم وتركيب قاعدة بيتونية لتركيب الكبائن مع تركيب الكبين', unit: 'عدد', qty: 10, done: 0, estDays: 12 },
+  { name: 'تقديم وتركيب مجرى معدني مزيبق على الجدار لزوم تركيب العلبة الضوئية للسبليترات الثانوية مع التثبيت بكليبسات عدد 3 وتركيب علبة توزيع ضوئية من كافة السعات مع التثبيت على الجدار مع كافة المستلزمات لإتمام العمل', unit: 'عدد', qty: 73, done: 65, estDays: 18 },
+  { name: 'تقديم وتركيب سبليتر 1:4 مع CONNECTOR وفق المواصفة الفنية', unit: 'عدد', qty: 19, done: 0, estDays: 7 },
+  { name: 'تقديم وتركيب سبليتر 1:2 مع CONNECTOR وفق المواصفة الفنية', unit: 'عدد', qty: 1, done: 0, estDays: 3 },
+  { name: 'تقديم علبة توزيع مع سبليتر 1:16 وفق المواصفة الفنية', unit: 'عدد', qty: 11, done: 0, estDays: 10 },
+  { name: 'تقديم علبة توزيع مع سبليتر 1:8 وفق المواصفة الفنية', unit: 'عدد', qty: 62, done: 0, estDays: 14 },
+  { name: 'إجراء لحام ليف ضوئي في الوصلات والعلب', unit: 'عدد', qty: 840, done: 0, estDays: 20 }
 ];
 
 const FEATURE_META = {
@@ -2227,23 +2531,44 @@ const FEATURE_META = {
 };
 
 /* ============================================================================
-   2. DATE HELPERS, MONTH/WEEK GENERATOR & STATE
+   2. STATE, PERFORMANCE FLAGS & NAVIGATION HISTORY
    ============================================================================ */
 let db = {
   activeProjectId: null,
   projects: []
 };
 
+let activeTab = 'dashboard';
+const dirtyTabs = {
+  dashboard: true,
+  pillars: true,
+  boq: true,
+  reports: true,
+  map: true,
+  logs: true,
+  projects: true
+};
+
+// Navigation stack + History API integration
+let tabHistory = ['dashboard'];
+let isHandlingPopState = false;
+
 let projectFilterStatus = 'all';
 let tempCommitteeMembers = [];
-let weeklyChartInstance = null;
-let itemsChartInstance = null;
 let unsubscribeProjects = null;
 
-// Leaflet instances & interactive map modes
+// Debounced Firestore sync state
+let pendingSaveTimer = null;
+let pendingSaveProjectId = null;
+let lastLocalSaveAt = 0;
+
+// Lazy Leaflet instances & feature signatures
 let dashMap = null, mainMap = null;
 let dashLayers = { street: null, sat: null, features: null };
 let mainLayers = { street: null, sat: null, features: null };
+let dashMapObserver = null;
+let lastDashMapSig = '';
+let lastMainMapSig = '';
 let drawControl = null;
 let isClickAddMode = false;
 let draggingFeatId = null;
@@ -2281,10 +2606,6 @@ function diffDaysISO(startStr, endStr) {
   return Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-function daysOffsetISO(offset) {
-  return addDaysISO(todayISO(), offset);
-}
-
 function getMonthLabelFromISO(isoStr, monthOrderIndex) {
   const d = parseISODate(isoStr);
   if (!d) return `الشهر ${monthOrderIndex}`;
@@ -2293,10 +2614,6 @@ function getMonthLabelFromISO(isoStr, monthOrderIndex) {
   return `الشهر ${monthOrderIndex} (${mName} ${year})`;
 }
 
-/**
- * تقسيم الفترة من startDate إلى endDate إلى أسابيع منسوبة للشهر الفعلي لبداية المشروع
- * مع الحفاظ على entries السابقة إن وجدت
- */
 function generateProjectWeeksByMonth(startStr, endStr, existingWeeks = []) {
   const start = parseISODate(startStr);
   const end = parseISODate(endStr);
@@ -2319,13 +2636,10 @@ function generateProjectWeeksByMonth(startStr, endStr, existingWeeks = []) {
       prevMonth = curMonth;
     }
 
-    // آخر يوم في الشهر الميلادي الحالي
     const monthEnd = new Date(Date.UTC(curYear, curMonth + 1, 0));
-    // نهاية الأسبوع الافتراضية (7 أيام: اليوم الأول + 6 أيام)
     const plus6 = new Date(cursor.getTime());
     plus6.setUTCDate(plus6.getUTCDate() + 6);
 
-    // التوقف عند أقرب حد: نهاية الـ 7 أيام، أو نهاية الشهر، أو نهاية المشروع
     let weekEnd = plus6;
     if (monthEnd < weekEnd) weekEnd = monthEnd;
     if (end < weekEnd) weekEnd = end;
@@ -2333,8 +2647,6 @@ function generateProjectWeeksByMonth(startStr, endStr, existingWeeks = []) {
     const wStartISO = formatUTCDateISO(cursor);
     const wEndISO = formatUTCDateISO(weekEnd);
     const monthLabel = getMonthLabelFromISO(wStartISO, monthIndex);
-
-    // الحفاظ على إدخالات الأسبوع السابق بنفس الرقم إن وجد
     const oldWeek = existingWeeks.find(w => w.number === weekNum);
 
     weeks.push({
@@ -2347,7 +2659,6 @@ function generateProjectWeeksByMonth(startStr, endStr, existingWeeks = []) {
       entries: oldWeek ? { ...(oldWeek.entries || {}) } : {}
     });
 
-    // الانتقال لليوم التالي بعد نهاية الأسبوع
     cursor = new Date(weekEnd.getTime());
     cursor.setUTCDate(cursor.getUTCDate() + 1);
     weekNum++;
@@ -2356,9 +2667,6 @@ function generateProjectWeeksByMonth(startStr, endStr, existingWeeks = []) {
   return weeks;
 }
 
-/**
- * استنتاج ترتيب الشهر واسمه الفعلي لأي تاريخ بالنسبة لبداية المشروع
- */
 function inferMonthLabelForDate(projStartStr, targetDateStr) {
   const s = parseISODate(projStartStr || targetDateStr);
   const t = parseISODate(targetDateStr || projStartStr);
@@ -2368,14 +2676,9 @@ function inferMonthLabelForDate(projStartStr, targetDateStr) {
   return getMonthLabelFromISO(formatUTCDateISO(t), orderIdx);
 }
 
-/**
- * تجميع قائمة الأشهر المنسوبة للمشروع (من تاريخ البداية إلى النهاية + أي قيم موجودة مسبقاً)
- */
 function getProjectMonthOptions(proj, extraMonthLabel = null) {
   const options = [];
-  const addOpt = (lbl) => {
-    if (lbl && !options.includes(lbl)) options.push(lbl);
-  };
+  const addOpt = (lbl) => { if (lbl && !options.includes(lbl)) options.push(lbl); };
 
   const start = parseISODate(proj.startDate || todayISO());
   const end = parseISODate(proj.endDate || addDaysISO(proj.startDate || todayISO(), proj.durationDays || 120));
@@ -2398,17 +2701,14 @@ function getProjectMonthOptions(proj, extraMonthLabel = null) {
 
   (proj.weeklyReports || []).forEach(w => addOpt(w.month));
   if (extraMonthLabel) addOpt(extraMonthLabel);
-
-  if (options.length === 0) {
-    addOpt(getMonthLabelFromISO(proj.startDate || todayISO(), 1));
-  }
+  if (options.length === 0) addOpt(getMonthLabelFromISO(proj.startDate || todayISO(), 1));
   return options;
 }
 
 function populateMonthSelectOptions(selectEl, proj, selectedVal = null) {
   if (!selectEl) return;
   const opts = getProjectMonthOptions(proj, selectedVal);
-  selectEl.innerHTML = opts.map(lbl => `<option value="${lbl}">${lbl}</option>`).join('');
+  selectEl.innerHTML = opts.map(lbl => `<option value="${escapeHtml(lbl)}">${escapeHtml(lbl)}</option>`).join('');
   if (selectedVal && opts.includes(selectedVal)) {
     selectEl.value = selectedVal;
   } else if (opts.length > 0) {
@@ -2426,6 +2726,12 @@ function setSyncStatus(state, text) {
 
 function uid(prefix = 'id') {
   return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
 }
 
 function createDefaultPillars() {
@@ -2460,9 +2766,9 @@ function createDefaultPillars() {
       soilType: 'إسفلت وبلاط أرصفة',
       microductSpec: 'Microduct 14/10mm & X-WAY',
       subductSpec: 'PE Subduct 32/40mm',
-      hhRequired: 42,
+      hhRequired: 89,
       hhExecuted: 0,
-      hhSpecs: 'وضع وصلة / تأمين نفاذ آمن / تمرير طويل - قياس 80×80 و 120×60',
+      hhSpecs: 'وضع وصلة / تأمين نفاذ آمن / تمرير طويل',
       manholeSpecs: '',
       cablingNotes: '',
       chkOtdr: false,
@@ -2475,164 +2781,162 @@ function createDefaultPillars() {
   };
 }
 
-function createSampleDatabase() {
-  const projId = uid('proj');
-  const boqItems = DEFAULT_22_ITEMS.map((it, idx) => ({
-    id: 'item_' + (idx + 1),
+/**
+ * إنشاء مشروع شارع الينبوع - فرع اتصالات حمص (بيانات التقرير الرسمي 2026-12-09)
+ */
+function createYanbuHomsProject() {
+  const projId = 'proj_yanbu_homs_2026';
+  const startDate = '2026-11-01';
+  const durationDays = 120;
+  const endDate = addDaysISO(startDate, durationDays);
+
+  const boqItems = YANBU_REPORT_ITEMS.map((it, idx) => ({
+    id: 'yanbu_item_' + (idx + 1),
     name: it.name,
     unit: it.unit,
     qty: it.qty,
     estDays: it.estDays,
-    notes: it.notes
+    notes: ''
   }));
 
-  const sampleStartDate = daysOffsetISO(-25);
-  const sampleDuration = 120;
-  const sampleEndDate = addDaysISO(sampleStartDate, sampleDuration);
-
-  const generatedWeeks = generateProjectWeeksByMonth(sampleStartDate, sampleEndDate, []);
-  if (generatedWeeks[0]) {
-    generatedWeeks[0].entries[boqItems[0].id] = 16.4;
-    generatedWeeks[0].entries[boqItems[1].id] = 1500;
-  }
-  if (generatedWeeks[1]) {
-    generatedWeeks[1].entries[boqItems[0].id] = 20.0;
-    generatedWeeks[1].entries[boqItems[1].id] = 2000;
-  }
-
-  const sampleFeatures = [
-    {
-      id: uid('feat'),
-      name: 'مسار الحفر الرئيسي M1',
-      type: 'trench',
-      notes: 'ميكروترنش 6×30 سم على الرصيف الشرقي',
-      geometry: {
-        type: 'LineString',
-        coordinates: [
-          [36.2412, 33.5021],
-          [36.2448, 33.5034],
-          [36.2485, 33.5042],
-          [36.2512, 33.5026]
-        ]
+  const weeks = generateProjectWeeksByMonth(startDate, endDate, []);
+  // الأسبوع الموافق لتاريخ التقرير الأربعاء 2026-12-09
+  let reportWeek = weeks.find(w => w.startDate <= '2026-12-09' && w.endDate >= '2026-12-09') || weeks[0];
+  if (reportWeek) {
+    reportWeek.endDate = '2026-12-09';
+    reportWeek.date = '2026-12-09';
+    YANBU_REPORT_ITEMS.forEach((it, idx) => {
+      if (it.done > 0) {
+        reportWeek.entries[boqItems[idx].id] = it.done;
       }
-    },
-    {
-      id: uid('feat'),
-      name: 'OLT-Central',
-      type: 'olt',
-      notes: 'نقطة التغذية الرئيسية',
-      geometry: { type: 'Point', coordinates: [36.2412, 33.5021] }
-    },
-    {
-      id: uid('feat'),
-      name: 'HH-01',
-      type: 'handhole',
-      notes: 'هاند هول تمرير ووضع وصلة',
-      geometry: { type: 'Point', coordinates: [36.2448, 33.5034] }
-    },
-    {
-      id: uid('feat'),
-      name: 'CAB-01',
-      type: 'cabinet',
-      notes: 'كابينة توزيع رئيسية',
-      geometry: { type: 'Point', coordinates: [36.2485, 33.5042] }
-    },
-    {
-      id: uid('feat'),
-      name: 'FAT-01',
-      type: 'fat',
-      notes: 'علبة توزيع 1:16 مدخل البناء 14',
-      geometry: { type: 'Point', coordinates: [36.2512, 33.5026] }
-    }
-  ];
+    });
+  }
 
   const pillars = createDefaultPillars();
   pillars.p1 = {
     areaType: 'مختلطة',
     needLevel: 'عالي جداً',
-    buildingsCount: 84,
-    apartmentsCount: 620,
-    commercialCount: 115,
-    penetrationRate: 78,
-    expectedROI: 'عائد مرتفع - استرداد متوقع خلال 22 شهراً',
-    buildingsDistribution: 'أبنية طابقية متوسطة الارتفاع (5-7 طوابق) مع واجهات تجارية على الشارع الرئيسي'
+    buildingsCount: 73,
+    apartmentsCount: 540,
+    commercialCount: 95,
+    penetrationRate: 80,
+    expectedROI: 'منطقة حيوية ذات طلب مرتفع في حمص',
+    buildingsDistribution: 'شارع الينبوع والمحاور المتفرعة - فرع اتصالات حمص'
   };
   pillars.p2 = {
-    oltLocation: 'مقسم المزة الرئيسي - إطار GPON-03',
-    oltCapacity: '16 بورت GPON (2048 مشترك نظري)',
+    oltLocation: 'مقسم اتصالات حمص المركزي',
+    oltCapacity: 'تغطية قطاع شارع الينبوع (10 كبائن / 73 علبة توزيع)',
     oltFeasibility: 'جاهز ومغطى بالكامل',
     powerBudget: '28 dB (GPON Class B+)',
-    feederCables: '2 كابل × 144 شعيرة',
-    distCables: '12 كابل × 24 و 48 شعيرة',
-    jointsCount: 14,
-    boxesCount: 68,
-    sp12: 6,
-    sp14: 12,
-    sp18: 24,
-    sp116: 44,
-    notes: 'التغذية ثنائية المرحلة (1:4 في الكابينة ثم 1:16 أو 1:8 في العلب)'
+    feederCables: 'كوابل ضوئية من جميع القياسات (إجمالي 8059 م.ط)',
+    distCables: 'تغذية عبر 73 علبة توزيع ومجرى معدني مزيبق',
+    jointsCount: 22,
+    boxesCount: 73,
+    sp12: 1,
+    sp14: 19,
+    sp18: 62,
+    sp116: 11,
+    notes: 'السبلترات: 1:2 (1) | 1:4 (19) | 1:8 (62) | 1:16 (11) | لحام ليف ضوئي مطلوب: 840'
   };
-  pillars.p3.hhExecuted = 8;
-  pillars.p3.manholeSpecs = 'غرفتان 150×150 سم عند التقاطع الرئيسي';
-  pillars.p3.cablingNotes = 'تمت المباشرة بسحب الكابل المغذي الأول وتجهيز نقاط التثبيت الجدارية في القطاع A';
+  pillars.p3 = {
+    trenchDims: 'عرض 6 سم × عمق 30 سم',
+    soilType: 'إسفلت، بلاط مقطع، حجر بازلت، إنترلوك',
+    microductSpec: 'قساطل بلاستيكية فرعية X-WAY (16057 م.ط)',
+    subductSpec: 'أنابيب ثانوية SUBDUCT ضمن القساطل القائمة (3030 م.ط)',
+    hhRequired: 89,
+    hhExecuted: 24,
+    hhSpecs: 'غرف نجمية بيتونية مسلحة وفق المواصفات مع غطاء من المستودعات',
+    manholeSpecs: 'ثقب جدار غرف التفتيش (17) + مجموعات حماية (22)',
+    cablingNotes: 'تم تركيب 65 مجرى معدني مزيبق وعلب توزيع بنسبة 89%، وسحب 1500 م.ط كوابل ضوئية حتى 2026-12-09.',
+    chkOtdr: false,
+    chkPower: false,
+    chkPrelim: false,
+    chkFinal: false,
+    liveDate: '',
+    commNotes: 'التقرير الأسبوعي المعتمد كتاب رقم 4/6/103/584 بتاريخ 2026/12/9 - نسبة الإنجاز الفعلية المسجلة: 55%'
+  };
 
-  const defaultActiveWeek = generatedWeeks[1] ? generatedWeeks[1].id : (generatedWeeks[0]?.id || null);
-
-  return {
-    activeProjectId: projId,
-    projects: [
-      {
-        id: projId,
-        code: 'FTTH-MZZ-01',
-        name: 'مشروع تغطية الألياف الضوئية - القطاع الأول',
-        location: 'حي المزة - المحور الغربي',
-        description: 'تنفيذ البنية التحتية المدنية والضوئية وتركيب الكبائن وعلب التوزيع FTTH.',
-        status: 'active',
-        managerName: 'م. طارق الأحمد',
-        managerPhone: '0933123456',
-        committee: [
-          { name: 'م. سامر الحسن', role: 'رئيس لجنة الإشراف' },
-          { name: 'م. ريم العلي', role: 'مشرف الأعمال الضوئية' },
-          { name: 'م. بشار خليل', role: 'مشرف الأعمال المدنية' }
-        ],
-        handoverDate: daysOffsetISO(-28),
-        startDate: sampleStartDate,
-        durationDays: sampleDuration,
-        endDate: sampleEndDate,
-        boqItems: boqItems,
-        weeklyReports: generatedWeeks,
-        activeWeekId: defaultActiveWeek,
-        pillars: pillars,
-        mapFeatures: sampleFeatures,
-        issues: [
-          {
-            id: uid('iss'),
-            date: daysOffsetISO(-6),
-            category: 'عائق حفر',
-            desc: 'تقاطع مع خط مياه قديم على عمق 25 سم قرب تقاطع الشارع الثالث - تم تعديل مسار الحفر 40 سم يميناً.',
-            status: 'تم الحل'
-          },
-          {
-            id: uid('iss'),
-            date: daysOffsetISO(-2),
-            category: 'موافقة بلدية',
-            desc: 'بانتظار استكمال تصريح قطع الإسفلت للمقطع B.',
-            status: 'قيد المعالجة'
-          }
-        ],
-        otdrLogs: [
-          {
-            id: uid('otdr'),
-            date: daysOffsetISO(-3),
-            jointId: 'Joint-F1-01',
-            lossDb: 0.06,
-            maxDb: 0.15,
-            result: 'مطابق',
-            notes: 'فحص على الطول الموجي 1310nm و 1550nm'
-          }
+  const mapFeatures = [
+    {
+      id: uid('feat'),
+      name: 'مسار شارع الينبوع الرئيسي - FTTH',
+      type: 'trench',
+      notes: 'تخديم شارع الينبوع - فرع اتصالات حمص',
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [36.7105, 34.7318],
+          [36.7137, 34.7324],
+          [36.7172, 34.7331]
         ]
       }
-    ]
+    },
+    {
+      id: uid('feat'),
+      name: 'نقطة بداية المشروع - شارع الينبوع',
+      type: 'olt',
+      notes: 'فرع اتصالات حمص - الشركة السورية للاتصالات',
+      geometry: { type: 'Point', coordinates: [36.7105, 34.7318] }
+    },
+    {
+      id: uid('feat'),
+      name: 'HH-Yanbu-01',
+      type: 'handhole',
+      notes: 'غرفة نجمية بيتونية مسلحة',
+      geometry: { type: 'Point', coordinates: [36.7137, 34.7324] }
+    },
+    {
+      id: uid('feat'),
+      name: 'CAB-Yanbu-01',
+      type: 'cabinet',
+      notes: 'موقع كابينة توزيع شارع الينبوع',
+      geometry: { type: 'Point', coordinates: [36.7172, 34.7331] }
+    }
+  ];
+
+  return {
+    id: projId,
+    code: YANBU_CODE,
+    docNumber: '4/6/103/584',
+    officialProgressNote: '55%',
+    reportDate: '2026-12-09',
+    name: 'تخديم شارع الينبوع بخدمة FTTH',
+    location: 'فرع اتصالات حمص - شارع الينبوع (الشركة السورية للاتصالات)',
+    description: 'مشروع تخديم شارع الينبوع بخدمة FTTH - كتاب رقم 4/6/103/584 بتاريخ 2026-12-09 (الأربعاء) | نسبة الإنجاز الفعلية المسجلة على التقرير: 55%',
+    status: 'active',
+    managerName: 'م. أسامة عوض (مدير فرع اتصالات حمص)',
+    managerPhone: '',
+    committee: [
+      { name: 'م. أسامة عوض', role: 'مدير فرع اتصالات حمص' },
+      { name: 'الإدارة الفنية', role: 'الشركة السورية للاتصالات' }
+    ],
+    handoverDate: '2026-11-01',
+    startDate,
+    durationDays,
+    endDate,
+    boqItems,
+    weeklyReports: weeks,
+    activeWeekId: reportWeek ? reportWeek.id : (weeks[0]?.id || null),
+    pillars,
+    mapFeatures,
+    issues: [
+      {
+        id: uid('iss'),
+        date: '2026-12-09',
+        category: 'ملاحظة لجنة الإشراف',
+        desc: 'التقرير الأسبوعي المعتمد رقم 4/6/103/584 بتاريخ 2026/12/9 - نسبة الإنجاز الفعلية المسجلة على التقرير: 55%.',
+        status: 'قيد المعالجة'
+      }
+    ],
+    otdrLogs: []
+  };
+}
+
+function createSampleDatabase() {
+  const yanbuProj = createYanbuHomsProject();
+  return {
+    activeProjectId: yanbuProj.id,
+    projects: [yanbuProj]
   };
 }
 
@@ -2659,11 +2963,8 @@ function normalizeProjectDatesAndWeeks(proj) {
 
   if (end && proj.startDate) {
     const diff = diffDaysISO(start, end);
-    if (diff !== null && diff >= 1) {
-      duration = diff;
-    } else {
-      end = addDaysISO(start, duration);
-    }
+    if (diff !== null && diff >= 1) duration = diff;
+    else end = addDaysISO(start, duration);
   } else {
     end = addDaysISO(start, duration);
   }
@@ -2698,22 +2999,15 @@ function deserializeProjectFromFirestore(data) {
     proj.mapFeatures = proj.mapFeatures.map(f => {
       let geom = f.geometry;
       if (typeof geom === 'string') {
-        try {
-          geom = JSON.parse(geom);
-        } catch (e) {
-          geom = null;
-        }
+        try { geom = JSON.parse(geom); } catch (_) { geom = null; }
       }
-      return {
-        ...f,
-        geometry: geom
-      };
+      return { ...f, geometry: geom };
     }).filter(f => f.geometry && f.geometry.type);
   } else if (typeof proj.mapFeatures === 'string') {
     try {
       const parsed = JSON.parse(proj.mapFeatures);
       proj.mapFeatures = Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
+    } catch (_) {
       proj.mapFeatures = [];
     }
   } else {
@@ -2734,10 +3028,14 @@ function sortProjectsDeterministic(arr) {
   return arr.sort((a, b) => (a.code || a.id || '').localeCompare(b.code || b.id || '', 'ar'));
 }
 
+/* ============================================================================
+   3. FIRESTORE SYNC & DEBOUNCING ENGINE
+   ============================================================================ */
 async function saveProjectToFirestore(proj) {
   if (!proj || !proj.id) return;
   setSyncStatus('syncing', 'جاري المزامنة...');
   try {
+    lastLocalSaveAt = Date.now();
     const payload = serializeProjectForFirestore(proj);
     await setDoc(doc(firestoreDb, PROJECTS_COLLECTION, proj.id), payload);
     setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
@@ -2752,6 +3050,11 @@ async function saveProjectToFirestore(proj) {
 }
 
 async function saveDatabase(targetProject = null) {
+  if (pendingSaveTimer) {
+    clearTimeout(pendingSaveTimer);
+    pendingSaveTimer = null;
+    pendingSaveProjectId = null;
+  }
   if (db.activeProjectId) {
     localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
   }
@@ -2761,12 +3064,42 @@ async function saveDatabase(targetProject = null) {
   }
 }
 
+function scheduleSaveDatabase(targetProject = null, delay = 650) {
+  const proj = targetProject || currentProject();
+  if (!proj) return;
+  if (db.activeProjectId) {
+    localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+  }
+  if (pendingSaveTimer) clearTimeout(pendingSaveTimer);
+  pendingSaveProjectId = proj.id;
+  setSyncStatus('syncing', 'تغييرات قيد الحفظ...');
+  pendingSaveTimer = setTimeout(async () => {
+    pendingSaveTimer = null;
+    const toSave = db.projects.find(p => p.id === pendingSaveProjectId) || proj;
+    pendingSaveProjectId = null;
+    await saveProjectToFirestore(toSave);
+  }, delay);
+}
+
+function flushPendingSave() {
+  if (pendingSaveTimer) {
+    clearTimeout(pendingSaveTimer);
+    pendingSaveTimer = null;
+    const toSave = db.projects.find(p => p.id === pendingSaveProjectId) || currentProject();
+    pendingSaveProjectId = null;
+    if (toSave) saveProjectToFirestore(toSave);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushPendingSave();
+});
+window.addEventListener('pagehide', flushPendingSave);
+
 async function loadDatabase() {
   setSyncStatus('connecting', 'جاري الاتصال بقاعدة البيانات...');
   const savedActiveId = localStorage.getItem(ACTIVE_PROJECT_KEY);
-  if (savedActiveId) {
-    db.activeProjectId = savedActiveId;
-  }
+  if (savedActiveId) db.activeProjectId = savedActiveId;
 
   try {
     const projectsCol = collection(firestoreDb, PROJECTS_COLLECTION);
@@ -2781,6 +3114,9 @@ async function loadDatabase() {
           if (parsedLocal && Array.isArray(parsedLocal.projects) && parsedLocal.projects.length > 0) {
             setSyncStatus('syncing', 'جاري ترحيل البيانات المحلية...');
             const localProjects = parsedLocal.projects.map(p => deserializeProjectFromFirestore(p));
+            if (!localProjects.some(p => p.code === YANBU_CODE)) {
+              localProjects.push(createYanbuHomsProject());
+            }
             await Promise.all(
               localProjects.map(p => setDoc(doc(firestoreDb, PROJECTS_COLLECTION, p.id), serializeProjectForFirestore(p)))
             );
@@ -2789,8 +3125,9 @@ async function loadDatabase() {
               ? parsedLocal.activeProjectId
               : db.projects[0].id;
             localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+            localStorage.setItem(YANBU_SEEDED_KEY, '1');
             migrated = true;
-            showToast('تم ترحيل بياناتك المحلية إلى Firestore تلقائياً');
+            showToast('تم ترحيل البيانات وتضمين مشروع شارع الينبوع تلقائياً');
           }
         }
       } catch (migErr) {
@@ -2798,11 +3135,12 @@ async function loadDatabase() {
       }
 
       if (!migrated) {
-        setSyncStatus('syncing', 'جاري إنشاء المشروع الافتراضي...');
+        setSyncStatus('syncing', 'جاري إنشاء مشروع شارع الينبوع الافتراضي...');
         const sample = createSampleDatabase();
         db.projects = sample.projects.map(p => normalizeProjectDatesAndWeeks(p));
         db.activeProjectId = sample.activeProjectId;
         localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
+        localStorage.setItem(YANBU_SEEDED_KEY, '1');
         await Promise.all(
           db.projects.map(p => setDoc(doc(firestoreDb, PROJECTS_COLLECTION, p.id), serializeProjectForFirestore(p)))
         );
@@ -2811,6 +3149,21 @@ async function loadDatabase() {
       db.projects = sortProjectsDeterministic(
         snapshot.docs.map(d => deserializeProjectFromFirestore({ ...d.data(), id: d.id }))
       );
+
+      // إضافة مشروع شارع الينبوع تلقائياً لمرة واحدة إذا لم يكن موجوداً في Firestore
+      const hasYanbu = db.projects.some(p => p.code === YANBU_CODE || p.id === 'proj_yanbu_homs_2026');
+      if (!hasYanbu && !localStorage.getItem(YANBU_SEEDED_KEY)) {
+        const yanbu = createYanbuHomsProject();
+        await setDoc(doc(firestoreDb, PROJECTS_COLLECTION, yanbu.id), serializeProjectForFirestore(yanbu));
+        db.projects = sortProjectsDeterministic([...db.projects, yanbu]);
+        db.activeProjectId = yanbu.id;
+        localStorage.setItem(ACTIVE_PROJECT_KEY, yanbu.id);
+        localStorage.setItem(YANBU_SEEDED_KEY, '1');
+        showToast('تمت إضافة مشروع تخديم شارع الينبوع (حمص) إلى قاعدة البيانات');
+      } else {
+        localStorage.setItem(YANBU_SEEDED_KEY, '1');
+      }
+
       if (!db.activeProjectId || !db.projects.some(p => p.id === db.activeProjectId)) {
         db.activeProjectId = db.projects[0].id;
         localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
@@ -2818,15 +3171,27 @@ async function loadDatabase() {
     }
 
     setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
-    renderAll();
+    markAllTabsDirty();
+    renderShellAndActiveTab();
 
     // Real-time synchronization listener
     if (unsubscribeProjects) unsubscribeProjects();
     unsubscribeProjects = onSnapshot(
       projectsCol,
       (liveSnapshot) => {
+        // تجنب مسح إدخال المستخدم النشط أثناء الـ Debounce
+        if (pendingSaveTimer && Date.now() - lastLocalSaveAt < 2500) {
+          return;
+        }
+
         const liveProjects = sortProjectsDeterministic(
-          liveSnapshot.docs.map(d => deserializeProjectFromFirestore({ ...d.data(), id: d.id }))
+          liveSnapshot.docs.map(d => {
+            const incoming = deserializeProjectFromFirestore({ ...d.data(), id: d.id });
+            if (pendingSaveProjectId === d.id) {
+              return db.projects.find(p => p.id === d.id) || incoming;
+            }
+            return incoming;
+          })
         );
         db.projects = liveProjects;
 
@@ -2840,7 +3205,8 @@ async function loadDatabase() {
         }
 
         setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
-        renderAll();
+        markAllTabsDirty();
+        renderShellAndActiveTab();
       },
       (err) => {
         console.error('Firestore onSnapshot error:', err);
@@ -2865,14 +3231,19 @@ async function loadDatabase() {
         const parsed = JSON.parse(localRaw);
         if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
           db.projects = parsed.projects.map(p => deserializeProjectFromFirestore(p));
+          if (!db.projects.some(p => p.code === YANBU_CODE)) {
+            db.projects.unshift(createYanbuHomsProject());
+          }
           db.activeProjectId = parsed.activeProjectId || db.projects[0].id;
-          renderAll();
+          markAllTabsDirty();
+          renderShellAndActiveTab();
           return;
         }
       }
     } catch (_) {}
     db = createSampleDatabase();
-    renderAll();
+    markAllTabsDirty();
+    renderShellAndActiveTab();
   }
 }
 
@@ -2880,8 +3251,34 @@ function currentProject() {
   return db.projects.find(p => p.id === db.activeProjectId) || db.projects[0];
 }
 
+async function importYanbuProjectQuick() {
+  const existing = db.projects.find(p => p.code === YANBU_CODE || p.id === 'proj_yanbu_homs_2026');
+  if (existing) {
+    if (!confirm('مشروع شارع الينبوع (حمص) موجود بالفعل. هل تريد استعادة بياناته الرسمية من التقرير (2026-12-09) وتنشيطه؟')) {
+      switchProject(existing.id);
+      return;
+    }
+  }
+  const yanbu = createYanbuHomsProject();
+  const idx = db.projects.findIndex(p => p.id === yanbu.id || p.code === YANBU_CODE);
+  if (idx > -1) {
+    yanbu.id = db.projects[idx].id;
+    db.projects[idx] = yanbu;
+  } else {
+    db.projects.push(yanbu);
+    db.projects = sortProjectsDeterministic(db.projects);
+  }
+  db.activeProjectId = yanbu.id;
+  localStorage.setItem(ACTIVE_PROJECT_KEY, yanbu.id);
+  localStorage.setItem(YANBU_SEEDED_KEY, '1');
+  markAllTabsDirty();
+  renderShellAndActiveTab();
+  await saveDatabase(yanbu);
+  showToast('تم استيراد وتنشيط مشروع تخديم شارع الينبوع (حمص) بنجاح');
+}
+
 /* ============================================================================
-   3. CALCULATIONS ENGINE (BOQ, WEEKLY, MONTHLY, TIMELINE WITH endDate)
+   4. CALCULATIONS ENGINE
    ============================================================================ */
 function getItemCumulativeQty(project, itemId, upToWeekNumber = null) {
   let sum = 0;
@@ -2946,15 +3343,12 @@ function calculateProjectMetrics(project) {
   const weeklyProgressPct = weeklyPctGainSum / count;
   const monthlyProgressPct = monthlyPctGainSum / count;
 
-  // Timeline calculation using startDate, endDate & durationDays
   const startStr = project.startDate || todayISO();
   let duration = Math.max(1, parseInt(project.durationDays || 120, 10));
   let endStr = project.endDate || addDaysISO(startStr, duration);
 
   const computedDiff = diffDaysISO(startStr, endStr);
-  if (computedDiff !== null && computedDiff >= 1) {
-    duration = computedDiff;
-  }
+  if (computedDiff !== null && computedDiff >= 1) duration = computedDiff;
 
   const today = parseISODate(todayISO());
   const startUtc = parseISODate(startStr) || today;
@@ -2984,56 +3378,189 @@ function calculateProjectMetrics(project) {
 }
 
 /* ============================================================================
-   4. UI RENDERING & NAVIGATION
+   5. NAVIGATION, HISTORY API (BACK BUTTON), & TARGETED RENDERING
    ============================================================================ */
+function markAllTabsDirty() {
+  Object.keys(dirtyTabs).forEach(k => { dirtyTabs[k] = true; });
+}
+
+function markTabsDirty(...tabs) {
+  tabs.forEach(t => { if (t in dirtyTabs) dirtyTabs[t] = true; });
+}
+
 function showToast(msg, type = 'success') {
   const container = document.getElementById('toastContainer');
   const el = document.createElement('div');
   el.className = `toast ${type}`;
-  el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-xmark' : 'fa-circle-check'}"></i><span>${msg}</span>`;
+  el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-xmark' : 'fa-circle-check'}"></i><span>${escapeHtml(msg)}</span>`;
   container.appendChild(el);
-  setTimeout(() => el.remove(), 3500);
+  setTimeout(() => el.remove(), 3200);
 }
 
-function toggleSidebar() {
+function getOpenModalId() {
+  const openModalEl = document.querySelector('.modal-backdrop.open');
+  return openModalEl ? openModalEl.id : null;
+}
+
+function isSidebarOpen() {
+  return document.getElementById('sidebar').classList.contains('open');
+}
+
+function updateBackButtonState() {
+  const btn = document.getElementById('backNavBtn');
+  if (!btn) return;
+  const canGoBack = Boolean(getOpenModalId() || isSidebarOpen() || tabHistory.length > 1);
+  btn.disabled = !canGoBack;
+}
+
+function toggleSidebar(fromPopState = false) {
   const sb = document.getElementById('sidebar');
   const bd = document.getElementById('sidebarBackdrop');
   const isOpen = sb.classList.toggle('open');
   if (bd) bd.classList.toggle('open', isOpen);
+  if (!fromPopState && isOpen) {
+    try { history.pushState({ tab: activeTab, modal: null, sidebar: true }, '', '#' + activeTab); } catch (_) {}
+  }
+  updateBackButtonState();
 }
 
-function closeSidebar() {
+function closeSidebar(fromPopState = false) {
+  const wasOpen = isSidebarOpen();
   document.getElementById('sidebar').classList.remove('open');
   const bd = document.getElementById('sidebarBackdrop');
   if (bd) bd.classList.remove('open');
+  if (!fromPopState && wasOpen && history.state && history.state.sidebar) {
+    try { history.back(); } catch (_) {}
+  }
+  updateBackButtonState();
 }
 
-function switchTab(tabName, btnEl) {
-  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('tab-' + tabName).classList.add('active');
-  if (btnEl) btnEl.classList.add('active');
-  closeSidebar();
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('open');
+  try { history.pushState({ tab: activeTab, modal: id, sidebar: false }, '', '#' + activeTab); } catch (_) {}
+  updateBackButtonState();
+}
 
-  if (tabName !== 'map') {
-    cancelActiveMapModes();
+function closeModal(id, fromPopState = false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const wasOpen = el.classList.contains('open');
+  el.classList.remove('open');
+  if (!fromPopState && wasOpen && history.state && history.state.modal === id) {
+    try { history.back(); } catch (_) {}
   }
+  updateBackButtonState();
+}
+
+function applyTabUI(tabName) {
+  activeTab = tabName;
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tabName));
+  document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  const section = document.getElementById('tab-' + tabName);
+  if (section) section.classList.add('active');
+
+  if (tabName !== 'map') cancelActiveMapModes();
+
+  renderTabIfDirty(tabName);
 
   if (tabName === 'dashboard') {
-    setTimeout(() => { if (dashMap) dashMap.invalidateSize(); }, 150);
+    setupDashboardMapLazyObserver();
+    if (dashMap) setTimeout(() => dashMap.invalidateSize(), 120);
   }
   if (tabName === 'map') {
     setTimeout(() => {
       initOrRefreshMainMap();
       if (mainMap) mainMap.invalidateSize();
-    }, 150);
+    }, 120);
   }
+  updateBackButtonState();
+}
+
+function switchTab(tabName, btnEl = null, fromPopState = false) {
+  if (!tabName) return;
+  closeSidebar(true);
+
+  if (!fromPopState && tabName !== activeTab) {
+    if (tabHistory[tabHistory.length - 1] !== tabName) {
+      tabHistory.push(tabName);
+      if (tabHistory.length > 30) tabHistory.shift();
+    }
+    try { history.pushState({ tab: tabName, modal: null, sidebar: false }, '', '#' + tabName); } catch (_) {}
+  }
+
+  applyTabUI(tabName);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function switchTabByName(tabName) {
   const btn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
-  switchTab(tabName, btn);
+  switchTab(tabName, btn, false);
 }
+
+function goBackNav() {
+  const openModalId = getOpenModalId();
+  if (openModalId) {
+    closeModal(openModalId, false);
+    return;
+  }
+  if (isSidebarOpen()) {
+    closeSidebar(false);
+    return;
+  }
+  if (tabHistory.length > 1) {
+    try {
+      history.back();
+    } catch (_) {
+      tabHistory.pop();
+      applyTabUI(tabHistory[tabHistory.length - 1]);
+    }
+  }
+}
+
+window.addEventListener('popstate', (event) => {
+  if (isHandlingPopState) return;
+  isHandlingPopState = true;
+  try {
+    const state = event.state || {};
+
+    // 1. إغلاق أي نافذة منبثقة مفتوحة إذا لم تعد هي الحالة النشطة
+    const openModalId = getOpenModalId();
+    if (openModalId && state.modal !== openModalId) {
+      closeModal(openModalId, true);
+      updateBackButtonState();
+      return;
+    }
+
+    // 2. إغلاق القائمة الجانبية إذا كانت مفتوحة
+    if (isSidebarOpen() && !state.sidebar) {
+      closeSidebar(true);
+      updateBackButtonState();
+      return;
+    }
+
+    // 3. العودة إلى التبويب الموجود في الحالة
+    const targetTab = state.tab || (tabHistory.length > 1 ? (tabHistory.pop(), tabHistory[tabHistory.length - 1]) : 'dashboard');
+    if (targetTab && targetTab !== activeTab) {
+      if (tabHistory.length > 1 && tabHistory[tabHistory.length - 2] === targetTab) {
+        tabHistory.pop();
+      } else if (tabHistory[tabHistory.length - 1] !== targetTab) {
+        tabHistory.push(targetTab);
+      }
+      applyTabUI(targetTab);
+    }
+    updateBackButtonState();
+  } finally {
+    isHandlingPopState = false;
+  }
+});
+
+// تهيئة الحالة الأولية في سجل المتصفح
+try {
+  history.replaceState({ tab: 'dashboard', modal: null, sidebar: false }, '', '#dashboard');
+} catch (_) {}
 
 function switchPillarTab(idx, btn) {
   document.querySelectorAll('.pillar-panel').forEach(p => p.style.display = 'none');
@@ -3042,13 +3569,9 @@ function switchPillarTab(idx, btn) {
   btn.classList.add('active');
 }
 
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-function renderAll() {
+function renderShellAndActiveTab() {
   const proj = currentProject();
   renderProjectSwitcher();
-  renderProjectsTable();
 
   if (!proj) {
     document.getElementById('topProjectTitle').textContent = 'لا توجد مشاريع حالياً';
@@ -3057,35 +3580,61 @@ function renderAll() {
   }
 
   renderTopbar(proj);
+  renderTabIfDirty(activeTab);
+}
+
+function renderTabIfDirty(tabName) {
+  const proj = currentProject();
+  if (!proj) return;
+  if (!dirtyTabs[tabName]) return;
+
   const metrics = calculateProjectMetrics(proj);
-
-  renderDashboard(proj, metrics);
-  renderPillarsForm(proj);
-  renderBoqTable(proj, metrics);
-  renderWeeklyReporting(proj, metrics);
-  renderMapFeaturesTable(proj);
-  renderLogsTables(proj);
-
-  initOrRefreshDashboardMap();
-  if (document.getElementById('tab-map').classList.contains('active')) {
-    initOrRefreshMainMap();
+  switch (tabName) {
+    case 'dashboard':
+      renderDashboard(proj, metrics);
+      setupDashboardMapLazyObserver();
+      break;
+    case 'pillars':
+      renderPillarsForm(proj);
+      break;
+    case 'boq':
+      renderBoqTable(proj, metrics);
+      break;
+    case 'reports':
+      renderWeeklyReporting(proj, metrics);
+      break;
+    case 'map':
+      renderMapFeaturesTable(proj);
+      initOrRefreshMainMap();
+      break;
+    case 'logs':
+      renderLogsTables(proj);
+      break;
+    case 'projects':
+      renderProjectsTable();
+      break;
   }
+  dirtyTabs[tabName] = false;
 }
 
 function renderProjectSwitcher() {
   const sel = document.getElementById('projectSwitcher');
   sel.innerHTML = db.projects.map(p => {
     const statusLabel = p.status === 'completed' ? ' (منجز)' : p.status === 'archived' ? ' (مؤرشف)' : '';
-    return `<option value="${p.id}" ${p.id === db.activeProjectId ? 'selected' : ''}>${p.code ? p.code + ' - ' : ''}${p.name}${statusLabel}</option>`;
+    return `<option value="${escapeHtml(p.id)}" ${p.id === db.activeProjectId ? 'selected' : ''}>${p.code ? escapeHtml(p.code) + ' - ' : ''}${escapeHtml(p.name)}${statusLabel}</option>`;
   }).join('');
 }
 
 function switchProject(id) {
+  flushPendingSave();
   db.activeProjectId = id;
   localStorage.setItem(ACTIVE_PROJECT_KEY, id);
   cancelActiveMapModes();
-  closeSidebar();
-  renderAll();
+  closeSidebar(true);
+  lastDashMapSig = '';
+  lastMainMapSig = '';
+  markAllTabsDirty();
+  renderShellAndActiveTab();
   showToast('تم التبديل إلى المشروع المحدد');
 }
 
@@ -3098,27 +3647,27 @@ function renderTopbar(proj) {
   };
   document.getElementById('topProjectMeta').innerHTML = `
     ${statusMap[proj.status] || ''}
-    <span><i class="fa-solid fa-hashtag"></i> ${proj.code || '-'}</span>
-    <span><i class="fa-solid fa-location-dot"></i> ${proj.location || '-'}</span>
-    <span><i class="fa-solid fa-user-tie"></i> مدير المشروع: ${proj.managerName || '-'}</span>
+    <span><i class="fa-solid fa-hashtag"></i> ${escapeHtml(proj.code || '-')}</span>
+    <span><i class="fa-solid fa-location-dot"></i> ${escapeHtml(proj.location || '-')}</span>
+    <span><i class="fa-solid fa-user-tie"></i> ${escapeHtml(proj.managerName || '-')}</span>
   `;
 }
 
 /* ============================================================================
-   5. DASHBOARD RENDERING & CHARTS
+   6. DASHBOARD RENDERING (LIGHTWEIGHT - ZERO CHARTS)
    ============================================================================ */
 function renderDashboard(proj, m) {
   const alertDiv = document.getElementById('timelineAlertBanner');
   if (m.isDelayed) {
     alertDiv.innerHTML = `
       <div class="alert-banner alert-danger">
-        <span><i class="fa-solid fa-triangle-exclamation"></i> تنبيه تأخر زمني: نسبة انقضاء الوقت (${m.timeElapsedPct.toFixed(1)}%) تتجاوز نسبة الإنجاز العام للمشروع (${m.simpleAvgPct.toFixed(1)}%) بفارق ${(m.timeElapsedPct - m.simpleAvgPct).toFixed(1)}%!</span>
+        <span><i class="fa-solid fa-triangle-exclamation"></i> تنبيه تأخر زمني: نسبة انقضاء الوقت (${m.timeElapsedPct.toFixed(1)}%) تتجاوز نسبة الإنجاز العام (${m.simpleAvgPct.toFixed(1)}%) بفارق ${(m.timeElapsedPct - m.simpleAvgPct).toFixed(1)}%!</span>
         <span class="badge badge-danger">متأخر عن الجدول</span>
       </div>`;
   } else {
     alertDiv.innerHTML = `
       <div class="alert-banner alert-success">
-        <span><i class="fa-solid fa-circle-check"></i> حالة الجدول الزمني منتظمة: الإنجاز العام (${m.simpleAvgPct.toFixed(1)}%) متوافق مع المدة المنقضية (${m.timeElapsedPct.toFixed(1)}%).</span>
+        <span><i class="fa-solid fa-circle-check"></i> حالة الجدول الزمني منتظمة: الإنجاز العام المحسوب (${m.simpleAvgPct.toFixed(1)}%) متوافق مع المدة المنقضية (${m.timeElapsedPct.toFixed(1)}%).</span>
         <span class="badge badge-success">ضمن الخطة الزمنية</span>
       </div>`;
   }
@@ -3127,6 +3676,10 @@ function renderDashboard(proj, m) {
     ? `الأسبوع ${m.activeWeek.number} (${m.activeWeek.startDate} → ${m.activeWeek.endDate})`
     : 'لا يوجد أسبوع';
 
+  const officialNoteHtml = proj.officialProgressNote
+    ? `<span class="badge badge-warning" style="margin-top:6px;">الإنجاز الفعلي المسجل بالتقرير: ${escapeHtml(proj.officialProgressNote)}</span>`
+    : '';
+
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-top">
@@ -3134,16 +3687,16 @@ function renderDashboard(proj, m) {
         <div class="kpi-icon"><i class="fa-solid fa-calendar-week"></i></div>
       </div>
       <div class="kpi-value">+${m.weeklyProgressPct.toFixed(2)}%</div>
-      <div class="kpi-sub">${wkLabel}</div>
+      <div class="kpi-sub">${escapeHtml(wkLabel)}</div>
     </div>
 
     <div class="kpi-card green">
       <div class="kpi-top">
-        <span class="kpi-label">نسبة الإنجاز الشهري (${m.activeMonth})</span>
+        <span class="kpi-label">نسبة الإنجاز الشهري (${escapeHtml(m.activeMonth)})</span>
         <div class="kpi-icon"><i class="fa-solid fa-calendar-check"></i></div>
       </div>
       <div class="kpi-value">+${m.monthlyProgressPct.toFixed(2)}%</div>
-      <div class="kpi-sub">تجميع الأسابيع المسجلة خلال ${m.activeMonth}</div>
+      <div class="kpi-sub">تجميع الأسابيع المسجلة خلال ${escapeHtml(m.activeMonth)}</div>
     </div>
 
     <div class="kpi-card navy">
@@ -3153,9 +3706,10 @@ function renderDashboard(proj, m) {
       </div>
       <div class="kpi-value">${m.simpleAvgPct.toFixed(2)}%</div>
       <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${Math.min(100, m.simpleAvgPct)}%"></div></div>
-      <div class="kpi-sub" title="المتوسط البسيط = مجموع نسب البنود / عددها. المرجح يعتمد على المدة المقدرة لكل بند.">
+      <div class="kpi-sub">
         المتوسط البسيط للبنود | المرجح: <strong>${m.weightedAvgPct.toFixed(2)}%</strong>
       </div>
+      ${officialNoteHtml}
     </div>
 
     <div class="kpi-card ${m.isDelayed ? 'red' : 'amber'}">
@@ -3170,128 +3724,78 @@ function renderDashboard(proj, m) {
   `;
 
   const commHtml = (proj.committee || []).length
-    ? proj.committee.map(c => `<span class="badge badge-slate"><i class="fa-solid fa-user-check"></i> ${c.name} (${c.role})</span>`).join(' ')
+    ? proj.committee.map(c => `<span class="badge badge-slate"><i class="fa-solid fa-user-check"></i> ${escapeHtml(c.name)} (${escapeHtml(c.role)})</span>`).join(' ')
     : '<span style="color:var(--text-muted)">لم يتم تعيين لجنة إشراف</span>';
 
   document.getElementById('governanceSummary').innerHTML = `
     <div>
       <div style="font-size:12px; color:var(--text-muted);">معلومات الإدارة والوصف</div>
-      <p style="font-size:13px; margin-top:4px;"><strong>مدير المشروع:</strong> ${proj.managerName || '-'} (${proj.managerPhone || '-'})</p>
-      <p style="font-size:13px; margin-top:4px;"><strong>الوصف:</strong> ${proj.description || '-'}</p>
+      <p style="font-size:13px; margin-top:4px;"><strong>مدير المشروع / الفرع:</strong> ${escapeHtml(proj.managerName || '-')} ${proj.managerPhone ? `(${escapeHtml(proj.managerPhone)})` : ''}</p>
+      ${proj.docNumber ? `<p style="font-size:13px; margin-top:4px;"><strong>رقم الكتاب / التقرير:</strong> ${escapeHtml(proj.docNumber)} ${proj.reportDate ? `(${escapeHtml(proj.reportDate)})` : ''}</p>` : ''}
+      <p style="font-size:13px; margin-top:4px;"><strong>الوصف:</strong> ${escapeHtml(proj.description || '-')}</p>
     </div>
     <div>
       <div style="font-size:12px; color:var(--text-muted);">الجدول الزمني للتنفيذ</div>
-      <p style="font-size:13px; margin-top:4px;"><strong>استلام الموقع / المباشرة:</strong> ${proj.handoverDate || '-'}</p>
-      <p style="font-size:13px; margin-top:4px;"><strong>بدء التنفيذ:</strong> ${m.startDateStr} | <strong>تاريخ نهاية المشروع:</strong> ${m.expectedEndStr}</p>
+      <p style="font-size:13px; margin-top:4px;"><strong>استلام الموقع / المباشرة:</strong> ${escapeHtml(proj.handoverDate || '-')}</p>
+      <p style="font-size:13px; margin-top:4px;"><strong>بدء التنفيذ:</strong> ${m.startDateStr} | <strong>نهاية المشروع:</strong> ${m.expectedEndStr}</p>
       <p style="font-size:13px; margin-top:4px;"><strong>المدة الكلية:</strong> ${m.duration} يوم</p>
     </div>
     <div>
-      <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">لجنة الإشراف المعتمدة</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">لجنة الإشراف والجهات</div>
       <div style="display:flex; flex-wrap:wrap; gap:6px;">${commHtml}</div>
     </div>
   `;
 
-  renderDashboardCharts(proj, m);
-}
+  // Lightweight HTML Progress Summary (Replaces Chart.js)
+  const completedCount = m.itemMetrics.filter(it => it.pct >= 100).length;
+  const inProgressCount = m.itemMetrics.filter(it => it.pct > 0 && it.pct < 100).length;
+  const notStartedCount = m.itemMetrics.filter(it => it.pct <= 0).length;
+  const activeTopItems = [...m.itemMetrics]
+    .filter(it => it.pct > 0)
+    .sort((a, b) => b.pct - a.pct)
+    .slice(0, 6);
 
-function renderDashboardCharts(proj, m) {
-  const sortedWeeks = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
-  const labels = sortedWeeks.map(w => `أسبوع ${w.number} (${w.month})`);
-  const weeklyGains = [];
-  const cumulativeSeries = [];
-  let runningTotal = 0;
+  const pillsHtml = activeTopItems.length
+    ? activeTopItems.map((it) => `
+        <div class="dash-item-pill">
+          <div class="dash-item-pill-top">
+            <span class="dash-item-pill-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</span>
+            <span class="badge ${it.pct >= 80 ? 'badge-success' : 'badge-sky'}">${it.pct.toFixed(1)}%</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted);">
+            المنجز: <strong>${Number(it.totalDone.toFixed(2))}</strong> / ${Number(it.qty)} ${escapeHtml(it.unit)}
+          </div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill ${it.pct >= 80 ? 'success' : ''}" style="width:${Math.min(100, it.pct)}%"></div></div>
+        </div>
+      `).join('')
+    : '<div style="color:var(--text-muted); font-size:13px;">لم يتم تسجيل كميات منجزة بعد.</div>';
 
-  const itemCount = proj.boqItems.length || 1;
-  sortedWeeks.forEach(wk => {
-    let gainSum = 0;
-    proj.boqItems.forEach(it => {
-      const qty = parseFloat(it.qty) || 0;
-      const done = parseFloat(wk.entries[it.id] || 0) || 0;
-      if (qty > 0) gainSum += (done / qty) * 100;
-    });
-    const avgGain = gainSum / itemCount;
-    runningTotal = Math.min(100, runningTotal + avgGain);
-    weeklyGains.push(Number(avgGain.toFixed(2)));
-    cumulativeSeries.push(Number(runningTotal.toFixed(2)));
-  });
-
-  if (weeklyChartInstance) weeklyChartInstance.destroy();
-  const ctx1 = document.getElementById('weeklyChart').getContext('2d');
-  weeklyChartInstance = new Chart(ctx1, {
-    type: 'bar',
-    data: {
-      labels: labels.length ? labels : ['لا توجد تقارير'],
-      datasets: [
-        {
-          label: 'الإنجاز التراكمي (%)',
-          data: cumulativeSeries.length ? cumulativeSeries : [0],
-          type: 'line',
-          borderColor: '#0f172a',
-          backgroundColor: 'rgba(15, 23, 42, 0.1)',
-          borderWidth: 3,
-          tension: 0.3,
-          yAxisID: 'y'
-        },
-        {
-          label: 'الإنجاز الأسبوعي المضاف (%)',
-          data: weeklyGains.length ? weeklyGains : [0],
-          backgroundColor: '#0ea5e9',
-          borderRadius: 6,
-          yAxisID: 'y'
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { position: 'top', labels: { font: { family: 'Cairo' } } } },
-      scales: {
-        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
-      }
-    }
-  });
-
-  if (itemsChartInstance) itemsChartInstance.destroy();
-  const ctx2 = document.getElementById('itemsChart').getContext('2d');
-  const itemLabels = m.itemMetrics.map((it, i) => `بند ${i + 1}`);
-  const itemPcts = m.itemMetrics.map(it => Number(it.pct.toFixed(1)));
-
-  itemsChartInstance = new Chart(ctx2, {
-    type: 'bar',
-    data: {
-      labels: itemLabels,
-      datasets: [{
-        label: 'نسبة إنجاز البند (%)',
-        data: itemPcts,
-        backgroundColor: itemPcts.map(p => p >= 80 ? '#16a34a' : p >= 30 ? '#0284c7' : '#38bdf8'),
-        borderRadius: 5
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            title: (ctx) => {
-              const idx = ctx[0].dataIndex;
-              return m.itemMetrics[idx] ? `بند ${idx + 1}: ${m.itemMetrics[idx].name.slice(0, 50)}...` : '';
-            },
-            label: (ctx) => {
-              const it = m.itemMetrics[ctx.dataIndex];
-              return `الإنجاز: ${ctx.parsed.y}% (${it.totalDone} من ${it.qty} ${it.unit})`;
-            }
-          }
-        }
-      },
-      scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }
-    }
-  });
+  document.getElementById('dashboardProgressSummary').innerHTML = `
+    <div class="summary-stats-row">
+      <div class="summary-stat-box">
+        <span class="lbl">إجمالي البنود</span>
+        <span class="val">${m.itemMetrics.length}</span>
+      </div>
+      <div class="summary-stat-box" style="border-color:#86efac; background:#f0fdf4;">
+        <span class="lbl">بنود مكتملة (100%)</span>
+        <span class="val" style="color:var(--success);">${completedCount}</span>
+      </div>
+      <div class="summary-stat-box" style="border-color:#bae6fd; background:#f0f9ff;">
+        <span class="lbl">بنود قيد التنفيذ</span>
+        <span class="val" style="color:var(--sky-600);">${inProgressCount}</span>
+      </div>
+      <div class="summary-stat-box">
+        <span class="lbl">بنود لم تبدأ (0%)</span>
+        <span class="val" style="color:var(--text-muted);">${notStartedCount}</span>
+      </div>
+    </div>
+    <div style="font-size:12.5px; font-weight:700; color:var(--navy-700); margin-bottom:8px;">أبرز البنود المنجزة حالياً:</div>
+    <div class="dash-top-items">${pillsHtml}</div>
+  `;
 }
 
 /* ============================================================================
-   6. THREE TECHNICAL PILLARS
+   7. THREE TECHNICAL PILLARS (WITH DEBOUNCED AUTO-SAVE)
    ============================================================================ */
 function renderPillarsForm(proj) {
   const p = proj.pillars || createDefaultPillars();
@@ -3335,10 +3839,8 @@ function renderPillarsForm(proj) {
   document.getElementById('p3_commNotes').value = p.p3.commNotes || '';
 }
 
-async function savePillars() {
-  const proj = currentProject();
-  if (!proj) return;
-  proj.pillars = {
+function collectPillarsFromDOM() {
+  return {
     p1: {
       areaType: document.getElementById('p1_areaType').value,
       needLevel: document.getElementById('p1_needLevel').value,
@@ -3382,33 +3884,51 @@ async function savePillars() {
       commNotes: document.getElementById('p3_commNotes').value
     }
   };
-  await saveDatabase(proj);
-  showToast('تم حفظ المرتكزات الفنية الثلاثة بنجاح');
 }
 
+async function savePillars(immediate = true) {
+  const proj = currentProject();
+  if (!proj) return;
+  proj.pillars = collectPillarsFromDOM();
+  if (immediate) {
+    await saveDatabase(proj);
+    showToast('تم حفظ المرتكزات الفنية الثلاثة بنجاح');
+  } else {
+    scheduleSaveDatabase(proj, 800);
+  }
+}
+
+// Debounced auto-save on pillars input
+document.getElementById('tab-pillars')?.addEventListener('input', () => {
+  savePillars(false);
+});
+document.getElementById('tab-pillars')?.addEventListener('change', () => {
+  savePillars(false);
+});
+
 /* ============================================================================
-   7. BOQ CRUD (22 ITEMS & DYNAMIC EDITING)
+   8. BOQ CRUD (MOBILE CARD RESPONSIVE)
    ============================================================================ */
 function renderBoqTable(proj, m) {
   document.getElementById('boqItemCount').textContent = m.itemMetrics.length;
   const tbody = document.getElementById('boqTableBody');
   tbody.innerHTML = m.itemMetrics.map((it, idx) => `
     <tr>
-      <td><strong>${idx + 1}</strong></td>
-      <td>${it.name}</td>
-      <td><span class="badge badge-slate">${it.unit}</span></td>
-      <td><strong>${Number(it.qty).toLocaleString('en-US')}</strong></td>
-      <td>${it.estDays} يوم</td>
-      <td style="color:var(--sky-600); font-weight:700;">${Number(it.totalDone.toFixed(2))}</td>
-      <td>${Number(it.remaining.toFixed(2))}</td>
-      <td style="min-width:110px;">
-        <div style="display:flex; align-items:center; gap:6px;">
+      <td data-label="رقم البند"><strong>${idx + 1}</strong></td>
+      <td data-label="بيان العمل / البند" class="td-full"><strong>${escapeHtml(it.name)}</strong></td>
+      <td data-label="الوحدة"><span class="badge badge-slate">${escapeHtml(it.unit)}</span></td>
+      <td data-label="الكمية التعاقدية"><strong>${Number(it.qty).toLocaleString('en-US')}</strong></td>
+      <td data-label="المدة المقدرة">${it.estDays} يوم</td>
+      <td data-label="المنجز التراكمي" style="color:var(--sky-600); font-weight:700;">${Number(it.totalDone.toFixed(2))}</td>
+      <td data-label="المتبقي">${Number(it.remaining.toFixed(2))}</td>
+      <td data-label="نسبة الإنجاز %" style="min-width:110px;">
+        <div style="display:flex; align-items:center; gap:6px; width:100%; justify-content:flex-end;">
           <strong>${it.pct.toFixed(1)}%</strong>
-          <div class="progress-bar-wrap" style="margin-top:0;"><div class="progress-bar-fill ${it.pct >= 100 ? 'success' : ''}" style="width:${it.pct}%"></div></div>
+          <div class="progress-bar-wrap" style="margin-top:0; max-width:90px;"><div class="progress-bar-fill ${it.pct >= 100 ? 'success' : ''}" style="width:${it.pct}%"></div></div>
         </div>
       </td>
-      <td style="font-size:12px; color:var(--text-muted);">${it.notes || '-'}</td>
-      <td>
+      <td data-label="ملاحظات" style="font-size:12px; color:var(--text-muted);">${escapeHtml(it.notes || '-')}</td>
+      <td data-label="إجراءات" class="td-actions">
         <div style="display:flex; gap:4px;">
           <button class="btn btn-outline btn-sm" title="تحريك لأعلى" onclick="moveBoqItem(${idx}, -1)"><i class="fa-solid fa-arrow-up"></i></button>
           <button class="btn btn-outline btn-sm" title="تحريك لأسفل" onclick="moveBoqItem(${idx}, 1)"><i class="fa-solid fa-arrow-down"></i></button>
@@ -3465,7 +3985,8 @@ async function saveBoqModal() {
     proj.boqItems.push({ id: uid('item'), name, unit, qty, estDays, notes });
   }
   closeModal('boqModal');
-  renderAll();
+  markTabsDirty('dashboard', 'boq', 'reports', 'projects');
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
   showToast('تم حفظ البند بنجاح');
 }
@@ -3474,7 +3995,8 @@ async function deleteBoqItem(id) {
   if (!confirm('هل أنت متأكد من حذف هذا البند من المشروع؟')) return;
   const proj = currentProject();
   proj.boqItems = proj.boqItems.filter(x => x.id !== id);
-  renderAll();
+  markTabsDirty('dashboard', 'boq', 'reports', 'projects');
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
   showToast('تم حذف البند');
 }
@@ -3485,12 +4007,13 @@ async function moveBoqItem(idx, dir) {
   if (target < 0 || target >= proj.boqItems.length) return;
   const arr = proj.boqItems;
   [arr[idx], arr[target]] = [arr[target], arr[idx]];
-  renderAll();
-  await saveDatabase(proj);
+  markTabsDirty('dashboard', 'boq', 'reports');
+  renderTabIfDirty(activeTab);
+  scheduleSaveDatabase(proj, 500);
 }
 
 /* ============================================================================
-   8. WEEKLY & MONTHLY REPORTING (DYNAMIC MONTHS & AUTO-GENERATED WEEKS)
+   9. WEEKLY & MONTHLY REPORTING (TARGETED DOM UPDATE + DEBOUNCE)
    ============================================================================ */
 function renderWeeklyReporting(proj, m) {
   const sortedWeeks = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
@@ -3498,7 +4021,7 @@ function renderWeeklyReporting(proj, m) {
   sel.innerHTML = sortedWeeks.map(w => {
     const sDate = w.startDate || '';
     const eDate = w.endDate || w.date || '';
-    return `<option value="${w.id}" ${m.activeWeek && w.id === m.activeWeek.id ? 'selected' : ''}>الأسبوع ${w.number} (من ${sDate} إلى ${eDate}) - ${w.month}</option>`;
+    return `<option value="${escapeHtml(w.id)}" ${m.activeWeek && w.id === m.activeWeek.id ? 'selected' : ''}>الأسبوع ${w.number} (من ${sDate} إلى ${eDate}) - ${escapeHtml(w.month)}</option>`;
   }).join('');
 
   const monthSelectEl = document.getElementById('weekMonthSelect');
@@ -3510,6 +4033,33 @@ function renderWeeklyReporting(proj, m) {
     document.getElementById('weekEndDateInput').value = m.activeWeek.endDate || m.activeWeek.date || '';
   }
 
+  renderWeeklyBadgesAndMonthlySummary(proj, m);
+
+  const tbody = document.getElementById('weeklyTableBody');
+  tbody.innerHTML = m.itemMetrics.map((it, idx) => {
+    const cumPct = it.qty > 0 ? Math.min(100, (it.cumUpToWeek / it.qty) * 100).toFixed(1) : '0.0';
+    return `
+      <tr>
+        <td data-label="رقم البند"><strong>${idx + 1}</strong></td>
+        <td data-label="البند" class="td-full"><strong>${escapeHtml(it.name)}</strong></td>
+        <td data-label="الوحدة"><span class="badge badge-slate">${escapeHtml(it.unit)}</span></td>
+        <td data-label="الكمية التعاقدية">${Number(it.qty).toLocaleString('en-US')}</td>
+        <td data-label="المنجز السابق">${Number(it.prevDone.toFixed(2))}</td>
+        <td data-label="منجز هذا الأسبوع" class="td-input-cell" style="background:#f0f9ff;">
+          <input type="number" step="any" min="0" inputmode="decimal"
+                 class="form-control weekly-qty-input"
+                 value="${it.currentWeekDone}"
+                 oninput="updateWeeklyItemValue('${it.id}', this.value)" />
+        </td>
+        <td data-label="المنجز التراكمي"><strong id="wk-cum-${it.id}">${Number(it.cumUpToWeek.toFixed(2))}</strong></td>
+        <td data-label="المتبقي" id="wk-rem-${it.id}">${Number(Math.max(0, it.qty - it.cumUpToWeek).toFixed(2))}</td>
+        <td data-label="نسبة الإنجاز %"><strong id="wk-pct-${it.id}">${cumPct}%</strong></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderWeeklyBadgesAndMonthlySummary(proj, m) {
   const activeRangeBadge = m.activeWeek
     ? `<span class="badge badge-warning"><i class="fa-regular fa-calendar"></i> الفترة: من ${m.activeWeek.startDate} إلى ${m.activeWeek.endDate}</span>`
     : '';
@@ -3517,31 +4067,11 @@ function renderWeeklyReporting(proj, m) {
   document.getElementById('weekSummaryBadges').innerHTML = `
     ${activeRangeBadge}
     <span class="badge badge-sky">إنجاز الأسبوع: +${m.weeklyProgressPct.toFixed(2)}%</span>
-    <span class="badge badge-success">إنجاز ${m.activeMonth}: +${m.monthlyProgressPct.toFixed(2)}%</span>
+    <span class="badge badge-success">إنجاز ${escapeHtml(m.activeMonth)}: +${m.monthlyProgressPct.toFixed(2)}%</span>
     <span class="badge badge-slate">الإنجاز العام: ${m.simpleAvgPct.toFixed(2)}%</span>
   `;
 
-  const tbody = document.getElementById('weeklyTableBody');
-  tbody.innerHTML = m.itemMetrics.map((it, idx) => `
-    <tr>
-      <td><strong>${idx + 1}</strong></td>
-      <td>${it.name}</td>
-      <td>${it.unit}</td>
-      <td>${Number(it.qty).toLocaleString('en-US')}</td>
-      <td>${Number(it.prevDone.toFixed(2))}</td>
-      <td style="background:#f0f9ff;">
-        <input type="number" step="any" min="0" class="form-control" style="width:115px; font-weight:700;"
-               value="${it.currentWeekDone}"
-               onchange="updateWeeklyItemValue('${it.id}', this.value)" />
-      </td>
-      <td><strong>${Number(it.cumUpToWeek.toFixed(2))}</strong></td>
-      <td>${Number(Math.max(0, it.qty - it.cumUpToWeek).toFixed(2))}</td>
-      <td>
-        <strong>${it.qty > 0 ? Math.min(100, (it.cumUpToWeek / it.qty) * 100).toFixed(1) : '0.0'}%</strong>
-      </td>
-    </tr>
-  `).join('');
-
+  const sortedWeeks = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
   const monthMap = {};
   sortedWeeks.forEach(wk => {
     if (!monthMap[wk.month]) monthMap[wk.month] = { weeks: [], gain: 0 };
@@ -3560,20 +4090,22 @@ function renderWeeklyReporting(proj, m) {
     cumMonth = Math.min(100, cumMonth + info.gain);
     return `
       <tr>
-        <td><strong>${month}</strong></td>
-        <td>${info.weeks.join('، ')}</td>
-        <td style="color:var(--success); font-weight:700;">+${info.gain.toFixed(2)}%</td>
-        <td><strong>${cumMonth.toFixed(2)}%</strong></td>
+        <td data-label="الشهر"><strong>${escapeHtml(month)}</strong></td>
+        <td data-label="الأسابيع المشمولة" class="td-full">${escapeHtml(info.weeks.join('، '))}</td>
+        <td data-label="متوسط الإنجاز المضاف" style="color:var(--success); font-weight:700;">+${info.gain.toFixed(2)}%</td>
+        <td data-label="الإنجاز التراكمي"><strong>${cumMonth.toFixed(2)}%</strong></td>
       </tr>
     `;
-  }).join('') || '<tr><td colspan="4" style="text-align:center;">لا توجد بيانات أسبوعية</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="td-empty">لا توجد بيانات أسبوعية</td></tr>';
 }
 
 async function selectWeek(weekId) {
+  flushPendingSave();
   const proj = currentProject();
   if (!proj) return;
   proj.activeWeekId = weekId;
-  renderAll();
+  markTabsDirty('dashboard', 'reports');
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
 }
 
@@ -3592,7 +4124,8 @@ async function regenerateProjectWeeks() {
   if (!newWeeks.some(w => w.id === proj.activeWeekId)) {
     proj.activeWeekId = newWeeks[0].id;
   }
-  renderAll();
+  markTabsDirty('dashboard', 'reports');
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
   showToast(`تم توليد ${newWeeks.length} أسبوعاً منسوباً للأشهر الفعلية للمشروع`);
 }
@@ -3608,9 +4141,7 @@ function openAddWeekModal() {
   if (sorted.length > 0) {
     const lastWk = sorted[sorted.length - 1];
     const lastEnd = lastWk.endDate || lastWk.date;
-    if (lastEnd) {
-      suggestedStart = addDaysISO(lastEnd, 1);
-    }
+    if (lastEnd) suggestedStart = addDaysISO(lastEnd, 1);
   }
   const suggestedEnd = addDaysISO(suggestedStart, 6);
   const suggestedMonth = inferMonthLabelForDate(proj.startDate, suggestedStart);
@@ -3666,14 +4197,13 @@ async function confirmAddNewWeek() {
   proj.weeklyReports.push(newWk);
   proj.activeWeekId = newWk.id;
   closeModal('addWeekModal');
-  renderAll();
+  markTabsDirty('dashboard', 'reports');
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
   showToast(`تمت إضافة الأسبوع ${newWk.number} (من ${startDate} إلى ${endDate}) بنجاح`);
 }
 
-async function addNewWeek() {
-  openAddWeekModal();
-}
+async function addNewWeek() { openAddWeekModal(); }
 
 async function updateWeekMeta() {
   const proj = currentProject();
@@ -3697,25 +4227,40 @@ async function updateWeekMeta() {
     wk.date = endDate;
   }
 
-  renderAll();
-  await saveDatabase(proj);
-  showToast('تم تحديث فترة الأسبوع بنجاح');
+  markTabsDirty('dashboard', 'reports');
+  renderTabIfDirty(activeTab);
+  scheduleSaveDatabase(proj, 500);
+  showToast('تم تحديث فترة الأسبوع');
 }
 
-async function updateWeeklyItemValue(itemId, val) {
+// تحديث صف البند فقط دون إعادة بناء الجدول + Debounce للحفظ في Firestore
+function updateWeeklyItemValue(itemId, val) {
   const proj = currentProject();
   if (!proj) return;
   const wk = proj.weeklyReports.find(w => w.id === proj.activeWeekId);
   if (!wk) return;
+
   const num = parseFloat(val);
   wk.entries[itemId] = isNaN(num) || num < 0 ? 0 : num;
-  renderAll();
-  await saveDatabase(proj);
-  showToast('تم تحديث الكمية المنجزة وحساب النسب');
+
+  const m = calculateProjectMetrics(proj);
+  const it = m.itemMetrics.find(x => x.id === itemId);
+  if (it) {
+    const cumEl = document.getElementById(`wk-cum-${itemId}`);
+    const remEl = document.getElementById(`wk-rem-${itemId}`);
+    const pctEl = document.getElementById(`wk-pct-${itemId}`);
+    if (cumEl) cumEl.textContent = Number(it.cumUpToWeek.toFixed(2));
+    if (remEl) remEl.textContent = Number(Math.max(0, it.qty - it.cumUpToWeek).toFixed(2));
+    if (pctEl) pctEl.textContent = (it.qty > 0 ? Math.min(100, (it.cumUpToWeek / it.qty) * 100).toFixed(1) : '0.0') + '%';
+  }
+  renderWeeklyBadgesAndMonthlySummary(proj, m);
+
+  markTabsDirty('dashboard', 'boq', 'projects');
+  scheduleSaveDatabase(proj, 650);
 }
 
 /* ============================================================================
-   9. INTERACTIVE MAPS (LEAFLET + DRAW + CLICK-ADD + DRAG + KML IMPORT/EXPORT)
+   10. INTERACTIVE MAPS (LAZY INITIALIZATION + LEAFLET + KML)
    ============================================================================ */
 function createTileLayers() {
   const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -3731,7 +4276,9 @@ function createTileLayers() {
 
 function makeMarkerIcon(type, isDragging = false) {
   const meta = FEATURE_META[type] || FEATURE_META.handhole;
-  const ring = isDragging ? 'box-shadow:0 0 0 5px rgba(234,88,12,0.45), 0 3px 10px rgba(0,0,0,0.45); transform:scale(1.15);' : 'box-shadow:0 2px 6px rgba(0,0,0,0.35);';
+  const ring = isDragging
+    ? 'box-shadow:0 0 0 5px rgba(234,88,12,0.45), 0 3px 10px rgba(0,0,0,0.45); transform:scale(1.15);'
+    : 'box-shadow:0 2px 6px rgba(0,0,0,0.35);';
   return L.divIcon({
     className: 'ftth-custom-marker',
     html: `<div style="background:${meta.color}; color:#fff; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #fff; ${ring} font-size:12px;">
@@ -3766,7 +4313,9 @@ function buildFeatureLayer(feat, isEditable = false) {
         }
         draggingFeatId = null;
         updateMapModeBanner();
-        renderAll();
+        markTabsDirty('dashboard', 'map');
+        lastMainMapSig = '';
+        renderTabIfDirty(activeTab);
         await saveDatabase(proj);
         showToast('تم تحديث موقع النقطة وحفظه في السحابة');
       });
@@ -3784,17 +4333,17 @@ function buildFeatureLayer(feat, isEditable = false) {
     const isPoint = feat.geometry.type === 'Point';
     const actionButtons = isEditable ? `
       <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
-        <button onclick="openMapFeatureModal('${feat.id}')" style="background:#0284c7;color:#fff;border:none;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;font-weight:700;">تعديل البيانات</button>
-        ${isPoint ? `<button onclick="enableSingleMarkerDrag('${feat.id}')" style="background:#ea580c;color:#fff;border:none;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;font-weight:700;">تحريك الموقع</button>` : `<button onclick="startLeafletEdit()" style="background:#ea580c;color:#fff;border:none;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;font-weight:700;">تعديل المسار</button>`}
-        <button onclick="deleteMapFeature('${feat.id}')" style="background:#dc2626;color:#fff;border:none;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:Cairo;font-size:11px;font-weight:700;">حذف</button>
+        <button onclick="openMapFeatureModal('${feat.id}')" style="background:#0284c7;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-family:Cairo;font-size:11.5px;font-weight:700;">تعديل البيانات</button>
+        ${isPoint ? `<button onclick="enableSingleMarkerDrag('${feat.id}')" style="background:#ea580c;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-family:Cairo;font-size:11.5px;font-weight:700;">تحريك الموقع</button>` : `<button onclick="startLeafletEdit()" style="background:#ea580c;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-family:Cairo;font-size:11.5px;font-weight:700;">تعديل المسار</button>`}
+        <button onclick="deleteMapFeature('${feat.id}')" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-family:Cairo;font-size:11.5px;font-weight:700;">حذف</button>
       </div>
     ` : '';
 
     const popupHtml = `
       <div style="font-family:Cairo,sans-serif; direction:rtl; text-align:right; min-width:190px;">
-        <strong style="color:#0f172a;">${feat.name}</strong><br/>
+        <strong style="color:#0f172a;">${escapeHtml(feat.name)}</strong><br/>
         <span style="font-size:11px; color:${meta.color}; font-weight:700;">${meta.label}</span><br/>
-        <p style="font-size:12px; margin:4px 0; color:#475569;">${feat.notes || 'بدون ملاحظات'}</p>
+        <p style="font-size:12px; margin:4px 0; color:#475569;">${escapeHtml(feat.notes || 'بدون ملاحظات')}</p>
         ${actionButtons}
       </div>
     `;
@@ -3803,20 +4352,53 @@ function buildFeatureLayer(feat, isEditable = false) {
   return layer;
 }
 
+function getFeaturesSignature(proj, extra = '') {
+  return `${proj?.id || ''}::${extra}::${JSON.stringify(proj?.mapFeatures || [])}`;
+}
+
+function setupDashboardMapLazyObserver() {
+  const el = document.getElementById('dashboardMap');
+  if (!el) return;
+  if (dashMap) {
+    initOrRefreshDashboardMap();
+    return;
+  }
+  if ('IntersectionObserver' in window) {
+    if (!dashMapObserver) {
+      dashMapObserver = new IntersectionObserver((entries) => {
+        if (entries.some(en => en.isIntersecting) && activeTab === 'dashboard') {
+          initOrRefreshDashboardMap();
+        }
+      }, { threshold: 0.05 });
+      dashMapObserver.observe(el);
+    }
+  } else {
+    initOrRefreshDashboardMap();
+  }
+}
+
 function initOrRefreshDashboardMap() {
+  const proj = currentProject();
+  if (!proj) return;
   if (!dashMap) {
-    dashMap = L.map('dashboardMap').setView([33.503, 36.245], 15);
+    dashMap = L.map('dashboardMap').setView([34.7324, 36.7137], 15);
     const layers = createTileLayers();
     dashLayers.street = layers.street.addTo(dashMap);
     dashLayers.sat = layers.sat;
     dashLayers.features = L.featureGroup().addTo(dashMap);
   }
-  populateFeaturesGroup(dashLayers.features, dashMap, false, true);
+  const sig = getFeaturesSignature(proj);
+  if (sig !== lastDashMapSig) {
+    lastDashMapSig = sig;
+    populateFeaturesGroup(dashLayers.features, dashMap, false, true);
+  }
 }
 
 function initOrRefreshMainMap() {
+  const proj = currentProject();
+  if (!proj) return;
   if (!mainMap) {
-    mainMap = L.map('mainMap').setView([33.503, 36.245], 15);
+    mainMap = L.map('mainMap').setView([34.7324, 36.7137], 15);
     const layers = createTileLayers();
     mainLayers.street = layers.street.addTo(mainMap);
     mainLayers.sat = layers.sat;
@@ -3837,8 +4419,8 @@ function initOrRefreshMainMap() {
 
     mainMap.on('click', async function (e) {
       if (!isClickAddMode) return;
-      const proj = currentProject();
-      if (!proj) return;
+      const p = currentProject();
+      if (!p) return;
 
       let chosenType = document.getElementById('drawFeatureType').value;
       if (chosenType === 'trench') chosenType = 'handhole';
@@ -3846,26 +4428,25 @@ function initOrRefreshMainMap() {
 
       const newFeat = {
         id: uid('feat'),
-        name: `${meta.label.split(' ')[0]}-${proj.mapFeatures.length + 1}`,
+        name: `${meta.label.split(' ')[0]}-${p.mapFeatures.length + 1}`,
         type: chosenType,
         notes: '',
-        geometry: {
-          type: 'Point',
-          coordinates: [e.latlng.lng, e.latlng.lat]
-        }
+        geometry: { type: 'Point', coordinates: [e.latlng.lng, e.latlng.lat] }
       };
 
-      proj.mapFeatures.push(newFeat);
+      p.mapFeatures.push(newFeat);
       isClickAddMode = false;
       updateMapModeBanner();
-      renderAll();
+      markTabsDirty('dashboard', 'map');
+      lastMainMapSig = '';
+      renderTabIfDirty(activeTab);
       openMapFeatureModal(newFeat.id);
-      await saveDatabase(proj);
+      await saveDatabase(p);
     });
 
     mainMap.on(L.Draw.Event.CREATED, async function (e) {
-      const proj = currentProject();
-      if (!proj) return;
+      const p = currentProject();
+      if (!p) return;
       const chosenType = document.getElementById('drawFeatureType').value;
       const layerType = e.layerType;
       const geo = e.layer.toGeoJSON().geometry;
@@ -3877,41 +4458,52 @@ function initOrRefreshMainMap() {
       const meta = FEATURE_META[finalType];
       const newFeat = {
         id: uid('feat'),
-        name: `${meta.label.split(' ')[0]}-${proj.mapFeatures.length + 1}`,
+        name: `${meta.label.split(' ')[0]}-${p.mapFeatures.length + 1}`,
         type: finalType,
         notes: '',
         geometry: geo
       };
-      proj.mapFeatures.push(newFeat);
-      renderAll();
+      p.mapFeatures.push(newFeat);
+      markTabsDirty('dashboard', 'map');
+      lastMainMapSig = '';
+      renderTabIfDirty(activeTab);
       openMapFeatureModal(newFeat.id);
-      await saveDatabase(proj);
+      await saveDatabase(p);
     });
 
     mainMap.on(L.Draw.Event.EDITED, async function (e) {
-      const proj = currentProject();
-      if (!proj) return;
+      const p = currentProject();
+      if (!p) return;
       e.layers.eachLayer(layer => {
-        const feat = proj.mapFeatures.find(f => f.id === layer._featId);
+        const feat = p.mapFeatures.find(f => f.id === layer._featId);
         if (feat) feat.geometry = layer.toGeoJSON().geometry;
       });
-      renderAll();
-      await saveDatabase(proj);
+      markTabsDirty('dashboard', 'map');
+      lastMainMapSig = '';
+      renderTabIfDirty(activeTab);
+      await saveDatabase(p);
       showToast('تم حفظ تعديلات الخريطة في السحابة');
     });
 
     mainMap.on(L.Draw.Event.DELETED, async function (e) {
-      const proj = currentProject();
-      if (!proj) return;
+      const p = currentProject();
+      if (!p) return;
       const deletedIds = [];
       e.layers.eachLayer(layer => { if (layer._featId) deletedIds.push(layer._featId); });
-      proj.mapFeatures = proj.mapFeatures.filter(f => !deletedIds.includes(f.id));
-      renderAll();
-      await saveDatabase(proj);
+      p.mapFeatures = p.mapFeatures.filter(f => !deletedIds.includes(f.id));
+      markTabsDirty('dashboard', 'map');
+      lastMainMapSig = '';
+      renderTabIfDirty(activeTab);
+      await saveDatabase(p);
       showToast('تم حذف العناصر المحددة من الخريطة');
     });
   }
-  populateFeaturesGroup(mainLayers.features, mainMap, true, !draggingFeatId);
+
+  const sig = getFeaturesSignature(proj, draggingFeatId || '');
+  if (sig !== lastMainMapSig) {
+    lastMainMapSig = sig;
+    populateFeaturesGroup(mainLayers.features, mainMap, true, !draggingFeatId);
+  }
 }
 
 function populateFeaturesGroup(group, mapObj, isEditable, shouldFit = true) {
@@ -3941,12 +4533,12 @@ function updateMapModeBanner() {
     let chosenType = document.getElementById('drawFeatureType').value;
     if (chosenType === 'trench') chosenType = 'handhole';
     const label = FEATURE_META[chosenType]?.label || 'نقطة';
-    txt.innerHTML = `<i class="fa-solid fa-hand-pointer"></i> وضع الإضافة السريعة مفعّل: المس/انقر على أي موقع في الخريطة لإضافة (<strong>${label}</strong>).`;
+    txt.innerHTML = `<i class="fa-solid fa-hand-pointer"></i> وضع الإضافة السريعة مفعّل: المس/انقر على أي موقع في الخريطة لإضافة (<strong>${escapeHtml(label)}</strong>).`;
     banner.classList.add('visible');
   } else if (draggingFeatId) {
     const proj = currentProject();
     const feat = proj?.mapFeatures.find(f => f.id === draggingFeatId);
-    txt.innerHTML = `<i class="fa-solid fa-up-down-left-right"></i> وضع تحريك النقطة مفعّل لـ (<strong>${feat ? feat.name : ''}</strong>): اسحب الدبوس البرتقالي إلى الموقع الجديد وسيُحفظ تلقائياً.`;
+    txt.innerHTML = `<i class="fa-solid fa-up-down-left-right"></i> وضع تحريك النقطة مفعّل لـ (<strong>${escapeHtml(feat ? feat.name : '')}</strong>): اسحب الدبوس البرتقالي إلى الموقع الجديد وسيُحفظ تلقائياً.`;
     banner.classList.add('visible');
   } else {
     banner.classList.remove('visible');
@@ -3957,17 +4549,16 @@ function toggleClickAddMode() {
   draggingFeatId = null;
   isClickAddMode = !isClickAddMode;
   updateMapModeBanner();
-  if (isClickAddMode) {
-    showToast('انقر على الخريطة لتحديد موقع النقطة الجديدة');
-  }
+  if (isClickAddMode) showToast('انقر على الخريطة لتحديد موقع النقطة الجديدة');
 }
 
 function cancelActiveMapModes() {
   isClickAddMode = false;
   draggingFeatId = null;
   updateMapModeBanner();
-  if (mainMap) {
-    populateFeaturesGroup(mainLayers.features, mainMap, true, false);
+  if (mainMap && mainLayers.features) {
+    lastMainMapSig = '';
+    initOrRefreshMainMap();
   }
 }
 
@@ -3976,24 +4567,21 @@ function enableSingleMarkerDrag(featId) {
   draggingFeatId = featId;
   if (mainMap) mainMap.closePopup();
   updateMapModeBanner();
-  populateFeaturesGroup(mainLayers.features, mainMap, true, false);
+  lastMainMapSig = '';
+  initOrRefreshMainMap();
   showToast('اسحب الدبوس المتوهج إلى الموقع الجديد ثم اتركه للحفظ');
 }
 
 function startLeafletEdit() {
   cancelActiveMapModes();
-  if (!mainMap || !drawControl) {
-    initOrRefreshMainMap();
-  }
+  if (!mainMap || !drawControl) initOrRefreshMainMap();
   try {
     const editBtn = document.querySelector('#tab-map .leaflet-draw-edit-edit');
     if (editBtn) {
       editBtn.click();
       showToast('اسحب نقاط المسار أو العلامات ثم اضغط حفظ (Save) في شريط الخريطة');
     }
-  } catch (e) {
-    console.warn(e);
-  }
+  } catch (e) { console.warn(e); }
 }
 
 function openAddCoordsModal() {
@@ -4008,8 +4596,8 @@ function openAddCoordsModal() {
     document.getElementById('ac_lat').value = c.lat.toFixed(6);
     document.getElementById('ac_lng').value = c.lng.toFixed(6);
   } else {
-    document.getElementById('ac_lat').value = '33.503000';
-    document.getElementById('ac_lng').value = '36.245000';
+    document.getElementById('ac_lat').value = '34.732400';
+    document.getElementById('ac_lng').value = '36.713700';
   }
   openModal('addCoordsModal');
 }
@@ -4026,9 +4614,7 @@ function fillCurrentGpsCoords() {
       document.getElementById('ac_lng').value = pos.coords.longitude.toFixed(6);
       showToast('تم التقاط الإحداثيات بنجاح');
     },
-    () => {
-      showToast('تعذر الوصول للموقع: تأكد من تفعيل GPS ومنح الإذن للمتصفح', 'error');
-    },
+    () => showToast('تعذر الوصول للموقع: تأكد من تفعيل GPS ومنح الإذن للمتصفح', 'error'),
     { enableHighAccuracy: true, timeout: 10000 }
   );
 }
@@ -4057,7 +4643,9 @@ async function saveAddCoordsModal() {
   });
 
   closeModal('addCoordsModal');
-  renderAll();
+  markTabsDirty('dashboard', 'map');
+  lastMainMapSig = '';
+  renderTabIfDirty(activeTab);
   if (mainMap) mainMap.setView([lat, lng], 17);
   await saveDatabase(proj);
   showToast('تمت إضافة النقطة إلى الخريطة وحفظها');
@@ -4080,6 +4668,7 @@ function zoomToFeature(featId) {
   mainLayers.features.eachLayer(lyr => {
     if (lyr._featId === featId && lyr.openPopup) lyr.openPopup();
   });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function toggleMapLayer(which, mode) {
@@ -4153,7 +4742,9 @@ function handleKmlUpload(event) {
         });
       });
 
-      renderAll();
+      markTabsDirty('dashboard', 'map');
+      lastMainMapSig = '';
+      renderTabIfDirty(activeTab);
       fitMapBounds();
       await saveDatabase(proj);
       showToast(`تم استيراد ${addedCount} عنصر من ملف KML وحفظه بنجاح`);
@@ -4271,20 +4862,22 @@ function renderMapFeaturesTable(proj) {
     }
     return `
       <tr>
-        <td><strong>${f.name}</strong></td>
-        <td><span class="badge" style="background:${meta.color}20; color:${meta.color};">${meta.label}</span></td>
-        <td>${f.geometry ? f.geometry.type : '-'}</td>
-        <td dir="ltr" style="text-align:right;">${info}</td>
-        <td>${f.notes || '-'}</td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-outline btn-sm" title="عرض على الخريطة" onclick="zoomToFeature('${f.id}')"><i class="fa-solid fa-crosshairs"></i></button>
-          ${isPoint ? `<button class="btn btn-outline btn-sm" title="تحريك الموقع بالخريطة" onclick="enableSingleMarkerDrag('${f.id}')"><i class="fa-solid fa-up-down-left-right"></i></button>` : ''}
-          <button class="btn btn-outline btn-sm" title="تعديل" onclick="openMapFeatureModal('${f.id}')"><i class="fa-solid fa-pen"></i></button>
-          <button class="btn btn-danger btn-sm" title="حذف" onclick="deleteMapFeature('${f.id}')"><i class="fa-solid fa-trash"></i></button>
+        <td data-label="الاسم / الرمز"><strong>${escapeHtml(f.name)}</strong></td>
+        <td data-label="النوع"><span class="badge" style="background:${meta.color}20; color:${meta.color};">${meta.label}</span></td>
+        <td data-label="الشكل الهندسي">${f.geometry ? escapeHtml(f.geometry.type) : '-'}</td>
+        <td data-label="الطول / الإحداثيات" dir="ltr" style="text-align:right;">${escapeHtml(info)}</td>
+        <td data-label="ملاحظات">${escapeHtml(f.notes || '-')}</td>
+        <td data-label="إجراءات" class="td-actions" style="white-space:nowrap;">
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-outline btn-sm" title="عرض على الخريطة" onclick="zoomToFeature('${f.id}')"><i class="fa-solid fa-crosshairs"></i></button>
+            ${isPoint ? `<button class="btn btn-outline btn-sm" title="تحريك الموقع بالخريطة" onclick="enableSingleMarkerDrag('${f.id}')"><i class="fa-solid fa-up-down-left-right"></i></button>` : ''}
+            <button class="btn btn-outline btn-sm" title="تعديل" onclick="openMapFeatureModal('${f.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-sm" title="حذف" onclick="deleteMapFeature('${f.id}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
         </td>
       </tr>
     `;
-  }).join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد عناصر مرسومة أو مستوردة على الخريطة</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="td-empty">لا توجد عناصر مرسومة أو مستوردة على الخريطة</td></tr>';
 }
 
 function openMapFeatureModal(featId) {
@@ -4326,7 +4919,9 @@ async function saveMapFeatureModal() {
     }
   }
   closeModal('mapFeatureModal');
-  renderAll();
+  markTabsDirty('dashboard', 'map');
+  lastMainMapSig = '';
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
   showToast('تم حفظ بيانات العنصر الجغرافي');
 }
@@ -4337,7 +4932,9 @@ async function deleteMapFeature(featId) {
   proj.mapFeatures = proj.mapFeatures.filter(f => f.id !== featId);
   if (draggingFeatId === featId) draggingFeatId = null;
   updateMapModeBanner();
-  renderAll();
+  markTabsDirty('dashboard', 'map');
+  lastMainMapSig = '';
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
   showToast('تم حذف العنصر الجغرافي');
 }
@@ -4348,46 +4945,52 @@ async function clearProjectMapFeatures() {
   if (!proj) return;
   proj.mapFeatures = [];
   cancelActiveMapModes();
-  renderAll();
+  markTabsDirty('dashboard', 'map');
+  lastMainMapSig = '';
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
   showToast('تم مسح عناصر الخريطة');
 }
 
 /* ============================================================================
-   10. ISSUES LOG & QA/QC OTDR LOG
+   11. ISSUES LOG & QA/QC OTDR LOG
    ============================================================================ */
 function renderLogsTables(proj) {
   document.getElementById('issuesTableBody').innerHTML = (proj.issues || []).map(iss => {
     const badgeCls = iss.status === 'تم الحل' ? 'badge-success' : iss.status === 'قيد المعالجة' ? 'badge-warning' : 'badge-danger';
     return `
       <tr>
-        <td style="white-space:nowrap;">${iss.date}</td>
-        <td><span class="badge badge-slate">${iss.category}</span></td>
-        <td>${iss.desc}</td>
-        <td><span class="badge ${badgeCls}">${iss.status}</span></td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-outline btn-sm" onclick="openIssueModal('${iss.id}')"><i class="fa-solid fa-pen"></i></button>
-          <button class="btn btn-danger btn-sm" onclick="deleteIssue('${iss.id}')"><i class="fa-solid fa-trash"></i></button>
+        <td data-label="التاريخ" style="white-space:nowrap;">${escapeHtml(iss.date)}</td>
+        <td data-label="التصنيف"><span class="badge badge-slate">${escapeHtml(iss.category)}</span></td>
+        <td data-label="الموقع / الوصف" class="td-full">${escapeHtml(iss.desc)}</td>
+        <td data-label="الحالة"><span class="badge ${badgeCls}">${escapeHtml(iss.status)}</span></td>
+        <td data-label="إجراء" class="td-actions" style="white-space:nowrap;">
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-outline btn-sm" onclick="openIssueModal('${iss.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="deleteIssue('${iss.id}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
         </td>
       </tr>
     `;
-  }).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد عوائق مسجلة</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="td-empty">لا توجد عوائق مسجلة</td></tr>';
 
   document.getElementById('otdrTableBody').innerHTML = (proj.otdrLogs || []).map(log => {
     const badgeCls = log.result === 'مطابق' ? 'badge-success' : 'badge-danger';
     return `
       <tr>
-        <td style="white-space:nowrap;">${log.date}</td>
-        <td><strong>${log.jointId}</strong><br/><span style="font-size:11px; color:var(--text-muted);">${log.notes || ''}</span></td>
-        <td><strong>${log.lossDb} dB</strong> <span style="font-size:11px; color:var(--text-muted);">(الحد ${log.maxDb})</span></td>
-        <td><span class="badge ${badgeCls}">${log.result}</span></td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-outline btn-sm" onclick="openOtdrModal('${log.id}')"><i class="fa-solid fa-pen"></i></button>
-          <button class="btn btn-danger btn-sm" onclick="deleteOtdr('${log.id}')"><i class="fa-solid fa-trash"></i></button>
+        <td data-label="التاريخ" style="white-space:nowrap;">${escapeHtml(log.date)}</td>
+        <td data-label="العلبة / الوصلة" class="td-full"><strong>${escapeHtml(log.jointId)}</strong><br/><span style="font-size:11px; color:var(--text-muted);">${escapeHtml(log.notes || '')}</span></td>
+        <td data-label="الفقد (dB)"><strong>${log.lossDb} dB</strong> <span style="font-size:11px; color:var(--text-muted);">(الحد ${log.maxDb})</span></td>
+        <td data-label="المطابقة"><span class="badge ${badgeCls}">${escapeHtml(log.result)}</span></td>
+        <td data-label="إجراء" class="td-actions" style="white-space:nowrap;">
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-outline btn-sm" onclick="openOtdrModal('${log.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="deleteOtdr('${log.id}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
         </td>
       </tr>
     `;
-  }).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد فحوصات OTDR مسجلة</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="td-empty">لا توجد فحوصات OTDR مسجلة</td></tr>';
 }
 
 function openIssueModal(id = null) {
@@ -4429,7 +5032,8 @@ async function saveIssueModal() {
     proj.issues.unshift(obj);
   }
   closeModal('issueModal');
-  renderAll();
+  markTabsDirty('logs');
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
   showToast('تم حفظ السجل');
 }
@@ -4438,7 +5042,8 @@ async function deleteIssue(id) {
   const proj = currentProject();
   if (!proj) return;
   proj.issues = proj.issues.filter(x => x.id !== id);
-  renderAll();
+  markTabsDirty('logs');
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
 }
 
@@ -4487,7 +5092,8 @@ async function saveOtdrModal() {
     proj.otdrLogs.unshift(obj);
   }
   closeModal('otdrModal');
-  renderAll();
+  markTabsDirty('logs');
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
   showToast('تم حفظ فحص OTDR');
 }
@@ -4496,12 +5102,13 @@ async function deleteOtdr(id) {
   const proj = currentProject();
   if (!proj) return;
   proj.otdrLogs = proj.otdrLogs.filter(x => x.id !== id);
-  renderAll();
+  markTabsDirty('logs');
+  renderTabIfDirty(activeTab);
   await saveDatabase(proj);
 }
 
 /* ============================================================================
-   11. MULTI-PROJECT MANAGEMENT (WITH endDate SYNC & AUTO WEEKS) & JSON BACKUP
+   12. MULTI-PROJECT MANAGEMENT & JSON BACKUP
    ============================================================================ */
 function renderProjectsTable() {
   const filtered = db.projects.filter(p => projectFilterStatus === 'all' || p.status === projectFilterStatus);
@@ -4515,21 +5122,23 @@ function renderProjectsTable() {
     const m = calculateProjectMetrics(p);
     return `
       <tr>
-        <td><strong>${p.code || '-'}</strong></td>
-        <td><strong>${p.name}</strong></td>
-        <td>${p.location || '-'}</td>
-        <td>${p.managerName || '-'}</td>
-        <td>${m.duration} يوم (${m.startDateStr} → ${m.expectedEndStr})</td>
-        <td><strong>${m.simpleAvgPct.toFixed(1)}%</strong></td>
-        <td>${statusMap[p.status] || ''}</td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-primary btn-sm" onclick="switchProject('${p.id}')"><i class="fa-solid fa-folder-open"></i> فتح</button>
-          <button class="btn btn-outline btn-sm" onclick="openProjectModal('${p.id}')"><i class="fa-solid fa-pen"></i></button>
-          <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')"><i class="fa-solid fa-trash"></i></button>
+        <td data-label="الرمز"><strong>${escapeHtml(p.code || '-')}</strong></td>
+        <td data-label="اسم المشروع" class="td-full"><strong>${escapeHtml(p.name)}</strong></td>
+        <td data-label="الموقع">${escapeHtml(p.location || '-')}</td>
+        <td data-label="مدير المشروع">${escapeHtml(p.managerName || '-')}</td>
+        <td data-label="المدة / النهاية">${m.duration} يوم (${m.startDateStr} → ${m.expectedEndStr})</td>
+        <td data-label="الإنجاز العام"><strong>${m.simpleAvgPct.toFixed(1)}%</strong>${p.officialProgressNote ? ` <span class="badge badge-warning">فعلي ${escapeHtml(p.officialProgressNote)}</span>` : ''}</td>
+        <td data-label="الحالة">${statusMap[p.status] || ''}</td>
+        <td data-label="إجراءات" class="td-actions" style="white-space:nowrap;">
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-primary btn-sm" onclick="switchProject('${p.id}')"><i class="fa-solid fa-folder-open"></i> فتح</button>
+            <button class="btn btn-outline btn-sm" onclick="openProjectModal('${p.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
         </td>
       </tr>
     `;
-  }).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد مشاريع مطابقة</td></tr>';
+  }).join('') || '<tr><td colspan="8" class="td-empty">لا توجد مشاريع مطابقة</td></tr>';
 }
 
 function filterProjects(status, btn) {
@@ -4628,7 +5237,7 @@ function removeCommitteeMemberTemp(idx) {
 function renderCommitteeChips() {
   document.getElementById('pm_committeeChips').innerHTML = tempCommitteeMembers.map((c, idx) => `
     <span class="chip">
-      ${c.name} (${c.role})
+      ${escapeHtml(c.name)} (${escapeHtml(c.role)})
       <button type="button" onclick="removeCommitteeMemberTemp(${idx})"><i class="fa-solid fa-xmark"></i></button>
     </span>
   `).join('');
@@ -4644,11 +5253,8 @@ async function saveProjectModal() {
   let endDate = document.getElementById('pm_endDate').value || addDaysISO(startDate, durationDays);
 
   const diff = diffDaysISO(startDate, endDate);
-  if (diff !== null && diff >= 1) {
-    durationDays = diff;
-  } else {
-    endDate = addDaysISO(startDate, durationDays);
-  }
+  if (diff !== null && diff >= 1) durationDays = diff;
+  else endDate = addDaysISO(startDate, durationDays);
 
   const fields = {
     name,
@@ -4713,7 +5319,8 @@ async function saveProjectModal() {
   }
 
   closeModal('projectModal');
-  renderAll();
+  markAllTabsDirty();
+  renderShellAndActiveTab();
   await saveDatabase(targetProject);
   showToast('تم حفظ المشروع في قاعدة البيانات السحابية بنجاح');
 }
@@ -4734,7 +5341,8 @@ async function deleteProject(id) {
       localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
     }
     setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
-    renderAll();
+    markAllTabsDirty();
+    renderShellAndActiveTab();
     showToast('تم حذف المشروع من Firestore بنجاح');
   } catch (err) {
     console.error('Firestore delete error:', err);
@@ -4747,6 +5355,7 @@ async function deleteProject(id) {
 }
 
 function exportFullDatabase() {
+  flushPendingSave();
   const exportPayload = {
     activeProjectId: db.activeProjectId,
     projects: db.projects
@@ -4782,7 +5391,8 @@ function importFullDatabase(event) {
         localStorage.setItem(ACTIVE_PROJECT_KEY, db.activeProjectId);
 
         setSyncStatus('connected', 'متصل بقاعدة البيانات السحابية');
-        renderAll();
+        markAllTabsDirty();
+        renderShellAndActiveTab();
         showToast('تم استيراد قاعدة البيانات ورفعها إلى Firestore بنجاح');
       } else {
         showToast('ملف JSON غير صالح', 'error');
@@ -4801,7 +5411,7 @@ function importFullDatabase(event) {
 }
 
 /* ============================================================================
-   12. PRINT OFFICIAL REPORT & EXPORT CSV / EXCEL
+   13. PRINT OFFICIAL REPORT & EXPORT CSV / EXCEL
    ============================================================================ */
 function printOfficialReport() {
   const proj = currentProject();
@@ -4815,8 +5425,8 @@ function printOfficialReport() {
   const rowsHtml = m.itemMetrics.map((it, idx) => `
     <tr>
       <td>${idx + 1}</td>
-      <td>${it.name}</td>
-      <td>${it.unit}</td>
+      <td>${escapeHtml(it.name)}</td>
+      <td>${escapeHtml(it.unit)}</td>
       <td>${it.qty}</td>
       <td>${it.prevDone.toFixed(2)}</td>
       <td>${it.currentWeekDone.toFixed(2)}</td>
@@ -4831,11 +5441,12 @@ function printOfficialReport() {
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:12px;">
         <div>
           <h2 style="margin:0; font-size:18px;">تقرير متابعة تنفيذ مشروع ألياف ضوئية (FTTH)</h2>
-          <p style="margin:2px 0; font-size:13px;"><strong>المشروع:</strong> ${proj.name} (${proj.code}) | <strong>الموقع:</strong> ${proj.location}</p>
+          <p style="margin:2px 0; font-size:13px;"><strong>المشروع:</strong> ${escapeHtml(proj.name)} (${escapeHtml(proj.code)}) | <strong>الموقع:</strong> ${escapeHtml(proj.location)}</p>
           <p style="margin:2px 0; font-size:12px;"><strong>بداية المشروع:</strong> ${m.startDateStr} | <strong>نهاية المشروع:</strong> ${m.expectedEndStr} (${m.duration} يوم)</p>
+          ${proj.docNumber ? `<p style="margin:2px 0; font-size:12px;"><strong>رقم الكتاب:</strong> ${escapeHtml(proj.docNumber)}</p>` : ''}
         </div>
         <div style="text-align:left; font-size:12px;">
-          <div><strong>الفترة:</strong> ${wkLabel}</div>
+          <div><strong>الفترة:</strong> ${escapeHtml(wkLabel)}</div>
           <div><strong>تاريخ الطباعة:</strong> ${todayISO()}</div>
         </div>
       </div>
@@ -4843,13 +5454,13 @@ function printOfficialReport() {
       <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; font-size:12px; background:#f8fafc; padding:10px; border:1px solid #cbd5e1;">
         <div><strong>الإنجاز الأسبوعي:</strong> +${m.weeklyProgressPct.toFixed(2)}%</div>
         <div><strong>الإنجاز الشهري:</strong> +${m.monthlyProgressPct.toFixed(2)}%</div>
-        <div><strong>الإنجاز العام:</strong> ${m.simpleAvgPct.toFixed(2)}%</div>
+        <div><strong>الإنجاز المحسوب:</strong> ${m.simpleAvgPct.toFixed(2)}% ${proj.officialProgressNote ? `(الفعلي المسجل: ${escapeHtml(proj.officialProgressNote)})` : ''}</div>
         <div><strong>الوقت المنقضي:</strong> ${m.elapsedDays} / ${m.duration} يوم (${m.timeElapsedPct.toFixed(1)}%)</div>
       </div>
 
       <p style="font-size:12px; margin-bottom:10px;">
-        <strong>مدير المشروع:</strong> ${proj.managerName || '-'} (${proj.managerPhone || '-'}) &nbsp;|&nbsp;
-        <strong>لجنة الإشراف:</strong> ${commStr}
+        <strong>مدير المشروع / الفرع:</strong> ${escapeHtml(proj.managerName || '-')} ${proj.managerPhone ? `(${escapeHtml(proj.managerPhone)})` : ''} &nbsp;|&nbsp;
+        <strong>لجنة الإشراف:</strong> ${escapeHtml(commStr)}
       </p>
 
       <table style="width:100%; border-collapse:collapse; margin-bottom:16px;" border="1">
@@ -4862,7 +5473,7 @@ function printOfficialReport() {
       </table>
 
       <div style="display:flex; justify-content:space-between; margin-top:26px; font-size:12px; text-align:center;">
-        <div>توقيع مدير المشروع<br/><br/>....................</div>
+        <div>توقيع مدير المشروع / الفرع<br/><br/>....................</div>
         <div>توقيع مشرف الأعمال المدنية<br/><br/>....................</div>
         <div>توقيع رئيس لجنة الإشراف<br/><br/>....................</div>
       </div>
@@ -4913,12 +5524,13 @@ function downloadFile(content, filename, mimeType) {
 }
 
 /* ============================================================================
-   13. EXPOSE FUNCTIONS TO GLOBAL WINDOW SCOPE (ES MODULE COMPATIBILITY)
+   14. EXPOSE FUNCTIONS TO GLOBAL WINDOW SCOPE (ES MODULE COMPATIBILITY)
    ============================================================================ */
 window.currentProject = currentProject;
 window.switchProject = switchProject;
 window.switchTab = switchTab;
 window.switchTabByName = switchTabByName;
+window.goBackNav = goBackNav;
 window.toggleSidebar = toggleSidebar;
 window.closeSidebar = closeSidebar;
 window.switchPillarTab = switchPillarTab;
@@ -4928,6 +5540,7 @@ window.openProjectModal = openProjectModal;
 window.syncProjectDates = syncProjectDates;
 window.saveProjectModal = saveProjectModal;
 window.deleteProject = deleteProject;
+window.importYanbuProjectQuick = importYanbuProjectQuick;
 window.filterProjects = filterProjects;
 window.addCommitteeMemberTemp = addCommitteeMemberTemp;
 window.removeCommitteeMemberTemp = removeCommitteeMemberTemp;
@@ -4972,7 +5585,7 @@ window.printOfficialReport = printOfficialReport;
 window.exportCSVReport = exportCSVReport;
 
 /* ============================================================================
-   14. INITIALIZATION
+   15. INITIALIZATION
    ============================================================================ */
 if (document.readyState === 'loading') {
   window.addEventListener('DOMContentLoaded', loadDatabase);
@@ -4982,4 +5595,3 @@ if (document.readyState === 'loading') {
 </script>
 </body>
 </html>
-```
