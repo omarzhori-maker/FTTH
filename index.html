@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -505,6 +506,10 @@
     .kpi-card.amber::before { background: var(--warning); }
     .kpi-card.red::before { background: var(--danger); }
     .kpi-card.navy::before { background: var(--navy-800); }
+    .kpi-card.featured {
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      border-color: #bae6fd;
+    }
 
     .kpi-top {
       display: flex;
@@ -537,6 +542,14 @@
     .kpi-card.amber .kpi-icon { background: var(--warning-bg); color: var(--warning); }
     .kpi-card.red .kpi-icon { background: var(--danger-bg); color: var(--danger); }
 
+    .kpi-value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .kpi-value {
       font-size: 25px;
       font-weight: 800;
@@ -550,7 +563,57 @@
       margin-top: 6px;
     }
 
-    /* Lightweight Progress Summary Pills (Zero Chart.js) */
+    .kpi-quick-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #bae6fd;
+      background: #fff;
+      color: var(--sky-600);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .kpi-quick-edit-btn:hover {
+      background: var(--sky-600);
+      color: #fff;
+      border-color: var(--sky-600);
+    }
+
+    .periodic-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .periodic-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .periodic-box .p-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .periodic-box .p-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy-800);
+      line-height: 1.3;
+    }
+
+    /* Lightweight Progress Summary Pills */
     .summary-stats-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -579,6 +642,41 @@
       font-size: 18px;
       font-weight: 800;
       color: var(--navy-800);
+    }
+
+    .dash-summary-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .dash-sort-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dash-sort-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-700);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dash-sort-btn.active {
+      background: var(--navy-800);
+      color: #fff;
+      border-color: var(--navy-800);
     }
 
     .dash-top-items {
@@ -1104,7 +1202,6 @@
       color: var(--sky-600);
     }
 
-    .bottom-nav-btn.active::top,
     .bottom-nav-btn.active::before {
       content: '';
       position: absolute;
@@ -1538,7 +1635,7 @@
           <div class="grid-3" id="governanceSummary" style="margin-bottom:0;"></div>
         </div>
 
-        <!-- Lightweight Text/Numeric BOQ Progress Summary (No Charts) -->
+        <!-- Lightweight Text/Numeric BOQ Progress Summary -->
         <div class="card">
           <div class="card-header">
             <div class="card-title"><i class="fa-solid fa-bars-progress"></i> ملخص حالة البنود وتقدم التنفيذ</div>
@@ -2036,7 +2133,7 @@
                   <th>الموقع</th>
                   <th>مدير المشروع</th>
                   <th>المدة / تاريخ النهاية</th>
-                  <th>الإنجاز العام</th>
+                  <th>الإنجاز الحقيقي / المحسوب</th>
                   <th>الحالة</th>
                   <th>إجراءات</th>
                 </tr>
@@ -2080,6 +2177,33 @@
 
 <!-- ==================== MODALS ==================== -->
 
+<!-- Quick Edit Actual Progress Modal -->
+<div class="modal-backdrop" id="actualProgressModal">
+  <div class="modal-dialog" style="max-width:440px;">
+    <div class="modal-header">
+      <h3>تحديث نسبة الإنجاز الحقيقي (%)</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('actualProgressModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="ap_value">نسبة الإنجاز الحقيقي الميداني / المعتمد (%)</label>
+        <input type="number" id="ap_value" class="form-control" min="0" max="100" step="0.1" inputmode="decimal" placeholder="مثال: 55.5" />
+      </div>
+      <div class="form-group">
+        <label for="ap_updatedAt">تاريخ التحديث</label>
+        <input type="date" id="ap_updatedAt" class="form-control" />
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+        <i class="fa-solid fa-circle-info"></i> اترك الحقل فارغاً للاعتماد على النسبة المحسوبة تلقائياً من جدول البنود (BOQ) عند مقارنة الجدول الزمني.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('actualProgressModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveQuickActualProgress()"><i class="fa-solid fa-check"></i> حفظ التحديث</button>
+    </div>
+  </div>
+</div>
+
 <!-- Project Modal -->
 <div class="modal-backdrop" id="projectModal">
   <div class="modal-dialog">
@@ -2109,6 +2233,10 @@
             <option value="completed">منجز</option>
             <option value="archived">مؤرشف</option>
           </select>
+        </div>
+        <div class="form-group">
+          <label>نسبة الإنجاز الحقيقي (%) (اختياري)</label>
+          <input type="number" id="pm_actualProgress" class="form-control" min="0" max="100" step="0.1" inputmode="decimal" placeholder="مثال: 55.5" />
         </div>
         <div class="form-group">
           <label>اسم مدير المشروع / الفرع</label>
@@ -2422,7 +2550,7 @@
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
-<!-- External Libraries (Chart.js removed for fast performance) -->
+<!-- External Libraries -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
@@ -2539,6 +2667,7 @@ let db = {
 };
 
 let activeTab = 'dashboard';
+let dashSummaryFilter = 'top'; // 'top' | 'critical' | 'inprogress'
 const dirtyTabs = {
   dashboard: true,
   pillars: true,
@@ -2734,6 +2863,21 @@ function escapeHtml(str) {
   }[m]));
 }
 
+function parseActualProgressValue(val) {
+  if (val === null || val === undefined || val === '') return null;
+  const cleaned = String(val).replace('%', '').trim();
+  if (!cleaned) return null;
+  const num = parseFloat(cleaned);
+  if (isNaN(num)) return null;
+  return Math.max(0, Math.min(100, num));
+}
+
+function formatPct(num, decimals = 1) {
+  const val = Number(num);
+  if (isNaN(val)) return '0.0';
+  return val.toFixed(decimals);
+}
+
 function createDefaultPillars() {
   return {
     p1: {
@@ -2800,7 +2944,6 @@ function createYanbuHomsProject() {
   }));
 
   const weeks = generateProjectWeeksByMonth(startDate, endDate, []);
-  // الأسبوع الموافق لتاريخ التقرير الأربعاء 2026-12-09
   let reportWeek = weeks.find(w => w.startDate <= '2026-12-09' && w.endDate >= '2026-12-09') || weeks[0];
   if (reportWeek) {
     reportWeek.endDate = '2026-12-09';
@@ -2898,11 +3041,13 @@ function createYanbuHomsProject() {
     id: projId,
     code: YANBU_CODE,
     docNumber: '4/6/103/584',
+    actualProgress: 55,
+    actualProgressUpdatedAt: '2026-12-09',
     officialProgressNote: '55%',
     reportDate: '2026-12-09',
     name: 'تخديم شارع الينبوع بخدمة FTTH',
     location: 'فرع اتصالات حمص - شارع الينبوع (الشركة السورية للاتصالات)',
-    description: 'مشروع تخديم شارع الينبوع بخدمة FTTH - كتاب رقم 4/6/103/584 بتاريخ 2026-12-09 (الأربعاء) | نسبة الإنجاز الفعلية المسجلة على التقرير: 55%',
+    description: 'مشروع تخديم شارع الينبوع بخدمة FTTH - كتاب رقم 4/6/103/584 بتاريخ 2026-12-09 (الأربعاء) | نسبة الإنجاز الحقيقية المسجلة على التقرير: 55%',
     status: 'active',
     managerName: 'م. أسامة عوض (مدير فرع اتصالات حمص)',
     managerPhone: '',
@@ -2924,7 +3069,7 @@ function createYanbuHomsProject() {
         id: uid('iss'),
         date: '2026-12-09',
         category: 'ملاحظة لجنة الإشراف',
-        desc: 'التقرير الأسبوعي المعتمد رقم 4/6/103/584 بتاريخ 2026/12/9 - نسبة الإنجاز الفعلية المسجلة على التقرير: 55%.',
+        desc: 'التقرير الأسبوعي المعتمد رقم 4/6/103/584 بتاريخ 2026/12/9 - نسبة الإنجاز الحقيقية المسجلة على التقرير: 55%.',
         status: 'قيد المعالجة'
       }
     ],
@@ -2942,6 +3087,9 @@ function createSampleDatabase() {
 
 function serializeProjectForFirestore(proj) {
   const clone = JSON.parse(JSON.stringify(proj));
+  if (clone.actualProgress === undefined) clone.actualProgress = null;
+  if (clone.actualProgressUpdatedAt === undefined) clone.actualProgressUpdatedAt = null;
+
   if (Array.isArray(clone.mapFeatures)) {
     clone.mapFeatures = clone.mapFeatures.map(f => ({
       id: f.id || uid('feat'),
@@ -2972,6 +3120,16 @@ function normalizeProjectDatesAndWeeks(proj) {
   proj.startDate = proj.startDate || start;
   proj.durationDays = duration;
   proj.endDate = end;
+
+  // مزامنة وتوافق actualProgress مع officialProgressNote
+  const parsedActual = parseActualProgressValue(proj.actualProgress);
+  if (parsedActual !== null) {
+    proj.actualProgress = parsedActual;
+    proj.officialProgressNote = `${parsedActual}%`;
+  } else {
+    const fromNote = parseActualProgressValue(proj.officialProgressNote);
+    proj.actualProgress = fromNote;
+  }
 
   proj.weeklyReports = (Array.isArray(proj.weeklyReports) ? proj.weeklyReports : []).map(wk => {
     const wEnd = wk.endDate || wk.date || todayISO();
@@ -3150,7 +3308,6 @@ async function loadDatabase() {
         snapshot.docs.map(d => deserializeProjectFromFirestore({ ...d.data(), id: d.id }))
       );
 
-      // إضافة مشروع شارع الينبوع تلقائياً لمرة واحدة إذا لم يكن موجوداً في Firestore
       const hasYanbu = db.projects.some(p => p.code === YANBU_CODE || p.id === 'proj_yanbu_homs_2026');
       if (!hasYanbu && !localStorage.getItem(YANBU_SEEDED_KEY)) {
         const yanbu = createYanbuHomsProject();
@@ -3179,7 +3336,6 @@ async function loadDatabase() {
     unsubscribeProjects = onSnapshot(
       projectsCol,
       (liveSnapshot) => {
-        // تجنب مسح إدخال المستخدم النشط أثناء الـ Debounce
         if (pendingSaveTimer && Date.now() - lastLocalSaveAt < 2500) {
           return;
         }
@@ -3357,7 +3513,14 @@ function calculateProjectMetrics(project) {
   const elapsedDays = Math.max(0, Math.min(duration, elapsedRaw));
   const remainingDays = Math.max(0, duration - elapsedDays);
   const timeElapsedPct = Math.min(100, Math.max(0, (elapsedRaw / duration) * 100));
-  const isDelayed = (project.status === 'active') && (timeElapsedPct - simpleAvgPct > 5);
+
+  // نسبة الإنجاز الحقيقي (المدخلة) وتحديد المرجع المعتمد للمقارنة الزمنية
+  const actualProgress = parseActualProgressValue(project.actualProgress ?? project.officialProgressNote);
+  const hasActualProgress = actualProgress !== null;
+  const effectiveProgressPct = hasActualProgress ? actualProgress : simpleAvgPct;
+  const progressSourceLabel = hasActualProgress ? 'نسبة الإنجاز الحقيقي المعتمد' : 'نسبة الإنجاز المحسوب من البنود (BOQ)';
+  const scheduleDiff = effectiveProgressPct - timeElapsedPct;
+  const isDelayed = (project.status === 'active') && (timeElapsedPct - effectiveProgressPct > 5);
 
   return {
     itemMetrics,
@@ -3365,6 +3528,11 @@ function calculateProjectMetrics(project) {
     weightedAvgPct,
     weeklyProgressPct,
     monthlyProgressPct,
+    actualProgress,
+    hasActualProgress,
+    effectiveProgressPct,
+    progressSourceLabel,
+    scheduleDiff,
     activeWeek,
     activeMonth,
     startDateStr: startStr,
@@ -3526,7 +3694,6 @@ window.addEventListener('popstate', (event) => {
   try {
     const state = event.state || {};
 
-    // 1. إغلاق أي نافذة منبثقة مفتوحة إذا لم تعد هي الحالة النشطة
     const openModalId = getOpenModalId();
     if (openModalId && state.modal !== openModalId) {
       closeModal(openModalId, true);
@@ -3534,14 +3701,12 @@ window.addEventListener('popstate', (event) => {
       return;
     }
 
-    // 2. إغلاق القائمة الجانبية إذا كانت مفتوحة
     if (isSidebarOpen() && !state.sidebar) {
       closeSidebar(true);
       updateBackButtonState();
       return;
     }
 
-    // 3. العودة إلى التبويب الموجود في الحالة
     const targetTab = state.tab || (tabHistory.length > 1 ? (tabHistory.pop(), tabHistory[tabHistory.length - 1]) : 'dashboard');
     if (targetTab && targetTab !== activeTab) {
       if (tabHistory.length > 1 && tabHistory[tabHistory.length - 2] === targetTab) {
@@ -3557,7 +3722,6 @@ window.addEventListener('popstate', (event) => {
   }
 });
 
-// تهيئة الحالة الأولية في سجل المتصفح
 try {
   history.replaceState({ tab: 'dashboard', modal: null, sidebar: false }, '', '#dashboard');
 } catch (_) {}
@@ -3654,71 +3818,253 @@ function renderTopbar(proj) {
 }
 
 /* ============================================================================
-   6. DASHBOARD RENDERING (LIGHTWEIGHT - ZERO CHARTS)
+   6. DASHBOARD RENDERING & QUICK ACTUAL PROGRESS MODAL
    ============================================================================ */
+function openActualProgressModal() {
+  const proj = currentProject();
+  if (!proj) return;
+  const parsed = parseActualProgressValue(proj.actualProgress ?? proj.officialProgressNote);
+  document.getElementById('ap_value').value = parsed !== null ? parsed : '';
+  document.getElementById('ap_updatedAt').value = proj.actualProgressUpdatedAt || todayISO();
+  openModal('actualProgressModal');
+}
+
+async function saveQuickActualProgress() {
+  const proj = currentProject();
+  if (!proj) return;
+  const rawVal = document.getElementById('ap_value').value.trim();
+  const updatedAt = document.getElementById('ap_updatedAt').value || todayISO();
+
+  if (rawVal === '') {
+    proj.actualProgress = null;
+    proj.actualProgressUpdatedAt = null;
+    proj.officialProgressNote = '';
+  } else {
+    const num = parseFloat(rawVal);
+    if (isNaN(num) || num < 0 || num > 100) {
+      showToast('يرجى إدخال نسبة صحيحة بين 0 و 100', 'error');
+      return;
+    }
+    const cleanVal = Math.round(num * 100) / 100;
+    proj.actualProgress = cleanVal;
+    proj.actualProgressUpdatedAt = updatedAt;
+    proj.officialProgressNote = `${cleanVal}%`;
+  }
+
+  closeModal('actualProgressModal');
+  markTabsDirty('dashboard', 'projects');
+  renderTabIfDirty(activeTab);
+  await saveDatabase(proj);
+  showToast('تم تحديث نسبة الإنجاز الحقيقي وحفظها في السحابة');
+}
+
+function setDashSummaryFilter(filterMode) {
+  dashSummaryFilter = filterMode;
+  const proj = currentProject();
+  if (!proj) return;
+  renderDashboardProgressSummary(proj, calculateProjectMetrics(proj));
+}
+
+function renderDashboardProgressSummary(proj, m) {
+  const completedCount = m.itemMetrics.filter(it => it.pct >= 100).length;
+  const inProgressCount = m.itemMetrics.filter(it => it.pct > 0 && it.pct < 100).length;
+  const notStartedCount = m.itemMetrics.filter(it => it.pct <= 0).length;
+
+  let filteredItems = [];
+  let sectionTitle = '';
+
+  if (dashSummaryFilter === 'critical') {
+    filteredItems = [...m.itemMetrics]
+      .filter(it => it.pct < 100)
+      .sort((a, b) => a.pct - b.pct)
+      .slice(0, 6);
+    sectionTitle = 'البنود الحرجة والأقل إنجازاً (تحتاج متابعة):';
+  } else if (dashSummaryFilter === 'inprogress') {
+    filteredItems = [...m.itemMetrics]
+      .filter(it => it.pct > 0 && it.pct < 100)
+      .sort((a, b) => b.pct - a.pct)
+      .slice(0, 6);
+    sectionTitle = 'البنود قيد التنفيذ حالياً:';
+  } else {
+    filteredItems = [...m.itemMetrics]
+      .filter(it => it.pct > 0)
+      .sort((a, b) => b.pct - a.pct)
+      .slice(0, 6);
+    sectionTitle = 'أبرز البنود الأعلى إنجازاً حالياً:';
+  }
+
+  const pillsHtml = filteredItems.length
+    ? filteredItems.map((it) => {
+        const badgeCls = it.pct >= 80 ? 'badge-success' : it.pct > 0 ? 'badge-sky' : 'badge-danger';
+        const barCls = it.pct >= 80 ? 'success' : it.pct === 0 ? 'danger' : '';
+        return `
+          <div class="dash-item-pill">
+            <div class="dash-item-pill-top">
+              <span class="dash-item-pill-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</span>
+              <span class="badge ${badgeCls}">${formatPct(it.pct, 1)}%</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted);">
+              المنجز: <strong>${Number(it.totalDone.toFixed(1))}</strong> / ${Number(it.qty)} ${escapeHtml(it.unit)}
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill ${barCls}" style="width:${Math.min(100, it.pct)}%"></div></div>
+          </div>
+        `;
+      }).join('')
+    : '<div style="color:var(--text-muted); font-size:13px;">لا توجد بنود مطابقة لهذا التصنيف حالياً.</div>';
+
+  document.getElementById('dashboardProgressSummary').innerHTML = `
+    <div class="summary-stats-row">
+      <div class="summary-stat-box">
+        <span class="lbl">إجمالي البنود</span>
+        <span class="val">${m.itemMetrics.length}</span>
+      </div>
+      <div class="summary-stat-box" style="border-color:#86efac; background:#f0fdf4;">
+        <span class="lbl">بنود مكتملة (100%)</span>
+        <span class="val" style="color:var(--success);">${completedCount}</span>
+      </div>
+      <div class="summary-stat-box" style="border-color:#bae6fd; background:#f0f9ff;">
+        <span class="lbl">بنود قيد التنفيذ</span>
+        <span class="val" style="color:var(--sky-600);">${inProgressCount}</span>
+      </div>
+      <div class="summary-stat-box">
+        <span class="lbl">بنود لم تبدأ (0%)</span>
+        <span class="val" style="color:var(--text-muted);">${notStartedCount}</span>
+      </div>
+    </div>
+    <div class="dash-summary-toolbar">
+      <div style="font-size:12.5px; font-weight:700; color:var(--navy-700);">${sectionTitle}</div>
+      <div class="dash-sort-pills">
+        <button type="button" class="dash-sort-btn ${dashSummaryFilter === 'top' ? 'active' : ''}" onclick="setDashSummaryFilter('top')">الأعلى إنجازاً</button>
+        <button type="button" class="dash-sort-btn ${dashSummaryFilter === 'inprogress' ? 'active' : ''}" onclick="setDashSummaryFilter('inprogress')">قيد التنفيذ</button>
+        <button type="button" class="dash-sort-btn ${dashSummaryFilter === 'critical' ? 'active' : ''}" onclick="setDashSummaryFilter('critical')">الحرجة والأقل إنجازاً</button>
+      </div>
+    </div>
+    <div class="dash-top-items">${pillsHtml}</div>
+  `;
+}
+
 function renderDashboard(proj, m) {
+  // 1. تنبيه الجدول الزمني (يقارن الإنجاز الحقيقي إن وجد، وإلا المحسوب من البنود)
   const alertDiv = document.getElementById('timelineAlertBanner');
   if (m.isDelayed) {
+    const gap = Math.abs(m.scheduleDiff);
     alertDiv.innerHTML = `
       <div class="alert-banner alert-danger">
-        <span><i class="fa-solid fa-triangle-exclamation"></i> تنبيه تأخر زمني: نسبة انقضاء الوقت (${m.timeElapsedPct.toFixed(1)}%) تتجاوز نسبة الإنجاز العام (${m.simpleAvgPct.toFixed(1)}%) بفارق ${(m.timeElapsedPct - m.simpleAvgPct).toFixed(1)}%!</span>
+        <span><i class="fa-solid fa-triangle-exclamation"></i> تنبيه تأخر زمني (استناداً إلى ${m.progressSourceLabel}): نسبة انقضاء الوقت (${formatPct(m.timeElapsedPct, 1)}%) تتجاوز نسبة الإنجاز (${formatPct(m.effectiveProgressPct, 1)}%) بفارق ${formatPct(gap, 1)}%!</span>
         <span class="badge badge-danger">متأخر عن الجدول</span>
       </div>`;
   } else {
+    const aheadDiff = m.scheduleDiff;
+    const statusWord = aheadDiff >= 2 ? 'سابق للخطة' : 'ضمن الخطة الزمنية';
     alertDiv.innerHTML = `
       <div class="alert-banner alert-success">
-        <span><i class="fa-solid fa-circle-check"></i> حالة الجدول الزمني منتظمة: الإنجاز العام المحسوب (${m.simpleAvgPct.toFixed(1)}%) متوافق مع المدة المنقضية (${m.timeElapsedPct.toFixed(1)}%).</span>
-        <span class="badge badge-success">ضمن الخطة الزمنية</span>
+        <span><i class="fa-solid fa-circle-check"></i> حالة الجدول الزمني منتظمة (استناداً إلى ${m.progressSourceLabel}): الإنجاز (${formatPct(m.effectiveProgressPct, 1)}%) متوافق مع المدة المنقضية (${formatPct(m.timeElapsedPct, 1)}%).</span>
+        <span class="badge badge-success">${statusWord}</span>
       </div>`;
   }
 
-  const wkLabel = m.activeWeek
-    ? `الأسبوع ${m.activeWeek.number} (${m.activeWeek.startDate} → ${m.activeWeek.endDate})`
-    : 'لا يوجد أسبوع';
+  // 2. كرت الإنجاز الحقيقي (الميداني / المعتمد)
+  let actualCardClass = 'featured';
+  let actualBarClass = '';
+  let actualStatusBadge = '<span class="badge badge-slate">غير مدخل بعد</span>';
+  if (m.hasActualProgress) {
+    if (m.scheduleDiff >= 2) {
+      actualCardClass = 'featured green';
+      actualBarClass = 'success';
+      actualStatusBadge = `<span class="badge badge-success">سابق للخطة (+${formatPct(m.scheduleDiff, 1)}%)</span>`;
+    } else if (m.scheduleDiff < -5) {
+      actualCardClass = 'featured red';
+      actualBarClass = 'danger';
+      actualStatusBadge = `<span class="badge badge-danger">متأخر (${formatPct(m.scheduleDiff, 1)}%)</span>`;
+    } else {
+      actualCardClass = 'featured';
+      actualBarClass = '';
+      actualStatusBadge = `<span class="badge badge-sky">مطابق للخطة (${m.scheduleDiff >= 0 ? '+' : ''}${formatPct(m.scheduleDiff, 1)}%)</span>`;
+    }
+  }
 
-  const officialNoteHtml = proj.officialProgressNote
-    ? `<span class="badge badge-warning" style="margin-top:6px;">الإنجاز الفعلي المسجل بالتقرير: ${escapeHtml(proj.officialProgressNote)}</span>`
-    : '';
+  const actualValueDisplay = m.hasActualProgress ? `${formatPct(m.actualProgress, 1)}%` : '—';
+  const actualBarWidth = m.hasActualProgress ? Math.min(100, m.actualProgress) : 0;
+  const actualUpdatedText = proj.actualProgressUpdatedAt
+    ? `آخر تحديث: <strong>${escapeHtml(proj.actualProgressUpdatedAt)}</strong>`
+    : (m.hasActualProgress ? 'نسبة معتمدة يدوياً' : 'يُعتمد حالياً على جدول البنود (BOQ)');
 
+  // 3. بيانات الكرت الدوري (الأسبوعي والشهري)
+  const wkRangeText = m.activeWeek
+    ? `أسبوع ${m.activeWeek.number} (${m.activeWeek.startDate} → ${m.activeWeek.endDate})`
+    : 'لا يوجد أسبوع نشط';
+
+  // 4. عرض الكروت الأربعة بترتيب منطقي وموحد
   document.getElementById('kpiGrid').innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <span class="kpi-label">نسبة الإنجاز الأسبوعي</span>
-        <div class="kpi-icon"><i class="fa-solid fa-calendar-week"></i></div>
+    <!-- 1. الإنجاز الحقيقي (الميداني/المعتمد) -->
+    <div class="kpi-card ${actualCardClass}">
+      <div>
+        <div class="kpi-top">
+          <span class="kpi-label">1. الإنجاز الحقيقي (الميداني/المعتمد)</span>
+          <div class="kpi-icon"><i class="fa-solid fa-bullseye"></i></div>
+        </div>
+        <div class="kpi-value-row">
+          <div class="kpi-value">${actualValueDisplay}</div>
+          <button type="button" class="kpi-quick-edit-btn" onclick="openActualProgressModal()" title="تعديل سريع لنسبة الإنجاز الحقيقي">
+            <i class="fa-solid fa-pen"></i> تعديل سريع
+          </button>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill ${actualBarClass}" style="width:${actualBarWidth}%"></div></div>
       </div>
-      <div class="kpi-value">+${m.weeklyProgressPct.toFixed(2)}%</div>
-      <div class="kpi-sub">${escapeHtml(wkLabel)}</div>
+      <div class="kpi-sub" style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px;">
+        <span>${actualUpdatedText}</span>
+        ${actualStatusBadge}
+      </div>
     </div>
 
-    <div class="kpi-card green">
-      <div class="kpi-top">
-        <span class="kpi-label">نسبة الإنجاز الشهري (${escapeHtml(m.activeMonth)})</span>
-        <div class="kpi-icon"><i class="fa-solid fa-calendar-check"></i></div>
-      </div>
-      <div class="kpi-value">+${m.monthlyProgressPct.toFixed(2)}%</div>
-      <div class="kpi-sub">تجميع الأسابيع المسجلة خلال ${escapeHtml(m.activeMonth)}</div>
-    </div>
-
+    <!-- 2. الإنجاز المحسوب من جدول البنود (BOQ) -->
     <div class="kpi-card navy">
-      <div class="kpi-top">
-        <span class="kpi-label">نسبة الإنجاز العام للمشروع</span>
-        <div class="kpi-icon"><i class="fa-solid fa-gauge-high"></i></div>
+      <div>
+        <div class="kpi-top">
+          <span class="kpi-label">2. الإنجاز المحسوب من البنود (BOQ)</span>
+          <div class="kpi-icon"><i class="fa-solid fa-list-check"></i></div>
+        </div>
+        <div class="kpi-value">${formatPct(m.simpleAvgPct, 1)}%</div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${Math.min(100, m.simpleAvgPct)}%"></div></div>
       </div>
-      <div class="kpi-value">${m.simpleAvgPct.toFixed(2)}%</div>
-      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${Math.min(100, m.simpleAvgPct)}%"></div></div>
       <div class="kpi-sub">
-        المتوسط البسيط للبنود | المرجح: <strong>${m.weightedAvgPct.toFixed(2)}%</strong>
+        المتوسط البسيط للبنود | المرجح بالمدة: <strong>${formatPct(m.weightedAvgPct, 1)}%</strong>
       </div>
-      ${officialNoteHtml}
     </div>
 
-    <div class="kpi-card ${m.isDelayed ? 'red' : 'amber'}">
-      <div class="kpi-top">
-        <span class="kpi-label">الجدول الزمني (${m.duration} يوم)</span>
-        <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+    <!-- 3. الإنجاز الدوري (الأسبوعي والشهري) -->
+    <div class="kpi-card green">
+      <div>
+        <div class="kpi-top">
+          <span class="kpi-label">3. الإنجاز الدوري (الأسبوعي والشهري)</span>
+          <div class="kpi-icon"><i class="fa-solid fa-calendar-week"></i></div>
+        </div>
+        <div class="periodic-split">
+          <div class="periodic-box">
+            <div class="p-lbl">الأسبوعي</div>
+            <div class="p-val" style="color:var(--sky-600);">+${formatPct(m.weeklyProgressPct, 1)}%</div>
+          </div>
+          <div class="periodic-box">
+            <div class="p-lbl">الشهري</div>
+            <div class="p-val" style="color:var(--success);">+${formatPct(m.monthlyProgressPct, 1)}%</div>
+          </div>
+        </div>
       </div>
-      <div class="kpi-value">${m.timeElapsedPct.toFixed(1)}%</div>
-      <div class="progress-bar-wrap"><div class="progress-bar-fill ${m.isDelayed ? 'danger' : 'warning'}" style="width:${Math.min(100, m.timeElapsedPct)}%"></div></div>
+      <div class="kpi-sub">
+        ${escapeHtml(wkRangeText)} | ${escapeHtml(m.activeMonth)}
+      </div>
+    </div>
+
+    <!-- 4. الجدول الزمني -->
+    <div class="kpi-card ${m.isDelayed ? 'red' : 'amber'}">
+      <div>
+        <div class="kpi-top">
+          <span class="kpi-label">4. الجدول الزمني (${m.duration} يوم)</span>
+          <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+        </div>
+        <div class="kpi-value">${formatPct(m.timeElapsedPct, 1)}%</div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill ${m.isDelayed ? 'danger' : 'warning'}" style="width:${Math.min(100, m.timeElapsedPct)}%"></div></div>
+      </div>
       <div class="kpi-sub">منقضي: <strong>${m.elapsedDays}</strong> يوم | متبقي: <strong>${m.remainingDays}</strong> يوم | ينتهي: <strong>${m.expectedEndStr}</strong></div>
     </div>
   `;
@@ -3746,52 +4092,7 @@ function renderDashboard(proj, m) {
     </div>
   `;
 
-  // Lightweight HTML Progress Summary (Replaces Chart.js)
-  const completedCount = m.itemMetrics.filter(it => it.pct >= 100).length;
-  const inProgressCount = m.itemMetrics.filter(it => it.pct > 0 && it.pct < 100).length;
-  const notStartedCount = m.itemMetrics.filter(it => it.pct <= 0).length;
-  const activeTopItems = [...m.itemMetrics]
-    .filter(it => it.pct > 0)
-    .sort((a, b) => b.pct - a.pct)
-    .slice(0, 6);
-
-  const pillsHtml = activeTopItems.length
-    ? activeTopItems.map((it) => `
-        <div class="dash-item-pill">
-          <div class="dash-item-pill-top">
-            <span class="dash-item-pill-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</span>
-            <span class="badge ${it.pct >= 80 ? 'badge-success' : 'badge-sky'}">${it.pct.toFixed(1)}%</span>
-          </div>
-          <div style="font-size:11.5px; color:var(--text-muted);">
-            المنجز: <strong>${Number(it.totalDone.toFixed(2))}</strong> / ${Number(it.qty)} ${escapeHtml(it.unit)}
-          </div>
-          <div class="progress-bar-wrap"><div class="progress-bar-fill ${it.pct >= 80 ? 'success' : ''}" style="width:${Math.min(100, it.pct)}%"></div></div>
-        </div>
-      `).join('')
-    : '<div style="color:var(--text-muted); font-size:13px;">لم يتم تسجيل كميات منجزة بعد.</div>';
-
-  document.getElementById('dashboardProgressSummary').innerHTML = `
-    <div class="summary-stats-row">
-      <div class="summary-stat-box">
-        <span class="lbl">إجمالي البنود</span>
-        <span class="val">${m.itemMetrics.length}</span>
-      </div>
-      <div class="summary-stat-box" style="border-color:#86efac; background:#f0fdf4;">
-        <span class="lbl">بنود مكتملة (100%)</span>
-        <span class="val" style="color:var(--success);">${completedCount}</span>
-      </div>
-      <div class="summary-stat-box" style="border-color:#bae6fd; background:#f0f9ff;">
-        <span class="lbl">بنود قيد التنفيذ</span>
-        <span class="val" style="color:var(--sky-600);">${inProgressCount}</span>
-      </div>
-      <div class="summary-stat-box">
-        <span class="lbl">بنود لم تبدأ (0%)</span>
-        <span class="val" style="color:var(--text-muted);">${notStartedCount}</span>
-      </div>
-    </div>
-    <div style="font-size:12.5px; font-weight:700; color:var(--navy-700); margin-bottom:8px;">أبرز البنود المنجزة حالياً:</div>
-    <div class="dash-top-items">${pillsHtml}</div>
-  `;
+  renderDashboardProgressSummary(proj, m);
 }
 
 /* ============================================================================
@@ -3898,7 +4199,6 @@ async function savePillars(immediate = true) {
   }
 }
 
-// Debounced auto-save on pillars input
 document.getElementById('tab-pillars')?.addEventListener('input', () => {
   savePillars(false);
 });
@@ -4066,9 +4366,10 @@ function renderWeeklyBadgesAndMonthlySummary(proj, m) {
 
   document.getElementById('weekSummaryBadges').innerHTML = `
     ${activeRangeBadge}
-    <span class="badge badge-sky">إنجاز الأسبوع: +${m.weeklyProgressPct.toFixed(2)}%</span>
-    <span class="badge badge-success">إنجاز ${escapeHtml(m.activeMonth)}: +${m.monthlyProgressPct.toFixed(2)}%</span>
-    <span class="badge badge-slate">الإنجاز العام: ${m.simpleAvgPct.toFixed(2)}%</span>
+    <span class="badge badge-sky">إنجاز الأسبوع: +${m.weeklyProgressPct.toFixed(1)}%</span>
+    <span class="badge badge-success">إنجاز ${escapeHtml(m.activeMonth)}: +${m.monthlyProgressPct.toFixed(1)}%</span>
+    <span class="badge badge-slate">المحسوب (BOQ): ${m.simpleAvgPct.toFixed(1)}%</span>
+    ${m.hasActualProgress ? `<span class="badge badge-warning">الحقيقي المعتمد: ${formatPct(m.actualProgress, 1)}%</span>` : ''}
   `;
 
   const sortedWeeks = [...proj.weeklyReports].sort((a, b) => a.number - b.number);
@@ -4092,8 +4393,8 @@ function renderWeeklyBadgesAndMonthlySummary(proj, m) {
       <tr>
         <td data-label="الشهر"><strong>${escapeHtml(month)}</strong></td>
         <td data-label="الأسابيع المشمولة" class="td-full">${escapeHtml(info.weeks.join('، '))}</td>
-        <td data-label="متوسط الإنجاز المضاف" style="color:var(--success); font-weight:700;">+${info.gain.toFixed(2)}%</td>
-        <td data-label="الإنجاز التراكمي"><strong>${cumMonth.toFixed(2)}%</strong></td>
+        <td data-label="متوسط الإنجاز المضاف" style="color:var(--success); font-weight:700;">+${info.gain.toFixed(1)}%</td>
+        <td data-label="الإنجاز التراكمي"><strong>${cumMonth.toFixed(1)}%</strong></td>
       </tr>
     `;
   }).join('') || '<tr><td colspan="4" class="td-empty">لا توجد بيانات أسبوعية</td></tr>';
@@ -4233,7 +4534,6 @@ async function updateWeekMeta() {
   showToast('تم تحديث فترة الأسبوع');
 }
 
-// تحديث صف البند فقط دون إعادة بناء الجدول + Debounce للحفظ في Firestore
 function updateWeeklyItemValue(itemId, val) {
   const proj = currentProject();
   if (!proj) return;
@@ -5120,6 +5420,9 @@ function renderProjectsTable() {
 
   document.getElementById('projectsTableBody').innerHTML = filtered.map(p => {
     const m = calculateProjectMetrics(p);
+    const actualBadge = m.hasActualProgress
+      ? `<span class="badge badge-sky">حقيقي: ${formatPct(m.actualProgress, 1)}%</span>`
+      : `<span class="badge badge-slate">غير مدخل</span>`;
     return `
       <tr>
         <td data-label="الرمز"><strong>${escapeHtml(p.code || '-')}</strong></td>
@@ -5127,7 +5430,12 @@ function renderProjectsTable() {
         <td data-label="الموقع">${escapeHtml(p.location || '-')}</td>
         <td data-label="مدير المشروع">${escapeHtml(p.managerName || '-')}</td>
         <td data-label="المدة / النهاية">${m.duration} يوم (${m.startDateStr} → ${m.expectedEndStr})</td>
-        <td data-label="الإنجاز العام"><strong>${m.simpleAvgPct.toFixed(1)}%</strong>${p.officialProgressNote ? ` <span class="badge badge-warning">فعلي ${escapeHtml(p.officialProgressNote)}</span>` : ''}</td>
+        <td data-label="الإنجاز الحقيقي / المحسوب">
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <div>${actualBadge}</div>
+            <span style="font-size:12px; color:var(--text-muted);">محسوب (BOQ): <strong>${formatPct(m.simpleAvgPct, 1)}%</strong></span>
+          </div>
+        </td>
         <td data-label="الحالة">${statusMap[p.status] || ''}</td>
         <td data-label="إجراءات" class="td-actions" style="white-space:nowrap;">
           <div style="display:flex; gap:5px;">
@@ -5182,6 +5490,7 @@ function openProjectModal(projId = null) {
     const startVal = p.startDate || todayISO();
     const durVal = Math.max(1, parseInt(p.durationDays || 120, 10));
     const endVal = p.endDate || addDaysISO(startVal, durVal);
+    const parsedActual = parseActualProgressValue(p.actualProgress ?? p.officialProgressNote);
 
     document.getElementById('projectModalTitle').textContent = 'تعديل بيانات المشروع';
     document.getElementById('pm_id').value = p.id;
@@ -5189,6 +5498,7 @@ function openProjectModal(projId = null) {
     document.getElementById('pm_code').value = p.code || '';
     document.getElementById('pm_location').value = p.location || '';
     document.getElementById('pm_status').value = p.status || 'active';
+    document.getElementById('pm_actualProgress').value = parsedActual !== null ? parsedActual : '';
     document.getElementById('pm_managerName').value = p.managerName || '';
     document.getElementById('pm_managerPhone').value = p.managerPhone || '';
     document.getElementById('pm_handoverDate').value = p.handoverDate || '';
@@ -5206,6 +5516,7 @@ function openProjectModal(projId = null) {
     document.getElementById('pm_code').value = 'FTTH-' + (db.projects.length + 1);
     document.getElementById('pm_location').value = '';
     document.getElementById('pm_status').value = 'active';
+    document.getElementById('pm_actualProgress').value = '';
     document.getElementById('pm_managerName').value = '';
     document.getElementById('pm_managerPhone').value = '';
     document.getElementById('pm_handoverDate').value = defStart;
@@ -5248,6 +5559,17 @@ async function saveProjectModal() {
   const name = document.getElementById('pm_name').value.trim();
   if (!name) { showToast('يرجى إدخال اسم المشروع', 'error'); return; }
 
+  const rawActual = document.getElementById('pm_actualProgress').value.trim();
+  let actualProgressVal = null;
+  if (rawActual !== '') {
+    const parsedNum = parseFloat(rawActual);
+    if (isNaN(parsedNum) || parsedNum < 0 || parsedNum > 100) {
+      showToast('نسبة الإنجاز الحقيقي يجب أن تكون بين 0 و 100', 'error');
+      return;
+    }
+    actualProgressVal = Math.round(parsedNum * 100) / 100;
+  }
+
   const startDate = document.getElementById('pm_startDate').value || todayISO();
   let durationDays = Math.max(1, parseInt(document.getElementById('pm_durationDays').value || 120, 10));
   let endDate = document.getElementById('pm_endDate').value || addDaysISO(startDate, durationDays);
@@ -5261,6 +5583,8 @@ async function saveProjectModal() {
     code: document.getElementById('pm_code').value.trim(),
     location: document.getElementById('pm_location').value.trim(),
     status: document.getElementById('pm_status').value,
+    actualProgress: actualProgressVal,
+    officialProgressNote: actualProgressVal !== null ? `${actualProgressVal}%` : '',
     managerName: document.getElementById('pm_managerName').value.trim(),
     managerPhone: document.getElementById('pm_managerPhone').value.trim(),
     handoverDate: document.getElementById('pm_handoverDate').value,
@@ -5276,7 +5600,11 @@ async function saveProjectModal() {
     targetProject = db.projects.find(x => x.id === id);
     if (targetProject) {
       const datesChanged = targetProject.startDate !== fields.startDate || targetProject.endDate !== fields.endDate;
+      const actualChanged = targetProject.actualProgress !== fields.actualProgress;
       Object.assign(targetProject, fields);
+      if (actualChanged) {
+        targetProject.actualProgressUpdatedAt = fields.actualProgress !== null ? todayISO() : null;
+      }
       if (datesChanged || !Array.isArray(targetProject.weeklyReports) || targetProject.weeklyReports.length === 0) {
         const updatedWeeks = generateProjectWeeksByMonth(
           targetProject.startDate,
@@ -5305,6 +5633,7 @@ async function saveProjectModal() {
     targetProject = {
       id: newProjId,
       ...fields,
+      actualProgressUpdatedAt: fields.actualProgress !== null ? todayISO() : null,
       boqItems: newBoq,
       weeklyReports: generatedWeeks,
       activeWeekId: generatedWeeks[0]?.id || null,
@@ -5422,6 +5751,10 @@ function printOfficialReport() {
     ? `الأسبوع ${m.activeWeek.number} (${m.activeWeek.month}) - من ${m.activeWeek.startDate} إلى ${m.activeWeek.endDate}`
     : '';
 
+  const actualPrintText = m.hasActualProgress
+    ? `${formatPct(m.actualProgress, 1)}%${proj.actualProgressUpdatedAt ? ` (تحديث ${escapeHtml(proj.actualProgressUpdatedAt)})` : ''}`
+    : 'غير مدخل';
+
   const rowsHtml = m.itemMetrics.map((it, idx) => `
     <tr>
       <td>${idx + 1}</td>
@@ -5452,10 +5785,10 @@ function printOfficialReport() {
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; font-size:12px; background:#f8fafc; padding:10px; border:1px solid #cbd5e1;">
-        <div><strong>الإنجاز الأسبوعي:</strong> +${m.weeklyProgressPct.toFixed(2)}%</div>
-        <div><strong>الإنجاز الشهري:</strong> +${m.monthlyProgressPct.toFixed(2)}%</div>
-        <div><strong>الإنجاز المحسوب:</strong> ${m.simpleAvgPct.toFixed(2)}% ${proj.officialProgressNote ? `(الفعلي المسجل: ${escapeHtml(proj.officialProgressNote)})` : ''}</div>
-        <div><strong>الوقت المنقضي:</strong> ${m.elapsedDays} / ${m.duration} يوم (${m.timeElapsedPct.toFixed(1)}%)</div>
+        <div><strong>الإنجاز الحقيقي المعتمد:</strong> ${actualPrintText}</div>
+        <div><strong>المحسوب من البنود (BOQ):</strong> ${formatPct(m.simpleAvgPct, 1)}% (المرجح: ${formatPct(m.weightedAvgPct, 1)}%)</div>
+        <div><strong>الإنجاز الدوري:</strong> أسبوعي +${formatPct(m.weeklyProgressPct, 1)}% | شهري +${formatPct(m.monthlyProgressPct, 1)}%</div>
+        <div><strong>الوقت المنقضي:</strong> ${m.elapsedDays} / ${m.duration} يوم (${formatPct(m.timeElapsedPct, 1)}%)</div>
       </div>
 
       <p style="font-size:12px; margin-bottom:10px;">
@@ -5488,10 +5821,15 @@ function exportCSVReport() {
   if (!proj) return;
   const m = calculateProjectMetrics(proj);
   const headers = ['#', 'بيان العمل / البند', 'الوحدة', 'الكمية التعاقدية', 'المنجز السابق', 'منجز الأسبوع الحالي', 'المنجز التراكمي', 'المتبقي', 'نسبة الإنجاز %'];
-  const lines = [headers.join(',')];
+  const lines = [];
+
+  if (m.hasActualProgress) {
+    lines.push(`"نسبة الإنجاز الحقيقي المعتمد","${formatPct(m.actualProgress, 1)}%","المحسوب من البنود","${formatPct(m.simpleAvgPct, 1)}%"`);
+  }
+  lines.push(headers.join(','));
 
   m.itemMetrics.forEach((it, idx) => {
-    const pct = it.qty > 0 ? Math.min(100, (it.cumUpToWeek / it.qty) * 100).toFixed(2) : '0.00';
+    const pct = it.qty > 0 ? Math.min(100, (it.cumUpToWeek / it.qty) * 100).toFixed(1) : '0.0';
     const row = [
       idx + 1,
       `"${it.name.replace(/"/g, '""')}"`,
@@ -5536,6 +5874,9 @@ window.closeSidebar = closeSidebar;
 window.switchPillarTab = switchPillarTab;
 window.openModal = openModal;
 window.closeModal = closeModal;
+window.openActualProgressModal = openActualProgressModal;
+window.saveQuickActualProgress = saveQuickActualProgress;
+window.setDashSummaryFilter = setDashSummaryFilter;
 window.openProjectModal = openProjectModal;
 window.syncProjectDates = syncProjectDates;
 window.saveProjectModal = saveProjectModal;
